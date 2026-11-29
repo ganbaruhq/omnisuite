@@ -38,7 +38,8 @@ const icons: Record<string, IconName> = {
   loading: "loader",
 };
 
-type Drawing = "div" | "span" | "button" | "svg" | "path";
+// `h2` and `p` are what Base UI draws the title and the description as.
+type Drawing = "div" | "h2" | "p" | "span" | "button" | "svg" | "path";
 
 /**
  * The kit's `ToastProvider` with our styles, and `toaster`, which draws the viewport and every
@@ -89,10 +90,10 @@ export const ToastProvider = restyle(KitToastProvider, (toastProvider) => {
       content({ element: h.div, toast }).children(
         icon(h, toast),
         h.div.class("flex min-w-0 flex-1 flex-col gap-1").children(
-          toast.title === undefined ? null : title({ element: h.div, toast }).children(toast.title),
+          toast.title === undefined ? null : title({ element: h.h2, toast }).children(toast.title),
           toast.description === undefined
             ? null
-            : description({ element: h.div, toast }).children(toast.description),
+            : description({ element: h.p, toast }).children(toast.description),
           h.div.class("mt-2 flex flex-wrap items-center gap-3").children(
             close({
               element: Button(h, { variant: "link" }).class("h-auto p-0 font-semibold"),
