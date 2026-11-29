@@ -13,4 +13,9 @@ Development runs at http://localhost:6006. Static output is written to `apps/sto
 
 Use the theme toolbar to switch between light and dark. Use the viewport toolbar to check the responsive drawer and sidebar.
 
-Add stories under `src/*.stories.tsx`. Import components through `@omnisuite/ui/components/*`; do not duplicate their implementation here.
+Stories are grouped by the library the component is built on:
+
+- `src/react/*.stories.tsx`, titled `React/…`, import through `@omnisuite/ui/components/*`.
+- `src/effect/*.stories.tsx`, titled `Effect/Components/…`, import through `@omnisuite/ui/effect/components/*`. Each story defines an Effect UI component and shows it with `EffectStory` from `src/effect/effect-story.tsx`, which mounts it into the React story and releases it when the story unmounts.
+
+Do not duplicate a component's implementation here.
