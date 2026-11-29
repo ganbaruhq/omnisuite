@@ -24,24 +24,20 @@ const Fields = Html.component({
   },
   view: (h, model) =>
     h.div.class("flex w-80 flex-col gap-4").children(
-      h.div
-        .class("flex flex-col gap-2")
-        .children(
-          Label(h).attr("for", "effect-input-name").children("Name"),
-          Input(h, {
-            props: { value: model.name },
-            onUpdate: ({ value }) => Message.UpdatedName({ value }),
-          }).attrs({ id: "effect-input-name", placeholder: "Design system" }),
-        ),
-      h.div
-        .class("flex flex-col gap-2")
-        .children(
-          Label(h).attr("for", "effect-input-notes").children("Notes"),
-          Textarea(h, {
-            value: model.notes,
-            onUpdate: ({ value }) => Message.UpdatedNotes({ value }),
-          }).attrs({ id: "effect-input-notes", placeholder: "What goes in it?" }),
-        ),
+      h.div.class("flex flex-col gap-2").children(
+        Label(h).attr("for", "effect-input-name").children("Name"),
+        Input(h, {
+          props: { value: model.name },
+          onUpdate: ({ value }) => Message.UpdatedName({ value }),
+        }).attrs({ id: "effect-input-name", placeholder: "Design system" }),
+      ),
+      h.div.class("flex flex-col gap-2").children(
+        Label(h).attr("for", "effect-input-notes").children("Notes"),
+        Textarea(h, {
+          value: model.notes,
+          onUpdate: ({ value }) => Message.UpdatedNotes({ value }),
+        }).attrs({ id: "effect-input-notes", placeholder: "What goes in it?" }),
+      ),
       h.p
         .class("text-sm text-muted-foreground")
         .children(`${model.name.length + model.notes.length} characters typed.`),

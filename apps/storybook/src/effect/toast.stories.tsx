@@ -31,15 +31,13 @@ const Triggers = Html.component({
     },
   },
   view: (h) =>
-    h.div
-      .class("flex flex-wrap gap-3")
-      .children(
-        types.map((type) =>
-          Button(h, { variant: "outline", onPress: Message.Requested({ type }) })
-            .key(type)
-            .children(type),
-        ),
+    h.div.class("flex flex-wrap gap-3").children(
+      types.map((type) =>
+        Button(h, { variant: "outline", onPress: Message.Requested({ type }) })
+          .key(type)
+          .children(type),
       ),
+    ),
 });
 
 const Toasts = Html.component({
