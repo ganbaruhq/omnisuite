@@ -65,7 +65,7 @@ export const Select = restyle(KitSelect, (select) => {
   const icon = stylePart(
     select.icon,
     "select-icon",
-    "pointer-events-none text-muted-foreground [&_svg]:size-3.5",
+    "pointer-events-none -me-1 text-muted-foreground [&_svg]:size-3.5",
   );
   const positioner = stylePart(
     select.positioner,
