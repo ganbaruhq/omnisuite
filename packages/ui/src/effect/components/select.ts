@@ -8,6 +8,7 @@ import {
   selectItemIndicatorClasses,
   selectItemTextClasses,
   selectLabelClasses,
+  selectListClasses,
   selectScrollDownClasses,
   selectScrollUpClasses,
   selectSeparatorClasses,
@@ -66,7 +67,7 @@ export const Select = restyle(KitSelect, (select) => {
   const icon = stylePart(
     select.icon,
     "select-icon",
-    "pointer-events-none text-muted-foreground [&_svg]:size-3.5",
+    "pointer-events-none -me-1 text-muted-foreground [&_svg]:size-3.5",
   );
   const positioner = stylePart(
     select.positioner,
@@ -81,6 +82,7 @@ export const Select = restyle(KitSelect, (select) => {
         String(select.alignedWithTrigger),
       ) as unknown as B,
     );
+  const list = stylePart(select.list, "select-list", selectListClasses);
   const item = styleElementPart(select.item, "select-item", selectItemClasses, itemHighlighted);
   const itemText = stylePart(select.itemText, "select-item-text", selectItemTextClasses);
   const itemIndicator = styleElementPart(
@@ -108,6 +110,7 @@ export const Select = restyle(KitSelect, (select) => {
     icon,
     positioner,
     popup,
+    list,
     item,
     itemText,
     itemIndicator,
@@ -130,7 +133,7 @@ export const Select = restyle(KitSelect, (select) => {
       positioner(h.div).children(
         popup(h.div).children(
           scrollUpArrow({ element: h.div })?.children(Icon(h, "chevron-up")),
-          select.list(h.div).children(children),
+          list(h.div).children(children),
           scrollDownArrow({ element: h.div })?.children(Icon(h, "chevron-down")),
         ),
       ),

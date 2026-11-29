@@ -9,6 +9,7 @@ import {
   selectValueClasses,
   selectTriggerClasses,
   selectContentClasses,
+  selectListClasses,
   selectLabelClasses,
   selectItemClasses,
   selectItemTextClasses,
@@ -57,8 +58,12 @@ function SelectTrigger({
       {...props}
     >
       {children}
+      {/* The selector glyph is a third of its box wide, so the box is pulled toward the edge
+          to make the space after the glyph match the padding before the text. */}
       <SelectPrimitive.Icon
-        render={<IconSelector className="pointer-events-none size-3.5 text-muted-foreground" />}
+        render={
+          <IconSelector className="pointer-events-none -me-1 size-3.5 text-muted-foreground" />
+        }
       />
     </SelectPrimitive.Trigger>
   );
@@ -95,7 +100,9 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List data-slot="select-list" className={selectListClasses}>
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>

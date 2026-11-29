@@ -103,7 +103,9 @@ export function ShadcnValueSelector({
             }
           </SelectValue>
         </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false}>{optionContent}</SelectContent>
+        <SelectContent align="start" alignItemWithTrigger={false}>
+          {optionContent}
+        </SelectContent>
       </Select>
     );
   }
@@ -121,7 +123,9 @@ export function ShadcnValueSelector({
       <SelectTrigger data-testid={testID} className={className} title={title}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false}>{optionContent}</SelectContent>
+      <SelectContent align="start" alignItemWithTrigger={false}>
+        {optionContent}
+      </SelectContent>
     </Select>
   );
 }

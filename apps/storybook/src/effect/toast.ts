@@ -153,7 +153,7 @@ export const toastDemo = (example: Example) =>
                       h.div
                         .class("flex flex-wrap items-baseline gap-x-2 gap-y-1")
                         .children(
-                          provider.title({ element: h.div, toast }).children(toast.title ?? ""),
+                          provider.title({ element: h.h2, toast }).children(toast.title ?? ""),
                           example === "Avatar"
                             ? h.span.class("text-xs text-muted-foreground").children("2 mins ago")
                             : null,
@@ -161,7 +161,7 @@ export const toastDemo = (example: Example) =>
                       toast.description === undefined
                         ? null
                         : provider
-                            .description({ element: h.div, toast })
+                            .description({ element: h.p, toast })
                             .children(toast.description),
                       h.div.class("mt-2 flex flex-wrap items-center gap-3").children(
                         example === "Default" || example === "Avatar" || example === "WithAction"

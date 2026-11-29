@@ -8,3 +8,7 @@ dist/
 .DS_Store
 .env*
 storybook-static/
+*.log
+coverage/
+test-results/
+playwright-report/

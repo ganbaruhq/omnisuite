@@ -24,22 +24,32 @@ export function ShadcnActionElement({
   schema: _schema,
   ...props
 }: ShadcnActionProps): React.JSX.Element {
-  const removeAction = className?.includes("remove") ?? false;
+  const locked = Boolean(disabledTranslation && disabled);
+  const currentLabel = locked ? disabledTranslation?.label : label;
+  const currentTitle = locked ? disabledTranslation?.title : title;
+  // Row actions (remove, clone, ungroup, lock) are quiet square icon buttons so
+  // the selects and the value editor stay the heaviest things in a rule row.
+  // A caller's text label (via `translations`) keeps the regular button shape.
+  const iconOnly =
+    ROW_ACTION.test(className ?? "") &&
+    (typeof currentLabel !== "string" || currentLabel.length <= 2);
 
   return (
     <Button
       {...props}
       data-testid={testID}
       type="button"
-      variant={removeAction ? "ghost" : "outline"}
-      size={removeAction ? "icon" : "default"}
+      variant={iconOnly ? "ghost" : "outline"}
+      size={iconOnly ? "icon" : "default"}
       className={className}
-      title={disabledTranslation && disabled ? disabledTranslation.title : title}
-      aria-label={removeAction && typeof label === "string" ? title : undefined}
+      title={currentTitle}
+      aria-label={iconOnly ? currentTitle : undefined}
       disabled={disabled && !disabledTranslation}
       onClick={(event: React.MouseEvent) => handleOnClick(event)}
     >
-      {disabledTranslation && disabled ? disabledTranslation.label : label}
+      {currentLabel}
     </Button>
   );
 }
+
+const ROW_ACTION = /-(remove|clone(Rule|Group)|ungroup|lock)(\s|$)/;
