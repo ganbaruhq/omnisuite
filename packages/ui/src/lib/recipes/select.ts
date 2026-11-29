@@ -1,6 +1,10 @@
 import { controlSizeClasses } from "@omnisuite/ui/lib/recipes/control";
 
-export const selectGroupClasses = "scroll-my-1 p-1";
+// The list carries the popup's inner padding, so items are inset with or without a group.
+export const selectListClasses = "p-1";
+
+// Groups that follow one another keep a gap; a separator between them brings its own.
+export const selectGroupClasses = "scroll-my-1 [&+&]:mt-2";
 
 export const selectValueClasses = "flex flex-1 text-left";
 

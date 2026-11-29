@@ -9,6 +9,7 @@ import {
   selectValueClasses,
   selectTriggerClasses,
   selectContentClasses,
+  selectListClasses,
   selectLabelClasses,
   selectItemClasses,
   selectItemTextClasses,
@@ -99,7 +100,9 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List data-slot="select-list" className={selectListClasses}>
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
