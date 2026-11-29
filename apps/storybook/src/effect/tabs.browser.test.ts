@@ -36,7 +36,7 @@ const box = (element: Element) => {
 const panelText = () => container.querySelector('[role="tabpanel"]:not([hidden])')?.textContent;
 
 it.for(["React", "Effect"] as const)(
-  "%s tabs are a control tall, pad each tab by the control padding and switch panels",
+  "%s tabs are a control tall, pad each tab as shadcn does and switch panels",
   async (renderer) => {
     root?.render(createElement(renderers[renderer].Default));
     const list = page.getByRole("tablist", { name: "Workspace" });
@@ -45,8 +45,8 @@ it.for(["React", "Effect"] as const)(
     const members = page.getByRole("tab", { name: "Members" });
     expect(box(members.element())).toEqual({
       height: 25,
-      paddingLeft: "10px",
-      paddingRight: "10px",
+      paddingLeft: "6px",
+      paddingRight: "6px",
     });
     await expect.poll(panelText).toContain("12 collections");
     await userEvent.click(members);
@@ -62,10 +62,10 @@ it.for(["React", "Effect"] as const)("%s tabs follow the control size scale", as
   const lists = [...container.querySelectorAll('[role="tablist"]')];
   expect(lists.map((list) => box(list).height)).toEqual([24, 28, 32, 36, 40]);
   expect(lists.map((list) => box(list.querySelector('[role="tab"]')!).paddingLeft)).toEqual([
-    "8px",
-    "8px",
-    "10px",
-    "12px",
-    "14px",
+    "6px",
+    "6px",
+    "6px",
+    "6px",
+    "6px",
   ]);
 });

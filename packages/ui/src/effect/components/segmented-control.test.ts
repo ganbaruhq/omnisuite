@@ -57,7 +57,7 @@ it("SegmentedRadioGroup maps Picked to the checked radio, and the look goes on a
           .expect(week)
           .toHaveAttribute("data-slot", "segmented-control-item")
           .expect(week)
-          .toHaveAttribute("class", /px-\(--control-px\)/)
+          .toHaveAttribute("class", /px-1\.5/)
           .childEmit(SegmentedRadioGroup.kit, { _tag: "Picked", value: "week" })
           .expect(week)
           .toHaveAttribute("aria-checked", "true")

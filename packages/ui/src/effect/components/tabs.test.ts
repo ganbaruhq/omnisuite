@@ -63,7 +63,7 @@ it("Tabs maps Selected to the active tab and its panel, with variant, size and o
           .expect(members)
           .toHaveAttribute("data-slot", "tabs-trigger")
           .expect(members)
-          .toHaveAttribute("class", /px-\(--control-px\)/)
+          .toHaveAttribute("class", /px-1\.5/)
           .expect(HtmlLocator.role("tabpanel", { name: "Overview" }))
           .toHaveAttribute("data-slot", "tabs-content")
           .childEmit(Tabs.kit, { _tag: "Selected", value: "members", activationDirection: "down" })

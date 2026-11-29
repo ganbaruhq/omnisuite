@@ -35,8 +35,8 @@ it.for(["React", "Effect"] as const)(
     await expect.element(group).toBeVisible();
     expect(height(group.element())).toBe(32);
     const week = page.getByRole("radio", { name: "Week" });
-    expect(height(week.element())).toBe(28);
-    expect(paddingLeft(week.element())).toBe("10px");
+    expect(height(week.element())).toBe(25);
+    expect(paddingLeft(week.element())).toBe("6px");
     await expect.element(page.getByRole("radio", { name: "Month" })).toBeChecked();
     await userEvent.click(week);
     await expect.element(week).toBeChecked();
@@ -52,11 +52,11 @@ it.for(["React", "Effect"] as const)(
     const groups = [...container.querySelectorAll('[role="radiogroup"]')];
     expect(groups.map(height)).toEqual([24, 28, 32, 36, 40]);
     expect(groups.map((group) => paddingLeft(group.querySelector('[role="radio"]')!))).toEqual([
-      "8px",
-      "8px",
-      "10px",
-      "12px",
-      "14px",
+      "6px",
+      "6px",
+      "6px",
+      "6px",
+      "6px",
     ]);
   },
 );
