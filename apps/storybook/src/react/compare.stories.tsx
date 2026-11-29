@@ -1,8 +1,8 @@
 import { composeStories, type Meta, type StoryObj } from "@storybook/react-vite";
 import * as reactStories from "./benchmark.stories";
-import * as effectStories from "./effect/benchmark.stories";
+import * as effectStories from "../effect/benchmark.stories";
 
-import { verifyMount } from "./effect/verify-mount";
+import { verifyMount } from "../effect/verify-mount";
 
 const { Page: ReactBenchmark } = composeStories(reactStories);
 const { Default: EffectBenchmark } = composeStories(effectStories);

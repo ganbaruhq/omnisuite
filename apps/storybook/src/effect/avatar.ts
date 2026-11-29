@@ -6,7 +6,7 @@ import {
   AvatarGroup,
   AvatarGroupCount,
 } from "@omnisuite/ui/effect/components/avatar";
-import { AVATAR_IMAGE } from "../story-data";
+import { AVATAR_IMAGE } from "../react/story-data";
 
 export const avatarDemo = (
   example: "TextContent" | "Placeholder" | "Sizes" | "Image" | "FailedImage" | "Group",

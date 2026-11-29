@@ -17,7 +17,7 @@ import {
   tagCheckboxClasses,
   tagAvatarClasses,
 } from "@omnisuite/ui/lib/recipes/tag";
-import { AVATAR_IMAGE } from "../story-data";
+import { AVATAR_IMAGE } from "../react/story-data";
 
 const Message = UiSchema.TaggedEnum({
   Select: { id: Schema.String },

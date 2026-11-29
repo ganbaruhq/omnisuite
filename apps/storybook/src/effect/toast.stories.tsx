@@ -1,4 +1,4 @@
-import { syncToast } from "../story-interactions";
+import { syncToast } from "../react/story-interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BrowserHost } from "@effect/ui/html";
 import { toastDemo } from "./toast";

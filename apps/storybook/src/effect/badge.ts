@@ -8,7 +8,7 @@ import {
   BadgeWithButton,
   type BadgeVariant,
 } from "@omnisuite/ui/effect/components/badge";
-import { AVATAR_IMAGE, FLAG_IMAGE } from "../story-data";
+import { AVATAR_IMAGE, FLAG_IMAGE } from "../react/story-data";
 
 const Message = UiSchema.TaggedEnum({
   Dismiss: { id: Schema.String },

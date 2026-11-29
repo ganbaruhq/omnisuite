@@ -5,7 +5,7 @@ import { ToastProvider } from "@omnisuite/ui/effect/components/toast";
 import { Button } from "@omnisuite/ui/effect/components/button";
 import { Avatar } from "@omnisuite/ui/effect/components/avatar";
 import { Icon } from "@omnisuite/ui/effect/lib/icons";
-import { AVATAR_IMAGE } from "../story-data";
+import { AVATAR_IMAGE } from "../react/story-data";
 
 const Example = Schema.Literals(["Default", "Avatar", "Types", "WithAction", "Promise"]);
 type Example = typeof Example.Type;

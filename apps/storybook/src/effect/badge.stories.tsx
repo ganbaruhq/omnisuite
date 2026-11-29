@@ -1,4 +1,4 @@
-import { dismissBadge } from "../story-interactions";
+import { dismissBadge } from "../react/story-interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BrowserHost } from "@effect/ui/html";
 import { badgeDemo } from "./badge";

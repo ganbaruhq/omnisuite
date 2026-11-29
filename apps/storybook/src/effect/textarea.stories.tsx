@@ -1,4 +1,4 @@
-import { editDescription } from "../story-interactions";
+import { editDescription } from "../react/story-interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BrowserHost } from "@effect/ui/html";
 import { textareaDemo } from "./textarea";

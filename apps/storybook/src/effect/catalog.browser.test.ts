@@ -4,7 +4,7 @@ import { verifyMount } from "./verify-mount";
 
 type StoryModule = { readonly default: Meta; readonly [name: string]: unknown };
 const effect = import.meta.glob<StoryModule>("./*.stories.tsx", { eager: true });
-const react = import.meta.glob<StoryModule>("../*.stories.tsx", { eager: true });
+const react = import.meta.glob<StoryModule>("../react/*.stories.tsx", { eager: true });
 const controls = [
   "checkbox",
   "combobox",
