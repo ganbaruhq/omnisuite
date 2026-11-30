@@ -14,9 +14,9 @@ import { Effect, Layer, Queue, Schema, Stream } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 import { declared, isObject, ResourceTimeline } from "./index.js";
 
-// Keyboard editing as calendar-react's browser tests drive it, on the same fixture: the keys go
-// to the focused event, and the application, receiving the timeline's events in its own update,
-// applies each proposal to its events, or ignores it.
+// Keyboard editing as the example's browser tests drive it: the keys go
+// to the focused event, which the timeline knows by its `focus`, and the application, receiving
+// the timeline's events in its own update, applies each proposal to its events, or ignores it.
 
 const resources: readonly CalendarNodeInput[] = [
   { id: "floor", title: "Floor", kind: "group" },
@@ -126,6 +126,7 @@ const Harness = (store: EventStore, editing: EditingInput | undefined, extra: Ex
         onEmit: {
           Proposed: ({ proposal }) => HarnessMessage.GotProposal({ proposal }),
           RuleFailed: ({ rule, error }) => HarnessMessage.GotRuleError({ rule, error }),
+          ReachedEdge: () => undefined,
         },
         view: (timeline) => {
           if (timeline.status === "invalid") return h.p(`Invalid: ${timeline.error.message}`);
@@ -211,6 +212,7 @@ describe("ResourceTimeline keyboard editing", () => {
         const event = occurrence("standup", "r1");
         yield* play.expect(event).toHaveAttribute("tabindex", "0");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.expect(calendar).toHaveAttribute("data-gesture", "keyboard");
         yield* play.expect(calendar).toHaveAttribute("data-operation", "move");
@@ -257,6 +259,7 @@ describe("ResourceTimeline keyboard editing", () => {
         const play = yield* mount(store);
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowDown");
         yield* play.keydown(event, "Enter");
@@ -264,6 +267,96 @@ describe("ResourceTimeline keyboard editing", () => {
         expect(store.proposals).toHaveLength(1);
         yield* play.expect(event).toExist();
         expect(focused).toEqual([]);
+      }),
+    );
+  });
+
+  it("follows the event when the application applies the proposal late", () => {
+    const store = eventStore(initial, false);
+    return played(
+      Effect.gen(function* () {
+        const play = yield* mount(store);
+        const event = occurrence("standup", "r1");
+
+        yield* play.focus(event);
+        yield* play.keydown(event, "Enter");
+        yield* play.keydown(event, "ArrowDown");
+        yield* play.keydown(event, "Enter");
+        expect(focused).toEqual([]);
+
+        store.set(
+          store.get().map((one) => (one.id === "standup" ? store.proposals[0]!.after : one)),
+        );
+        yield* play.expect(occurrence("standup", "r2")).toExist();
+        expect(focused).toEqual([occurrenceIdOf("standup", "r2")]);
+      }),
+    );
+  });
+
+  it("does not pull the focus back once it has left the event, when the events change late", () => {
+    const store = eventStore(initial, false);
+    return played(
+      Effect.gen(function* () {
+        const play = yield* mount(store);
+        const event = occurrence("standup", "r1");
+
+        yield* play.focus(event);
+        yield* play.keydown(event, "Enter");
+        yield* play.keydown(event, "ArrowDown");
+        yield* play.keydown(event, "Enter");
+        expect(store.proposals).toHaveLength(1);
+        // The viewer goes elsewhere before the application answers.
+        yield* play.blur(event);
+
+        store.set(
+          store.get().map((one) => (one.id === "standup" ? store.proposals[0]!.after : one)),
+        );
+        yield* play.expect(occurrence("standup", "r2")).toExist();
+        expect(focused).toEqual([]);
+      }),
+    );
+  });
+
+  it("does not pull the focus back to an event that stayed in its row", () => {
+    const store = eventStore(initial, false);
+    return played(
+      Effect.gen(function* () {
+        const play = yield* mount(store);
+        const event = occurrence("standup", "r1");
+
+        yield* play.focus(event);
+        yield* play.keydown(event, "Enter");
+        yield* play.keydown(event, "ArrowRight");
+        yield* play.keydown(event, "Enter");
+        expect(store.proposals).toHaveLength(1);
+        yield* play.blur(event);
+
+        // Any later change to the events, here to another one.
+        store.set(
+          store.get().map((one) => (one.id === "review" ? { ...one, title: "Retro" } : one)),
+        );
+        yield* play.expect(Locator.text("Retro")).toExist();
+        expect(focused).toEqual([]);
+      }),
+    );
+  });
+
+  it("ignores the keys until the event itself has the focus", () => {
+    const store = eventStore(initial, true);
+    return played(
+      Effect.gen(function* () {
+        const play = yield* mount(store);
+        const event = occurrence("standup", "r1");
+
+        yield* play.keydown(event, "Enter");
+        yield* play.expectIgnored();
+        yield* play.expect(calendar).toHaveAttribute("data-gesture", false);
+
+        yield* play.focus(event);
+        yield* play.blur(event);
+        yield* play.keydown(event, "Enter");
+        yield* play.expectIgnored();
+        yield* play.expect(calendar).toHaveAttribute("data-gesture", false);
       }),
     );
   });
@@ -281,6 +374,7 @@ describe("ResourceTimeline keyboard editing", () => {
         });
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowRight");
         yield* play.keydown(event, "ArrowRight");
@@ -305,6 +399,7 @@ describe("ResourceTimeline keyboard editing", () => {
         });
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowDown");
         yield* play.expect(status).toHaveText("Standup → Room 2 (allowed)");
@@ -331,6 +426,7 @@ describe("ResourceTimeline keyboard editing", () => {
         const play = yield* mount(store);
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowLeft");
         yield* play.keydown(event, "ArrowUp");
@@ -354,6 +450,7 @@ describe("ResourceTimeline keyboard editing", () => {
         const play = yield* mount(store);
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowRight");
         yield* play.blur(event);
@@ -371,6 +468,7 @@ describe("ResourceTimeline keyboard editing", () => {
         const play = yield* mount(store, { ...half, allow: () => false });
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowRight");
         yield* play.expect(preview).toHaveAttribute("data-status", "rejected");
@@ -391,6 +489,7 @@ describe("ResourceTimeline keyboard editing", () => {
         const play = yield* mount(store);
         const event = occurrence("standup", "r1");
 
+        yield* play.focus(event);
         yield* play.keydown(event, "Enter");
         yield* play.keydown(event, "ArrowRight");
         store.set(
@@ -411,6 +510,7 @@ describe("ResourceTimeline keyboard editing", () => {
     return played(
       Effect.gen(function* () {
         const play = yield* mount(store);
+        yield* play.focus(occurrence("standup", "r1"));
         yield* play.keydown(occurrence("standup", "r1"), "Enter");
         store.set(
           store.get().map((one) => (one.id === "standup" ? { ...one, title: "Renamed" } : one)),
@@ -444,6 +544,7 @@ describe("ResourceTimeline keyboard editing", () => {
           const play = yield* mount(store, resizable);
           const event = occurrence("standup", "r1");
 
+          yield* play.focus(event);
           yield* play.keydown(event, "ArrowRight", { shift: true });
           yield* play.expect(calendar).toHaveAttribute("data-gesture", "keyboard");
           yield* play.expect(calendar).toHaveAttribute("data-operation", "resize");
@@ -474,6 +575,7 @@ describe("ResourceTimeline keyboard editing", () => {
           const play = yield* mount(store, resizable);
           const event = occurrence("standup", "r1");
 
+          yield* play.focus(event);
           yield* play.keydown(event, "ArrowLeft", { alt: true });
           yield* play.keydown(event, " ");
 
@@ -492,6 +594,7 @@ describe("ResourceTimeline keyboard editing", () => {
           const play = yield* mount(store, resizable);
           const event = occurrence("standup", "r1");
 
+          yield* play.focus(event);
           yield* play.keydown(event, "ArrowRight", { shift: true });
           yield* play.keydown(event, "Escape");
           yield* play.expect(calendar).toHaveAttribute("data-cancel-reason", "escape");
@@ -515,6 +618,7 @@ describe("ResourceTimeline keyboard editing", () => {
         Effect.gen(function* () {
           const play = yield* mount(store, resizable);
 
+          yield* play.focus(occurrence("standup", "r1"));
           yield* play.keydown(occurrence("standup", "r1"), "ArrowRight");
           yield* play.expectIgnored();
           yield* play.keydown(occurrence("standup", "r1"), "ArrowRight", {
@@ -522,6 +626,7 @@ describe("ResourceTimeline keyboard editing", () => {
             ctrl: true,
           });
           yield* play.expectIgnored();
+          yield* play.focus(occurrence("before", "r3"));
           yield* play.keydown(occurrence("before", "r3"), "ArrowLeft", { alt: true });
           yield* play.expectIgnored();
           yield* play.expect(calendar).toHaveAttribute("data-gesture", false);
@@ -566,6 +671,7 @@ describe("ResourceTimeline keyboard editing", () => {
           yield* play.expect(event).toHaveAttribute("data-movable", false);
           yield* play.expect(event).toHaveAttribute("data-editable", "");
 
+          yield* play.focus(event);
           yield* play.keydown(event, "Enter");
           yield* play.expectIgnored();
           yield* play.expect(calendar).toHaveAttribute("data-gesture", false);

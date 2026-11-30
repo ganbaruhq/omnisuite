@@ -36,9 +36,6 @@ import { Sheet } from "@omnisuite/ui/effect/components/sheet";
 import { Icon } from "@omnisuite/ui/effect/lib/icons";
 import { styledSlot } from "@omnisuite/ui/effect/lib/styled";
 
-/** The trigger's id, so focus can come back to it once the mobile sheet closes. */
-export const sidebarTriggerId = "sidebar-trigger";
-
 // The bar React consumers draw at the top of `SidebarInset` around `SidebarTrigger`.
 const insetHeaderClasses = "flex h-14 shrink-0 items-center gap-2 border-b px-4";
 // The collapsed panel stays in the page for its slide out, then leaves the tab order.
@@ -59,9 +56,14 @@ const SidebarMessage = UiSchema.TaggedEnum({
  * consumer, so toggling the sidebar never resets it.
  *
  * On desktop the sidebar is a `Collapsible` that slides off canvas; below 768px it opens in a
- * modal `Sheet` on its `side`, and focus goes back to the trigger when the sheet closes. Mod+B
- * toggles whichever is showing. React's resize rail, cookie, `icon` collapsing and `floating` and
- * `inset` variants aren't ported yet.
+ * modal `Sheet` on its `side`. The kit's drawer returns focus to the trigger it was opened from
+ * when the sheet closes, so the trigger needs no id. Mod+B toggles whichever is showing.
+ *
+ * Not ported yet: React's resize rail (`SidebarRail`), cookie, `collapsible="icon"` and
+ * `collapsible="none"`, the `floating` and `inset` variants, `useSidebar`, `SidebarInput`,
+ * `SidebarSeparator`, `SidebarGroupAction`, `SidebarMenuAction`, `SidebarMenuBadge`,
+ * `SidebarMenuSkeleton`, `SidebarMenuSub`, `SidebarMenuSubItem`, `SidebarMenuSubButton` and
+ * `SidebarMenuButton`'s `tooltip`.
  *
  * ```ts
  * Sidebar(h, {
@@ -116,7 +118,7 @@ export const Sidebar = Html.component({
   view: (h, model) => {
     const side = h.props.side ?? "left";
     const trigger = Button(h, { variant: "ghost", size: "icon" })
-      .attrs({ id: sidebarTriggerId, "data-sidebar": "trigger" })
+      .attr("data-sidebar", "trigger")
       .children(Icon(h, "layout-sidebar"), h.span.class("sr-only").children("Toggle Sidebar"));
     // Both kit components stay mounted, so the inset keeps its place, and the page its state,
     // when the viewport crosses the breakpoint.

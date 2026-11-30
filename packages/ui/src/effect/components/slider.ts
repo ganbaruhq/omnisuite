@@ -3,6 +3,10 @@ import { Slider as KitSlider } from "@effect/ui-kit/Slider";
 import { sliderThumbClasses } from "@omnisuite/ui/lib/recipes/slider";
 import { restyle, stylePart, styleElementPart } from "@omnisuite/ui/effect/lib/styled";
 
+// Copies of the recipe's `sliderClasses`, `sliderControlClasses`, `sliderTrackClasses` and
+// `sliderRangeClasses` with Base UI's `data-horizontal` and `data-vertical` written as the kit's
+// `data-[orientation=…]`. Tailwind reads class names from the source, so the copies can't be
+// derived from the recipe; `recipe-copies.test.ts` holds them together.
 const rootClasses = "data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full";
 
 const controlClasses =
@@ -13,6 +17,9 @@ const trackClasses =
 
 const rangeClasses =
   "bg-primary select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full";
+
+/** The recipe copies above, for the test that holds each to its recipe. */
+export const sliderRecipeCopies = { rootClasses, controlClasses, trackClasses, rangeClasses };
 
 export const Slider = restyle(KitSlider, (slider) => {
   const root = stylePart(slider.root, "slider", rootClasses);

@@ -1,6 +1,5 @@
 ---
 "@omnisuite/calendar-core": minor
-"@omnisuite/calendar-react": patch
 ---
 
 `@omnisuite/calendar-core` now owns the editing wording and guards every renderer shares:
@@ -13,5 +12,3 @@ event, `canStepGesture` whether a keyboard step may move it, `gestureRowOf` whic
 keyboard move goes to, `evaluateGesture` what releasing it now would do, and
 `unreportedRuleErrorOf` with the gesture store's new `ruleReported` event (and
 `EditGesture.reportedRules`) report each rule that threw once per gesture.
-`@omnisuite/calendar-react` uses them, with unchanged behaviour and text, and still exports
-`PreviewDescription`.

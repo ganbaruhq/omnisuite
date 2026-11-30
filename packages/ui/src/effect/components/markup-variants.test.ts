@@ -202,5 +202,45 @@ it.for([{ orientation: "horizontal" }, { orientation: "vertical" }] as const)(
     expect(classes(html)).toBe(classes(react));
   },
 );
+import { PageDescription, PageSectionTitle, PageTitle } from "@omnisuite/ui/effect/components/page";
+import {
+  PageDescription as ReactPageDescription,
+  PageSectionTitle as ReactPageSectionTitle,
+  PageTitle as ReactPageTitle,
+} from "@omnisuite/ui/components/page";
+// The class strings are compared in order: React's `Text` merges its variant before the page's
+// classes, so a page class would win over a variant class it conflicts with.
+it.for([{ className: "p-9" }])("Page text matches React classes: %j", async ({ className }) => {
+  const Sample = Html.component({
+    name: "PageText",
+    model: Schema.Struct({}),
+    message: Schema.Never,
+  }).make({
+    init: () => ({}),
+    update: ($) => $.model,
+    view: (h) =>
+      h.div(
+        PageTitle(h).class(className),
+        PageDescription(h).class(className),
+        PageSectionTitle(h).class(className),
+      ),
+  });
+  const { html } = await Effect.runPromise(HtmlServer.renderToHtml(Sample, {}));
+  const react = renderToStaticMarkup(
+    createElement(
+      "div",
+      null,
+      createElement(ReactPageTitle, { className }),
+      createElement(ReactPageDescription, { className }),
+      createElement(ReactPageSectionTitle, { className }),
+    ),
+  );
+  const all = (markup: string) =>
+    [...markup.matchAll(/<(h1|p|h2) [^>]*>/g)].map(
+      ([element, tag]) => `${tag}: ${classes(element)}`,
+    );
+  expect(all(html)).toEqual(all(react));
+  expect(all(html)).toHaveLength(3);
+});
 
 const classes = (html: string) => /class="([^"]*)"/.exec(html)?.[1]?.replaceAll("&#x27;", "'");

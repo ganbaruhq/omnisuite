@@ -1,4 +1,16 @@
 import { Component, Mount, Subscription, UiSchema } from "@effect/ui";
+import {
+  defaultOverscan,
+  defaultRowSize,
+  initialRows,
+  shownPlacementsOf,
+  shownRowsOf,
+  TimelineEdge,
+  TimelineViewport,
+  VirtualRows,
+  type ShownRow,
+  type VirtualRowsOptions,
+} from "./viewport.js";
 import { Html, HtmlCommand } from "@effect/ui/html";
 import {
   collapsedIdsOf,
@@ -10,6 +22,7 @@ import {
   placementBoxOf,
   resizableEdgesOf,
   resourceHierarchyLogic,
+  stackedPlacements,
   TimelineInputError,
   slotBoxOf,
   visibleTimelineRows,
@@ -34,7 +47,7 @@ import { Schema, Stream } from "effect";
 import {
   decodeEditing,
   editingKeyOf,
-  EditorEvents,
+  editorEventFields,
   editorFields,
   editorViewOf,
   idleEditor,
@@ -56,7 +69,6 @@ import {
 } from "./pointer.js";
 import {
   applyKeyboardAction,
-  blurActionOf,
   KeyboardAction,
   keyboardActionOf,
   keyShortcutsOf,
@@ -75,12 +87,18 @@ import {
   type ResourceLoadingOptions,
   type ResourceScopeLoading,
 } from "./resource-loading.js";
-import { loadWindow, windowOf, type WindowLoadingOptions } from "./window-loading.js";
+import {
+  loadWindow,
+  windowOf,
+  windowsOf,
+  windowsStateOf,
+  type WindowLoadingOptions,
+} from "./window-loading.js";
 import { declared, isArray, isObject, isFunction } from "./schema.js";
 
 /**
- * The props of a {@link ResourceTimeline}: the same input as calendar-react's
- * `useResourceTimeline`, read-only. `resources`, `events` and `loading` are kept as given, so the
+ * The props of a {@link ResourceTimeline}. `resources`, `events` and `loading` are kept as
+ * given, so the
  * timeline is laid out again only when one of them, or the range, slot duration, time zone or
  * disambiguation, changes.
  */
@@ -89,6 +107,13 @@ export const ResourceTimelineProps = Schema.Struct({
   slotDuration: Schema.String,
   timeZone: Schema.optional(Schema.String),
   disambiguation: Schema.optional(Schema.Literals(["compatible", "earlier", "later", "reject"])),
+  /** The least width an event is drawn at, in slot units; see `TimelineInput.minEventSpan`. */
+  minEventSpan: Schema.optional(Schema.Number),
+  /**
+   * A collapsed parent shows the events of every row under it, with its own, stacked in lanes
+   * of its row: see `stackOf`. Those events are read-only until the parent is expanded.
+   */
+  stackCollapsed: Schema.optional(Schema.Boolean),
   resources: declared<readonly CalendarNodeInput[]>(isArray),
   events: declared<readonly CalendarEventInput[]>(isArray),
   /**
@@ -109,13 +134,28 @@ export const ResourceTimelineProps = Schema.Struct({
   editing: Schema.optional(declared<EditingInput<any>>(isObject)),
   /** Words for the preview's accessible description. Defaults to English. */
   describe: Schema.optional(declared<(preview: PreviewDescription<any>) => string>(isFunction)),
+  /**
+   * Draws only the rows near what the viewer sees, for a timeline of many resources. The view
+   * then draws `shownRows` inside `rows`, each in a `rowItem`. An event in a row that is not
+   * drawn cannot be reached with Tab until the viewer scrolls to it.
+   */
+  virtualRows: Schema.optional(declared<VirtualRowsOptions>(isObject)),
+  /**
+   * Emits `ReachedEdge` when the viewer scrolls within reach of the start or the end of the
+   * range, for a page that then extends the range. When the range starts earlier or later
+   * afterwards, the timeline scrolls by as much, so what the viewer saw stays in place.
+   */
+  edges: Schema.optional(Schema.Boolean),
 });
 export type ResourceTimelineProps = typeof ResourceTimelineProps.Type;
 
 // The snapshots of calendar-core's stores, as data: the viewer's expansion, the retries asked
 // for each window, the attempt last signalled for each window, the edit gesture with where the
 // pointer is while it follows one, and resource loading. After a keyboard edit is proposed,
-// `focusAfter` is the rendering to focus once the events change.
+// `focusAfter` is the rendering to focus once the events change, for as long as the viewer stays
+// on the event. `focused` is the occurrence that has the keyboard focus itself, `refused`
+// counts the pointer presses the editor did not take, for the pointer mount, and `virtual` is
+// what the scroll container last measured as the rows to draw.
 const Model = Schema.Struct({
   collapsedIds: Schema.Array(Schema.String),
   expandedIds: Schema.Array(Schema.String),
@@ -124,7 +164,10 @@ const Model = Schema.Struct({
   ...editorFields,
   pointer: Schema.NullOr(PointerPosition),
   focusAfter: Schema.NullOr(Schema.Struct({ occurrenceId: Schema.String, layout: Schema.Number })),
+  focused: Schema.NullOr(Schema.String),
+  refused: Schema.Number,
   resources: ResourceLoadingState,
+  virtual: Schema.NullOr(VirtualRows),
 });
 type Model = typeof Model.Type;
 
@@ -133,6 +176,8 @@ const Message = UiSchema.TaggedEnum({
   ClickedRetryWindow: {},
   SignalledWindow: { key: Schema.String, attempt: Schema.Number },
   Keyboard: { action: KeyboardAction },
+  FocusedEvent: { occurrenceId: Schema.String },
+  BlurredEvent: { occurrenceId: Schema.String },
   /** The events may have changed since a keyboard edit was proposed. */
   FocusDue: {},
   /** What resource loading reads may have changed. */
@@ -140,6 +185,9 @@ const Message = UiSchema.TaggedEnum({
   /** The viewer asked for a scope again: its failed page, or its next page. */
   RequestedResources: { parentId: Schema.NullOr(Schema.String) },
   SawListEnd: { visible: Schema.Boolean },
+  /** The scroll container measured which rows are near what the viewer sees. */
+  Virtualized: { rows: VirtualRows },
+  SawEdge: { edge: TimelineEdge },
   Pointer: { fact: PointerFact },
   /** The props may have changed under a gesture. */
   Reconciled: {},
@@ -179,9 +227,13 @@ const transitionWindows = (model: Model, event: WindowEvent): Model => {
 
 /**
  * The events a {@link ResourceTimeline} emits, to map with `onEmit`: `Proposed` when a changed,
- * allowed destination is released or confirmed, and `RuleFailed` when an editing rule throws.
+ * allowed destination is released or confirmed, `RuleFailed` when an editing rule throws, and,
+ * with `edges`, `ReachedEdge` when the viewer scrolls within reach of an end of the range.
  */
-export const ResourceTimelineEvents = EditorEvents;
+export const ResourceTimelineEvents = UiSchema.TaggedEnum({
+  ...editorEventFields,
+  ReachedEdge: { edge: TimelineEdge },
+});
 
 /**
  * Applies an editor step: the next Model, with the pointer forgotten once no gesture follows
@@ -222,6 +274,7 @@ const decode = (props: ResourceTimelineProps): Decoded => {
     props.slotDuration,
     props.timeZone,
     props.disambiguation,
+    props.minEventSpan,
   ]);
   const cached = byKey.get(key);
   if (cached) return cached;
@@ -230,6 +283,7 @@ const decode = (props: ResourceTimelineProps): Decoded => {
     slotDuration: props.slotDuration,
     timeZone: props.timeZone,
     disambiguation: props.disambiguation,
+    minEventSpan: props.minEventSpan,
     resources: props.resources,
     events: props.events,
   });
@@ -304,15 +358,40 @@ const resourceContextOf = (props: ResourceTimelineProps, model: Model) => {
   };
 };
 
+/** The rows that stay drawn wherever the viewer is: those an edit or the focus is in. */
+const pinnedRowsOf = (
+  rows: readonly TimelineRow[],
+  occurrenceIds: ReadonlySet<string>,
+  resourceIds: ReadonlySet<string>,
+): readonly number[] =>
+  occurrenceIds.size === 0 && resourceIds.size === 0
+    ? []
+    : rows.flatMap((row, index) =>
+        row.kind === "resource" &&
+        (resourceIds.has(row.resource.id) ||
+          row.placements.some(({ occurrenceId }) => occurrenceIds.has(occurrenceId)))
+          ? [index]
+          : [],
+      );
+
 /** The window the timeline needs now, and what the application knows about it. */
 export interface ResourceTimelineLoading<TError = unknown> {
   readonly window: TimelineWindow;
+  /** The windows the range is loaded in: its pieces with `loading.windows`, or `window` alone. */
+  readonly windows: readonly TimelineWindow[];
+  /** What is known about each of `windows`, in the same order. */
+  readonly states: readonly WindowState<TError>[];
+  /** How often each of `windows` was asked for again, in the same order. */
+  readonly attempts: readonly number[];
+  /** What is known about them all: failed or pending if any is, empty only when all are. */
   readonly state: WindowState<TError>;
 }
 
 /**
- * A headless, read-only resource timeline on calendar-core, with the parts and markup of
- * calendar-react's `ResourceTimeline`. Call it with the consumer's `h` and a `view` closure. When
+ * A headless resource timeline on calendar-core: it owns the behaviour and the accessibility of
+ * each part, and the consumer owns the markup and the classes. For a board that is already
+ * drawn, use `GanttBoard` from `@omnisuite/calendar-effect/gantt`. Call it with the consumer's
+ * `h` and a `view` closure. When
  * the input is valid, `status` is `"ready"` and the view draws the parts:
  *
  * - `root(h.div)` sets `--timeline-span`, the width of the range in slot units.
@@ -339,7 +418,7 @@ export const ResourceTimeline = Html.component({
   props: ResourceTimelineProps,
   model: Model,
   message: Message,
-  events: EditorEvents,
+  events: ResourceTimelineEvents,
 }).make({
   init: () => ({
     collapsedIds: [],
@@ -349,7 +428,10 @@ export const ResourceTimeline = Html.component({
     ...idleEditor,
     pointer: null,
     focusAfter: null,
+    focused: null,
+    refused: 0,
     resources: idleResourceLoading,
+    virtual: null,
   }),
   update: {
     ClickedDisclosure: ($, { id }) => {
@@ -360,16 +442,58 @@ export const ResourceTimeline = Html.component({
       return toggle ? transitionHierarchy($.model, { type: "setExpanded", ...toggle }) : $.model;
     },
     ClickedRetryWindow: ($) => {
-      const window = windowOf(decode($.props), $.props.loading);
-      if (!window || windowStateOf($.props.loading?.coverage ?? {}, window).status !== "failed")
-        return $.model;
-      return transitionWindows($.model, { type: "retryRequested", key: window.key });
+      const coverage = $.props.loading?.coverage ?? {};
+      const failed = windowsOf(decode($.props), $.props.loading).filter(
+        (window) => coverage[window.key]?.status === "failed",
+      );
+      return failed.length === 0
+        ? $.model
+        : failed.reduce(
+            (model, { key }) => transitionWindows(model, { type: "retryRequested", key }),
+            $.model,
+          );
     },
     SignalledWindow: ($, { key, attempt }) =>
       $.evolve({ signalled: (signalled) => ({ ...signalled, [key]: attempt }) }),
     Pointer: ($, { fact }) => {
       const context = editorContextOf($.props, $.model);
-      return context ? applied($, applyPointerFact($.model, context, fact)) : $.model;
+      if (!context) return $.model;
+      if (fact._tag !== "Pressed") return applied($, applyPointerFact($.model, context, fact));
+      // A press is the viewer's next action: focus no longer follows an earlier keyboard edit.
+      const model = $.model.focusAfter ? { ...$.model, focusAfter: null } : $.model;
+      const step = applyPointerFact(model, context, fact);
+      // A press the editor does not take is counted, which tells the mount to let go of it.
+      return applied(
+        $,
+        step.state === model ? quiet({ ...model, refused: model.refused + 1 }) : step,
+      );
+    },
+    FocusedEvent: ($, { occurrenceId }) =>
+      $.model.focused === occurrenceId ? $.model : $.evolve({ focused: () => occurrenceId }),
+    BlurredEvent: ($, { occurrenceId }) => {
+      const wanted = $.model.focusAfter;
+      // Leaving the event before the application answers gives up following it, so that a later
+      // change does not pull the focus back. A blur on a new layout may be the moved rendering
+      // going away, which `FocusDue` answers.
+      const expired = wanted !== null && layoutIdOf(decode($.props)) === wanted.layout;
+      const left = $.model.focused === occurrenceId;
+      const model =
+        left || expired
+          ? {
+              ...$.model,
+              focused: left ? null : $.model.focused,
+              focusAfter: expired ? null : wanted,
+            }
+          : $.model;
+      const context = editorContextOf($.props, model);
+      const gesture = model.gesture;
+      // Leaving an occurrence cancels a keyboard gesture on it.
+      if (context && gesture?.input === "keyboard" && gesture.occurrenceId === occurrenceId)
+        return appliedKeyboard(
+          $,
+          applyKeyboardAction(model, context, KeyboardAction.Cancelled({ reason: "blur" })),
+        );
+      return model === $.model ? $.model : $.set(model);
     },
     Keyboard: ($, { action }) => {
       const context = editorContextOf($.props, $.model);
@@ -393,7 +517,6 @@ export const ResourceTimeline = Html.component({
       const result = decode($.props);
       // Until the application supplies new events, the moved rendering is not there yet.
       if (!wanted || layoutIdOf(result) === wanted.layout) return $.model;
-      const next = $.set({ ...$.model, focusAfter: null });
       const shown =
         result._tag === "Success" &&
         visibleTimelineRows(
@@ -404,6 +527,12 @@ export const ResourceTimeline = Html.component({
             row.kind === "resource" &&
             row.placements.some(({ occurrenceId }) => occurrenceId === wanted.occurrenceId),
         );
+      // The focus is counted as there already, so its row stays drawn until it arrives.
+      const next = $.set({
+        ...$.model,
+        focusAfter: null,
+        focused: shown ? wanted.occurrenceId : $.model.focused,
+      });
       return shown
         ? next.run(HtmlCommand.focus(EventRef.at(wanted.occurrenceId), () => Component.noop))
         : next;
@@ -420,6 +549,8 @@ export const ResourceTimeline = Html.component({
       $.model.resources.listEndVisible === visible
         ? $.model
         : $.evolve({ resources: (resources) => ({ ...resources, listEndVisible: visible }) }),
+    Virtualized: ($, { rows }) => $.evolve({ virtual: () => rows }),
+    SawEdge: ($, { edge }) => $.emit(ResourceTimelineEvents.ReachedEdge({ edge })),
   },
   subscriptions: ({ model, props }) => {
     // A change to the events or the rules under a gesture cancels it when the dragged event is
@@ -446,23 +577,25 @@ export const ResourceTimeline = Html.component({
       { ...resourceContextOf(props, model), layout: layoutIdOf(decode(props)) },
       () => Message.ReviewedResources(),
     );
-    const window = windowOf(decode(props), props.loading);
+    const windows = windowsOf(decode(props), props.loading);
     const onLoadWindow = props.loading?.onLoadWindow;
-    if (!window || !onLoadWindow) return [...reconciling, ...focusing, ...resources];
-    const attempt = windowAttemptOf(model.retries, window.key);
+    if (!onLoadWindow) return [...reconciling, ...focusing, ...resources];
     return [
       ...reconciling,
       ...focusing,
       ...resources,
-      Subscription.make("window", [window.key, attempt], () =>
-        loadWindow({
-          window,
-          attempt,
-          signalled: model.signalled,
-          onLoadWindow,
-          signal: (key, attempt) => Message.SignalledWindow({ key, attempt }),
-        }),
-      ),
+      ...windows.map((window) => {
+        const attempt = windowAttemptOf(model.retries, window.key);
+        return Subscription.make("window", [window.key, attempt], () =>
+          loadWindow({
+            window,
+            attempt,
+            signalled: model.signalled,
+            onLoadWindow,
+            signal: (key, attempt) => Message.SignalledWindow({ key, attempt }),
+          }),
+        );
+      }),
     ];
   },
   parts: (p, model) => {
@@ -480,17 +613,78 @@ export const ResourceTimeline = Html.component({
     const edited = context ? editorViewOf(model, context) : undefined;
     const editor = edited?.editor;
     const visibleRows = edited?.rows ?? baseRows;
+    // What each collapsed parent shows of the rows it hides, with `stackCollapsed`.
+    const stacks = new Map<string, NonNullable<ReturnType<typeof stackedPlacements>>>();
+    if (timeline && p.props.stackCollapsed)
+      for (const row of visibleRows) {
+        if (!row.hasChildren || !collapsedIds.has(row.resource.id)) continue;
+        const stack = stackedPlacements(timeline, row.resource.id);
+        if (stack) stacks.set(row.resource.id, stack);
+      }
     const laneCounts = new Map<string, number>();
     for (const row of visibleRows)
       if (row.kind === "resource") laneCounts.set(row.resource.id, row.laneCount);
+    for (const [id, stack] of stacks) laneCounts.set(id, stack.laneCount);
     const window = windowOf(result, p.props.loading);
+    const windows = windowsOf(result, p.props.loading);
     const loading: ResourceTimelineLoading | undefined = window && {
       window,
-      state: windowStateOf(p.props.loading?.coverage ?? {}, window),
+      windows,
+      states: windows.map((piece) => windowStateOf(p.props.loading?.coverage ?? {}, piece)),
+      attempts: windows.map((piece) => windowAttemptOf(model.retries, piece.key)),
+      state: windowsStateOf(p.props.loading?.coverage ?? {}, windows),
     };
     const span = timeline?.span ?? 1;
 
     const gesture = editor?.gesture;
+    const virtualOptions = timeline ? p.props.virtualRows : undefined;
+    const rowSize = virtualOptions?.rowSize ?? defaultRowSize;
+    const lanesOf = (row: TimelineRow) =>
+      stacks.get(row.resource.id)?.laneCount ?? (row.kind === "resource" ? row.laneCount : 1);
+    const pinned = virtualOptions
+      ? pinnedRowsOf(
+          visibleRows,
+          new Set(
+            [model.focused, model.focusAfter?.occurrenceId, gesture?.occurrenceId].filter(
+              (id): id is string => typeof id === "string",
+            ),
+          ),
+          new Set(
+            [gesture?.sourceResourceId, editor?.preview?.resourceId].filter(
+              (id): id is string => typeof id === "string",
+            ),
+          ),
+        )
+      : [];
+    const shown = shownRowsOf(
+      visibleRows,
+      virtualOptions && {
+        measured: model.virtual,
+        pinned,
+        estimate: (row) => lanesOf(row) * rowSize,
+      },
+    );
+    // Where each drawn row lies down the list, for a tall row to draw only the cards near the
+    // viewer. Before anything is measured that is the first screenful.
+    const cardWindow = virtualOptions
+      ? model.virtual
+        ? model.virtual.window
+        : { top: 0, bottom: initialRows * rowSize }
+      : undefined;
+    const measuredRows = new Map((model.virtual?.rows ?? []).map((row) => [row.index, row]));
+    const rowBoxes = new Map<string, { readonly top: number; readonly size: number }>();
+    let below = 0;
+    for (const item of shown.rows) {
+      below += item.skipped;
+      const size = measuredRows.get(item.index)?.size ?? lanesOf(item.row) * rowSize;
+      rowBoxes.set(item.row.resource.id, { top: below, size });
+      below += size;
+    }
+    const keptCards = new Set([
+      model.focused,
+      model.focusAfter?.occurrenceId,
+      gesture?.occurrenceId,
+    ]);
     const root = p.part("div", (b) => {
       const built = withStyle(
         b.attrs({
@@ -506,12 +700,51 @@ export const ResourceTimeline = Html.component({
             TimelinePointer({
               span,
               source: gesture?.input === "pointer" ? gesture.sourceResourceId : null,
+              refused: model.refused,
             }).pipe(Mount.map((fact) => Message.Pointer({ fact }))),
           )
         : built;
     });
-    const viewport = p.part("div", (b) =>
-      withStyle(b.attrs({ "data-timeline-viewport": "", tabindex: "0" }), { overflow: "auto" }),
+    const viewport = p.part("div", (b) => {
+      const built = withStyle(b.attrs({ "data-timeline-viewport": "", tabindex: "0" }), {
+        overflow: "auto",
+      });
+      return timeline && (virtualOptions || p.props.edges)
+        ? built.onMount(
+            TimelineViewport({
+              rows: virtualOptions
+                ? {
+                    keys: visibleRows.map((row) => row.resource.id),
+                    lanes: visibleRows.map(lanesOf),
+                    rowSize,
+                    overscan: virtualOptions.overscan ?? defaultOverscan,
+                    pinned,
+                  }
+                : null,
+              edges: p.props.edges === true,
+              start: timeline.range.start.epochMilliseconds,
+              end: timeline.range.end.epochMilliseconds,
+            }).pipe(
+              Mount.map((fact) =>
+                fact._tag === "Rows"
+                  ? Message.Virtualized({ rows: fact.rows })
+                  : Message.SawEdge({ edge: fact.edge }),
+              ),
+            ),
+          )
+        : built;
+    });
+    const rowsPart = p.part("div", (b) =>
+      withStyle(b.attr("data-timeline-rows", ""), {
+        // A flow root, so the space above its first row stays inside it.
+        display: "flow-root",
+        paddingBlockEnd: `${shown.skippedAfter}px`,
+      }),
+    );
+    const rowItemPart = p.part("div", (b, item: ShownRow<TimelineRow>) =>
+      withStyle(b.attrs({ "data-timeline-row-item": "", "data-index": String(item.index) }), {
+        marginBlockStart: `${item.skipped}px`,
+      }),
     );
     const axis = p.part("div", (b) =>
       withStyle(b.attr("data-timeline-axis", ""), { position: "relative" }),
@@ -561,7 +794,7 @@ export const ResourceTimeline = Html.component({
         })
         .on("click", Message.ClickedDisclosure({ id: row.resource.id }));
     });
-    const lane = p.part("div", (b, row: TimelineResourceRow) =>
+    const lane = p.part("div", (b, row: Pick<TimelineRow, "resource"> & { laneCount: number }) =>
       withStyle(
         b.attrs({ role: "list", "aria-label": laneLabelOf(row), "data-timeline-lane": "" }),
         { position: "relative", "--timeline-lane-count": String(row.laneCount) },
@@ -581,13 +814,17 @@ export const ResourceTimeline = Html.component({
       const style = {
         position: "absolute",
         insetInlineStart: percent(box.inlineStart),
-        width: percent(box.inlineSize),
+        // Short of its end by `--timeline-event-gap`, so events that meet do not touch.
+        width: `calc(${percent(box.inlineSize)} - var(--timeline-event-gap, 0px))`,
         insetBlockStart: percent(box.blockStart),
         insetBlockEnd: percent(box.blockEnd),
       };
-      if (!editor?.canEdit(placement.event)) return withStyle(b.attrs(attrs), style);
+      // A stacked event stands for one in a hidden row: it is edited there, once expanded.
+      if (stacks.has(placement.resourceId) || !editor?.canEdit(placement.event))
+        return withStyle(b.attrs(attrs), style);
       const dragging = gesture?.occurrenceId === placement.occurrenceId;
-      const target = { placement, editor };
+      const { occurrenceId } = placement;
+      const target = { placement, editor, focused: model.focused === occurrenceId };
       const keyboard = (action: KeyboardAction | undefined) =>
         action && Message.Keyboard({ action });
       return withStyle(
@@ -605,7 +842,8 @@ export const ResourceTimeline = Html.component({
           .on("keydown", (key) => keyboard(keyboardActionOf(key, target)), {
             preventDefault: true,
           })
-          .on("blur", () => keyboard(blurActionOf(target))),
+          .on("focus", Message.FocusedEvent({ occurrenceId }))
+          .on("blur", Message.BlurredEvent({ occurrenceId })),
         style,
         // The destination preview stands in for the dragged rendering, which only keeps its place.
         dragging ? { opacity: "0", pointerEvents: "none" } : undefined,
@@ -704,6 +942,16 @@ export const ResourceTimeline = Html.component({
     const parts = {
       root,
       viewport,
+      /**
+       * Holds the rows: draw a `rowItem` in it for each of `shownRows`. With `virtualRows` it
+       * keeps the height of the rows that are not drawn.
+       */
+      rows: rowsPart,
+      /**
+       * One of `shownRows`: draw its row inside, with whatever belongs under it, and key it by
+       * `item.row.resource.id`. It is what `virtualRows` measures.
+       */
+      rowItem: rowItemPart,
       axis,
       axisSlot,
       resourceRow,
@@ -723,10 +971,36 @@ export const ResourceTimeline = Html.component({
         edge: ResizeEdge,
       ) => {
         const built = resizeHandlePart(element, edge);
-        return editor && resizableEdgesOf(placement, editor.canResize(placement.event))[edge]
+        return editor &&
+          !stacks.has(placement.resourceId) &&
+          resizableEdgesOf(placement, editor.canResize(placement.event))[edge]
           ? built
           : undefined;
       },
+      /**
+       * With `stackCollapsed`, what a collapsed parent shows in place of the rows it hides: the
+       * events under it and its own, in lanes of its row. Draw them with `event` inside a `lane`
+       * given the stack's `laneCount`, for a group as well. Undefined for any other row, and for
+       * a parent with no event under it.
+       */
+      stackOf: (row: TimelineRow) => stacks.get(row.resource.id),
+      /**
+       * The placements of a row, or of its stack, to draw as cards, each with its `index` among
+       * them all. That is every one, except in a row of many lanes with `virtualRows`: there,
+       * those near what the viewer sees, with the focused card and the one being edited.
+       */
+      shownPlacements: <P extends EventPlacement>(row: {
+        readonly resource: { readonly id: string };
+        readonly placements: readonly P[];
+        readonly laneCount: number;
+      }) =>
+        shownPlacementsOf(
+          row.placements,
+          row.laneCount,
+          rowBoxes.get(row.resource.id),
+          cardWindow,
+          ({ occurrenceId }) => keptCards.has(occurrenceId),
+        ),
       /**
        * The result of the edit in progress, in the row it would land in: draw it inside every
        * `lane`. It is undefined except in that row, while the result is in the visible range.
@@ -804,6 +1078,11 @@ export const ResourceTimeline = Html.component({
           status: "ready" as const,
           timeline: result.success as Timeline,
           visibleRows,
+          /**
+           * The rows to draw, each with its place among `visibleRows`: all of them, or with
+           * `virtualRows` the ones near what the viewer sees.
+           */
+          shownRows: shown.rows,
           collapsedIds: collapsedIds as ReadonlySet<string>,
           loading,
           /** The scopes of resources and what is known of them, with `resourceLoading`. */

@@ -79,7 +79,7 @@ await writeFile(
 );
 await writeFile(
   join(fixture, "src", "main.tsx"),
-  'import { createRoot } from "react-dom/client";\nimport { Button } from "@omnisuite/ui/components/button";\nimport { cn } from "@omnisuite/ui/lib/utils";\nimport { useIsMobile } from "@omnisuite/ui/hooks/use-mobile";\nimport "./styles.css";\nfunction App() { const mobile = useIsMobile(); return <Button className={cn("p-[37px]", mobile && "underline")}>Hello</Button>; }\ncreateRoot(document.getElementById("root")!).render(<App />);',
+  'import { createRoot } from "react-dom/client";\nimport { Button } from "@omnisuite/ui/components/button";\nimport { cn } from "@omnisuite/ui/lib/utils";\nimport { sidebarMenuButtonVariants } from "@omnisuite/ui/lib/recipes/sidebar";\nimport { useIsMobile } from "@omnisuite/ui/hooks/use-mobile";\nimport "./styles.css";\nfunction App() { const mobile = useIsMobile(); return <Button className={cn("p-[37px]", sidebarMenuButtonVariants({ size: "lg" }), mobile && "underline")}>Hello</Button>; }\ncreateRoot(document.getElementById("root")!).render(<App />);',
 );
 run(["install"], fixture);
 const published = await readFile(
@@ -88,23 +88,30 @@ const published = await readFile(
 );
 assert.doesNotMatch(published, /catalog:|workspace:/);
 assert.match(published, /dist\/components\/\*\.js/);
-// Every peer names the versions it works with, and the Effect UI ones stay optional for React apps.
+// Every peer names the versions it works with.
 const { peerDependencies = {}, peerDependenciesMeta = {} } = JSON.parse(published);
 assert.deepEqual(
   Object.entries(peerDependencies).filter(([, range]) => range === "*" || range === ""),
   [],
   "Every peer dependency must have a version range.",
 );
-for (const name of ["@effect/ui", "@effect/ui-kit", "effect"]) {
-  assert.ok(peerDependencies[name], `${name} must stay a peer dependency.`);
-  assert.equal(peerDependenciesMeta[name]?.optional, true, `${name} must stay an optional peer.`);
-}
-// The Effect components stay workspace-only until Effect UI has a tagged release.
+// The Effect components stay workspace-only until Effect UI has a tagged release. While no
+// `./effect` export is published, nothing in the package imports Effect, so it asks for no
+// Effect peer either.
 const publishedExports = JSON.parse(published).exports;
 assert.ok(
   !Object.keys(publishedExports).some((key) => key.startsWith("./effect")),
   "The packed package must not export the Effect components.",
 );
+for (const name of ["@effect/ui", "@effect/ui-kit", "effect"]) {
+  assert.equal(peerDependencies[name], undefined, `${name} must not be a peer dependency.`);
+  assert.equal(peerDependenciesMeta[name], undefined, `${name} must not have peer metadata.`);
+  assert.equal(
+    JSON.parse(published).dependencies?.[name],
+    undefined,
+    `${name} must not be a dependency.`,
+  );
+}
 async function listFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
@@ -115,10 +122,25 @@ async function listFiles(dir) {
   return nested.flat();
 }
 const packedRoot = join(fixture, "node_modules", "@omnisuite", "ui");
-const effectFiles = (await listFiles(packedRoot)).filter((file) =>
+const packedFiles = (await listFiles(packedRoot)).filter(
+  (file) => !/[\\/]node_modules[\\/]/.test(file.slice(packedRoot.length)),
+);
+const effectFiles = packedFiles.filter((file) =>
   /[\\/]effect[\\/]/.test(file.slice(packedRoot.length)),
 );
 assert.deepEqual(effectFiles, [], "The packed package must not ship Effect files.");
+// Nor may a built module reach Effect from outside an `effect/` directory.
+const effectImport = /(?:from|import)\s*\(?\s*["'](?:@effect\/|effect(?:\/|["']))/;
+const effectImporters = [];
+for (const file of packedFiles.filter((name) => /\.(?:js|d\.ts)$/.test(name))) {
+  if (effectImport.test(await readFile(file, "utf8"))) effectImporters.push(file);
+}
+assert.deepEqual(effectImporters, [], "The packed package must not import Effect.");
+// The recipe the consumer imports is one the package's own components use.
+assert.match(
+  await readFile(join(packedRoot, "dist", "components", "sidebar.js"), "utf8"),
+  /sidebarMenuButtonVariants/,
+);
 run(["exec", "tsc"], fixture);
 assert.equal(
   spawnSync(process.execPath, ["build.mjs"], { cwd: fixture, stdio: "inherit" }).status,

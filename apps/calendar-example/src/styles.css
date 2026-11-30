@@ -1,3 +1,4 @@
 @import "@omnisuite/ui/globals.css";
 
 @source "./";
+@source "../../../packages/calendar-effect/src";

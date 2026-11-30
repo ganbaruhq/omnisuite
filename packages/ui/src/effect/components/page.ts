@@ -53,8 +53,9 @@ export const PageTitle = <Msg>(
   return styledSlot(
     options.element ?? h.h1,
     "page-title",
-    ...pageTitleClasses,
+    // React's `Text` merges its variant first, so the page's classes win over it.
     textVariants({ variant: "heading", size: "lg" }),
+    ...pageTitleClasses,
   ).attr("data-variant", "heading");
 };
 
@@ -65,8 +66,8 @@ export const PageDescription = <Msg>(
   return styledSlot(
     options.element ?? h.p,
     "page-description",
-    ...pageDescriptionClasses,
     textVariants({ variant: "secondary" }),
+    ...pageDescriptionClasses,
   ).attr("data-variant", "secondary");
 };
 
@@ -91,8 +92,8 @@ export const PageSectionTitle = <Msg>(
   return styledSlot(
     options.element ?? h.h2,
     "page-section-title",
-    ...pageSectionTitleClasses,
     textVariants({ variant: "heading" }),
+    ...pageSectionTitleClasses,
   ).attr("data-variant", "heading");
 };
 

@@ -19,7 +19,6 @@ import { Switch } from "@omnisuite/ui/effect/components/switch";
 import { Textarea } from "@omnisuite/ui/effect/components/textarea";
 import { ToastProvider } from "@omnisuite/ui/effect/components/toast";
 import { Tooltip } from "@omnisuite/ui/effect/components/tooltip";
-import { CalendarPage } from "./calendar/page";
 import { ChoiceControls } from "./pages/choice-controls";
 import { CollectionList } from "./pages/collection-list";
 
@@ -352,7 +351,6 @@ export const App = Html.component({
                 CollectionDetail(h, {}),
                 ChoiceControls(h, {}),
                 CollectionList(h, {}),
-                CalendarPage(h),
               ),
             },
           }),

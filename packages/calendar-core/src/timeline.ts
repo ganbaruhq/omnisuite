@@ -1,5 +1,6 @@
 import { Effect, Result, Schema } from "effect";
 import { Temporal } from "temporal-polyfill";
+import { firstFreeLanes } from "./lanes.js";
 import {
   calendarEventOf,
   CalendarEventSchema,
@@ -50,6 +51,12 @@ export interface TimelineInput<TResourceData = unknown, TEventData = unknown> {
   readonly timeZone?: string;
   /** How an endpoint's local time resolves when its zone skips or repeats it. */
   readonly disambiguation?: Disambiguation;
+  /**
+   * The least width an event is drawn at, in slot units, for a view that never draws one
+   * thinner. Lanes then keep events apart by what is drawn, so a short event gets a lane of its
+   * own rather than lying over the one that follows it. Defaults to 0: lanes go by time alone.
+   */
+  readonly minEventSpan?: number;
   readonly resources: readonly CalendarNodeInput<TResourceData>[];
   readonly events: readonly CalendarEventInput<TEventData>[];
 }
@@ -128,6 +135,8 @@ export interface Timeline<TResourceData = unknown, TEventData = unknown> {
   readonly slots: readonly TimelineSlot[];
   /** The width of the whole range in slot units. */
   readonly span: number;
+  /** The least width an event is drawn at, in slot units; 0 when lanes go by time alone. */
+  readonly minEventSpan: number;
   /** Every node in preorder, including collapsed descendants. Siblings keep input order. */
   readonly rows: readonly TimelineRow<TResourceData, TEventData>[];
   /** Every event, including those for resources that are not loaded. */
@@ -183,6 +192,7 @@ const TimelineSchema = Schema.Struct({
   slotDuration: PositiveDuration,
   timeZone: Schema.optional(TimeZone),
   disambiguation: Schema.optional(DisambiguationSchema),
+  minEventSpan: Schema.optional(Schema.Number),
   resources: Schema.Array(CalendarNodeSchema).check(uniqueIds),
   events: Schema.Array(CalendarEventSchema).check(uniqueIds),
 }).check(intervalsAreValid);
@@ -289,22 +299,69 @@ export interface ShownEvent<TData> {
 /**
  * Gives each event the first lane that is free when it starts. An event that starts as another
  * ends does not overlap it, so they share a lane. The same events always get the same lanes.
+ * With `minSpan`, the least width an event is drawn at in slot units, a lane is free only once
+ * what was drawn in it has ended too.
  */
-export function placeInLanes<TData>(resourceId: string, shown: readonly ShownEvent<TData>[]) {
-  const laneEnds: Temporal.Instant[] = [];
-  const placements = shown.map(({ event, geometry }): EventPlacement<TData> => {
-    let lane = laneEnds.findIndex((end) => Temporal.Instant.compare(end, event.start) <= 0);
-    if (lane === -1) lane = laneEnds.length;
-    laneEnds[lane] = event.end;
-    return {
-      event,
-      resourceId,
-      occurrenceId: occurrenceIdOf(event.id, resourceId),
-      lane,
-      ...geometry,
-    };
-  });
-  return { placements, laneCount: Math.max(1, laneEnds.length) };
+export function placeInLanes<TData>(
+  resourceId: string,
+  shown: readonly ShownEvent<TData>[],
+  minSpan = 0,
+) {
+  const drawnEnd = ({ geometry }: ShownEvent<TData>) =>
+    geometry.offset + Math.max(geometry.span, minSpan);
+  // `shown` comes by start, so a lane that is free for one event is free for those after it.
+  const lanes = firstFreeLanes<ShownEvent<TData>>([
+    {
+      order: (a, b) => Temporal.Instant.compare(a.event.end, b.event.end),
+      over: (held, next) => Temporal.Instant.compare(held.event.end, next.event.start) <= 0,
+    },
+    ...(minSpan === 0
+      ? []
+      : [
+          {
+            order: (a: ShownEvent<TData>, b: ShownEvent<TData>) => drawnEnd(a) - drawnEnd(b),
+            over: (held: ShownEvent<TData>, next: ShownEvent<TData>) =>
+              drawnEnd(held) <= next.geometry.offset + 1e-9,
+          },
+        ]),
+  ]);
+  const placements = shown.map((item): EventPlacement<TData> => ({
+    event: item.event,
+    resourceId,
+    occurrenceId: occurrenceIdOf(item.event.id, resourceId),
+    lane: lanes.take(item),
+    ...item.geometry,
+  }));
+  return { placements, laneCount: Math.max(1, lanes.count()) };
+}
+
+/**
+ * The events of every row under a parent, with the parent's own, as one stack of lanes: what a
+ * collapsed parent can show in place of the rows it hides. Each event shows once, however many
+ * of those rows it is in, and its placement names the parent as its row. Undefined when no row
+ * under the parent has an event in the range.
+ */
+export function stackedPlacements<TResourceData, TEventData>(
+  timeline: Pick<Timeline<TResourceData, TEventData>, "rows" | "minEventSpan">,
+  parentId: string,
+): Pick<TimelineResourceRow<TResourceData, TEventData>, "placements" | "laneCount"> | undefined {
+  const at = timeline.rows.findIndex((row) => row.resource.id === parentId);
+  if (at === -1) return undefined;
+  const parent = timeline.rows[at]!;
+  const shown = new Map<string, ShownEvent<TEventData>>();
+  const take = (row: TimelineRow<TResourceData, TEventData>) => {
+    for (const { event, offset, span, startsBefore, endsAfter } of row.placements)
+      if (!shown.has(event.id))
+        shown.set(event.id, { event, geometry: { offset, span, startsBefore, endsAfter } });
+  };
+  for (let index = at + 1; index < timeline.rows.length; index += 1) {
+    const row = timeline.rows[index]!;
+    if (row.depth <= parent.depth) break;
+    take(row);
+  }
+  if (shown.size === 0) return undefined;
+  take(parent);
+  return placeInLanes(parentId, [...shown.values()].sort(byStartThenId), timeline.minEventSpan);
 }
 
 function hierarchyOf<TData>(
@@ -422,6 +479,10 @@ function timelineOf<TResourceData, TEventData>(
   const span = slots.reduce((total, slot) => total + slot.span, 0);
   const events = input.events.map((event) => calendarEventOf<TEventData>(event, disambiguation));
   const layout = { range, slots, span };
+  const minEventSpan =
+    input.minEventSpan !== undefined && input.minEventSpan > 0 && input.minEventSpan < Infinity
+      ? input.minEventSpan
+      : 0;
   const shownByResource = new Map<string, ShownEvent<TEventData>[]>();
   for (const event of events) {
     const geometry = geometryOf(layout, event);
@@ -445,10 +506,11 @@ function timelineOf<TResourceData, TEventData>(
             ...placeInLanes(
               resource.id,
               (shownByResource.get(resource.id) ?? []).sort(byStartThenId),
+              minEventSpan,
             ),
           },
   );
-  return Result.succeed({ range, timeZone, slotDuration, slots, span, rows, events });
+  return Result.succeed({ range, timeZone, slotDuration, slots, span, minEventSpan, rows, events });
 }
 
 /**

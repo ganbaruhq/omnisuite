@@ -7,7 +7,12 @@ import {
   PointerActivationConstraints,
   PointerSensor,
 } from "@dnd-kit/dom";
-import { evaluateGesture, type EditEvaluation, type EditGesture } from "@omnisuite/calendar-core";
+import {
+  evaluateGesture,
+  pointerSlotOf,
+  type EditEvaluation,
+  type EditGesture,
+} from "@omnisuite/calendar-core";
 import { Effect, Queue, Schema, Stream } from "effect";
 import {
   beginGesture,
@@ -22,12 +27,15 @@ import {
   type EditorStep,
 } from "./editor.js";
 
-// Pointer editing, as calendar-react does it: a move is a dnd-kit drag that begins after the
+// Pointer editing: a move is a dnd-kit drag that begins after the
 // pointer is held on an event, and a resize begins at once on a resize handle. The mount on the
 // root measures the DOM and reports facts in slot units; `applyPointerFact` turns them into the
 // gesture through the editor, with no DOM.
 
-/** What the pointer did, measured: `slot` is its position along the time axis, in slots. */
+/**
+ * What the pointer did, measured: `slot` is its position along the time axis, in slots, or null
+ * when the lane it is measured against is not there or has no width.
+ */
 export const PointerFact = UiSchema.TaggedEnum({
   /** A move was picked up, or a resize handle pressed, on an occurrence. */
   Pressed: {
@@ -35,20 +43,34 @@ export const PointerFact = UiSchema.TaggedEnum({
     edge: Schema.optional(Schema.Literals(resizeEdges)),
     eventId: Schema.String,
     resourceId: Schema.String,
-    slot: Schema.Number,
+    slot: Schema.NullOr(Schema.Number),
     /** The resource row under the pointer, if any. */
     targetResourceId: Schema.NullOr(Schema.String),
   },
-  Moved: { slot: Schema.Number, targetResourceId: Schema.NullOr(Schema.String) },
-  /** The pointer was released; `canceled` by Escape or by the browser. */
-  Released: { canceled: Schema.Boolean },
+  Moved: { slot: Schema.NullOr(Schema.Number), targetResourceId: Schema.NullOr(Schema.String) },
+  /**
+   * The pointer was released; `canceled` by Escape or by the browser. `at` is where it was let
+   * go, without which the gesture ends where the pointer was last recorded.
+   */
+  Released: {
+    canceled: Schema.Boolean,
+    at: Schema.optional(
+      Schema.Struct({
+        slot: Schema.NullOr(Schema.Number),
+        targetResourceId: Schema.NullOr(Schema.String),
+      }),
+    ),
+  },
 });
 export type PointerFact = typeof PointerFact.Type;
 
-/** Where the pointer is during a pointer gesture, and where it began. */
+/**
+ * Where the pointer was when what the gesture would do last changed, and where it began. It is
+ * not every position: a move that changes nothing is not recorded.
+ */
 export const PointerPosition = Schema.Struct({
   startSlot: Schema.Number,
-  slot: Schema.Number,
+  slot: Schema.NullOr(Schema.Number),
   targetResourceId: Schema.NullOr(Schema.String),
 });
 export type PointerPosition = typeof PointerPosition.Type;
@@ -59,29 +81,41 @@ export interface PointerState extends EditorState {
 }
 
 /**
- * What releasing the pointer at `pointer` would do; undefined while a move is over no resource.
- * An edge follows the pointer along the time axis wherever the pointer is vertically.
+ * What releasing the pointer at `pointer` would do; undefined while a move is over no resource,
+ * or while the pointer cannot be measured along the time axis. An edge follows the pointer along
+ * the time axis wherever the pointer is vertically.
  */
 const evaluatePointer = (
   context: EditorContext,
   gesture: EditGesture,
   pointer: PointerPosition,
 ): EditEvaluation<any> | undefined =>
-  evaluateGesture(context.timeline, context.editing, gesture, {
-    shift: { slots: pointer.slot - pointer.startSlot },
-    targetResourceId: pointer.targetResourceId ?? undefined,
-  });
+  pointer.slot === null
+    ? undefined
+    : evaluateGesture(context.timeline, context.editing, gesture, {
+        shift: { slots: pointer.slot - pointer.startSlot },
+        targetResourceId: pointer.targetResourceId ?? undefined,
+      });
 
+/**
+ * Shows what releasing at `pointer` would do. The pointer moves far more often than that
+ * changes: a move that changes nothing returns the state it was given, so nothing is drawn
+ * again.
+ */
 const showAt = <S extends PointerState>(
   state: S,
   context: EditorContext,
   pointer: PointerPosition,
 ): EditorStep<S> => {
-  let next: S = { ...state, pointer };
-  if (!next.gesture) return quiet(next);
-  if (next.gesture.operation === "move" && pointer.targetResourceId !== null)
-    next = retargetGesture(next, pointer.targetResourceId);
-  return showEvaluation(next, evaluatePointer(context, next.gesture!, pointer));
+  if (!state.gesture) return quiet(state);
+  const targeted =
+    state.gesture.operation === "move" && pointer.targetResourceId !== null
+      ? retargetGesture(state, pointer.targetResourceId)
+      : state;
+  const step = showEvaluation(targeted, evaluatePointer(context, targeted.gesture!, pointer));
+  return step.state === state && state.pointer
+    ? step
+    : { ...step, state: { ...step.state, pointer } };
 };
 
 /** Shows the pointer gesture again where the pointer is, as after the props changed. */
@@ -110,8 +144,9 @@ export function applyPointerFact<S extends PointerState>(
         edge: fact.edge,
       });
       if (!begun) return ignored;
-      return showAt(begun, context, {
-        startSlot: fact.slot,
+      // Without a lane to measure against there is no destination, wherever the gesture began.
+      return showAt({ ...begun, pointer: null }, context, {
+        startSlot: fact.slot ?? 0,
         slot: fact.slot,
         targetResourceId: fact.targetResourceId,
       });
@@ -129,8 +164,18 @@ export function applyPointerFact<S extends PointerState>(
       if (gesture?.input !== "pointer") return ignored;
       if (fact.canceled || !pointer)
         return quiet({ ...cancelGesture(state, "escape"), pointer: null });
-      const settled = settleGesture(state, context, evaluatePointer(context, gesture, pointer));
-      return { ...settled, state: { ...settled.state, pointer: null } };
+      // Where the pointer was let go, which a move that changed nothing did not record.
+      const last = fact.at ? { ...pointer, ...fact.at } : pointer;
+      const shown = fact.at ? showAt(state, context, last) : ignored;
+      const settled = settleGesture(
+        shown.state,
+        context,
+        evaluatePointer(context, shown.state.gesture!, last),
+      );
+      return {
+        state: { ...settled.state, pointer: null },
+        notices: [...shown.notices, ...settled.notices],
+      };
     }
   }
 }
@@ -144,11 +189,14 @@ interface Point {
   readonly y: number;
 }
 
-// A drag begins after the pointer has been held in place, as in calendar-react.
+// A drag begins after the pointer has been held in place. A mouse cannot scroll by dragging, so
+// its move begins the drag without the hold.
 const sensors = [
   PointerSensor.configure({
-    activationConstraints: () => [
-      new PointerActivationConstraints.Delay({ value: 200, tolerance: 8 }),
+    activationConstraints: (event) => [
+      event.pointerType === "mouse"
+        ? new PointerActivationConstraints.Distance({ value: 6 })
+        : new PointerActivationConstraints.Delay({ value: 200, tolerance: 8 }),
     ],
     // A press on a resize handle resizes at once; it must not also be held for a move.
     preventActivation: (event, source) =>
@@ -169,20 +217,31 @@ const rowOf = (element: Element) =>
  *
  * `source` is the row of the pointer gesture the editor follows, or null. When it goes back to
  * null under a gesture the editor ended, such as for an event that changed, the drag stops.
+ * `refused` counts the presses the editor did not take, such as one during a keyboard gesture:
+ * when it goes up under a press, that press is let go, and its drag stops.
  */
 export const TimelinePointer = Mount.makeStream(
   "TimelinePointer",
-  { args: { span: Schema.Number, source: Schema.NullOr(Schema.String) } },
+  {
+    args: {
+      span: Schema.Number,
+      source: Schema.NullOr(Schema.String),
+      refused: Schema.Number,
+    },
+  },
   (node: HTMLElement, args, changes) =>
     Stream.callback<PointerFact>((queue) =>
       Effect.gen(function* () {
         const document = node.ownerDocument;
         let span = args.span;
+        let refused = args.refused;
         // The gesture followed here, from the press until the release.
         let following:
           | {
               readonly operation: "move" | "resize";
               readonly sourceResourceId: string;
+              /** The pointer that pressed: another one neither steers nor ends the gesture. */
+              readonly pointerId: number | undefined;
               point: Point;
               /** Whether the editor has taken the gesture up, so a null `source` ends it. */
               taken: boolean;
@@ -190,17 +249,39 @@ export const TimelinePointer = Mount.makeStream(
           | undefined;
         let stopFollowing: (() => void) | undefined;
         const offer = (fact: PointerFact) => Queue.offerUnsafe(queue, fact);
+        // Where the pointer went down and where it last was. A mouse's drag begins on the move
+        // that carried it far enough: the press is where it went down, and that move is the
+        // gesture's first.
+        let down: { readonly pointerId: number; readonly point: Point } | undefined;
+        let last: { readonly pointerId: number; readonly point: Point } | undefined;
+        const seen = (event: PointerEvent) => ({
+          pointerId: event.pointerId,
+          point: { x: event.clientX, y: event.clientY },
+        });
+        const onAnyDown = (event: PointerEvent) => {
+          down = last = seen(event);
+        };
+        const onAnyMove = (event: PointerEvent) => {
+          last = seen(event);
+        };
 
         const lanes = () =>
           Array.from(node.querySelectorAll<HTMLElement>("[data-timeline-lane]")).flatMap((lane) => {
             const row = rowOf(lane);
             return row ? [{ lane, row, resourceId: row.dataset.resourceId! }] : [];
           });
+        // From the lane's inline start, so a lane that runs right to left is not mirrored.
         const slotAt = (x: number, resourceId: string) => {
           const lane = lanes().find((entry) => entry.resourceId === resourceId)?.lane;
-          if (!lane) return 0;
-          const box = lane.getBoundingClientRect();
-          return box.width === 0 ? 0 : ((x - box.left) / box.width) * span;
+          if (!lane) return null;
+          return (
+            pointerSlotOf(
+              { span },
+              lane.getBoundingClientRect(),
+              x,
+              getComputedStyle(lane).direction === "rtl" ? "rtl" : "ltr",
+            ) ?? null
+          );
         };
         // The resource row under the point, by its measured position; groups have none.
         const targetAt = (point: Point) => {
@@ -226,26 +307,28 @@ export const TimelinePointer = Mount.makeStream(
           }
           return null;
         };
+        const positionAt = (point: Point, sourceResourceId: string) => ({
+          slot: slotAt(point.x, sourceResourceId),
+          targetResourceId: targetAt(point),
+        });
         const measure = (point: Point) => {
           if (!following) return;
           following.point = point;
-          offer(
-            PointerFact.Moved({
-              slot: slotAt(point.x, following.sourceResourceId),
-              targetResourceId: targetAt(point),
-            }),
-          );
+          offer(PointerFact.Moved(positionAt(point, following.sourceResourceId)));
         };
+        const isOtherPointer = (event: PointerEvent) =>
+          following?.pointerId !== undefined && event.pointerId !== following.pointerId;
         const press = (
           operation: "move" | "resize",
           element: Element,
           point: Point,
+          pointerId: number | undefined,
           edge?: "start" | "end",
         ) => {
           const eventId = element.getAttribute("data-event-id");
           const resourceId = element.parentElement && rowOf(element)?.dataset.resourceId;
           if (!eventId || !resourceId) return false;
-          following = { operation, sourceResourceId: resourceId, point, taken: false };
+          following = { operation, sourceResourceId: resourceId, pointerId, point, taken: false };
           offer(
             PointerFact.Pressed({
               operation,
@@ -261,7 +344,9 @@ export const TimelinePointer = Mount.makeStream(
         // While a gesture is followed, the pointer is followed on the document, so it goes on
         // wherever the pointer is. Scrolling moves the rows under a still pointer.
         const follow = (extra: () => () => void) => {
-          const onMove = (event: PointerEvent) => measure({ x: event.clientX, y: event.clientY });
+          const onMove = (event: PointerEvent) => {
+            if (!isOtherPointer(event)) measure({ x: event.clientX, y: event.clientY });
+          };
           const onScroll = () => following && measure(following.point);
           document.addEventListener("pointermove", onMove, true);
           document.addEventListener("scroll", onScroll, true);
@@ -274,11 +359,12 @@ export const TimelinePointer = Mount.makeStream(
         };
         const end = (canceled: boolean) => {
           if (!following) return;
-          if (!canceled) measure(following.point);
+          // Measured now: the editor records a position only when what it would do changes.
+          const at = canceled ? undefined : positionAt(following.point, following.sourceResourceId);
           following = undefined;
           stopFollowing?.();
           stopFollowing = undefined;
-          offer(PointerFact.Released({ canceled }));
+          offer(PointerFact.Released({ canceled, ...(at && { at }) }));
         };
 
         // Moves: dnd-kit, without its floating clone and its announcements, which the calendar
@@ -302,7 +388,11 @@ export const TimelinePointer = Mount.makeStream(
               ? { x: (activator as PointerEvent).clientX, y: (activator as PointerEvent).clientY }
               : undefined;
           if (!element || !point || following) return;
-          if (press("move", element, point)) follow(() => () => {});
+          const pointerId = (activator as Partial<PointerEvent>).pointerId;
+          const from = down && down.pointerId === pointerId ? down.point : point;
+          if (!press("move", element, from, pointerId)) return;
+          follow(() => () => {});
+          if (last && last.pointerId === pointerId) measure(last.point);
         });
         manager.monitor.addEventListener("dragend", (event) => {
           if (following?.operation === "move") end(event.canceled);
@@ -343,13 +433,17 @@ export const TimelinePointer = Mount.makeStream(
             return;
           // No text selection, and no native drag, while the edge is followed.
           event.preventDefault();
-          if (!press("resize", element, { x: event.clientX, y: event.clientY }, edge)) return;
+          const point = { x: event.clientX, y: event.clientY };
+          if (!press("resize", element, point, event.pointerId, edge)) return;
           follow(() => {
             const onUp = (up: PointerEvent) => {
+              if (isOtherPointer(up)) return;
               if (following) following.point = { x: up.clientX, y: up.clientY };
               end(false);
             };
-            const onCancel = () => end(true);
+            const onCancel = (cancel: PointerEvent) => {
+              if (!isOtherPointer(cancel)) end(true);
+            };
             const onKey = (key: KeyboardEvent) => {
               if (key.key !== "Escape") return;
               key.preventDefault();
@@ -376,11 +470,15 @@ export const TimelinePointer = Mount.makeStream(
               attributeFilter: ["data-movable", "data-occurrence-id"],
             });
             node.addEventListener("pointerdown", onPointerDown);
+            node.addEventListener("pointerdown", onAnyDown, true);
+            document.addEventListener("pointermove", onAnyMove, true);
           }),
           () =>
             Effect.sync(() => {
               observer.disconnect();
               node.removeEventListener("pointerdown", onPointerDown);
+              node.removeEventListener("pointerdown", onAnyDown, true);
+              document.removeEventListener("pointermove", onAnyMove, true);
               stopFollowing?.();
               stopFollowing = undefined;
               following = undefined;
@@ -392,13 +490,16 @@ export const TimelinePointer = Mount.makeStream(
         yield* Stream.runForEach(changes, (next) =>
           Effect.sync(() => {
             span = next.span;
+            const wasRefused = next.refused !== refused;
+            refused = next.refused;
             if (!following) return;
             if (next.source !== null) {
               following.taken = true;
               return;
             }
-            if (!following.taken) return;
-            // The editor ended the gesture itself: let go without reporting a release.
+            if (!following.taken && !wasRefused) return;
+            // The editor ended the gesture itself, or never took the press: let go without
+            // reporting a release.
             const wasMove = following.operation === "move";
             following = undefined;
             stopFollowing?.();

@@ -28,7 +28,6 @@ const pages = [
   { label: "Collections", href: "#collections" },
   { label: "Collection detail", href: "#collection-detail" },
   { label: "Collection list", href: "#your-collections" },
-  { label: "Front desk", href: "#front-desk-title" },
 ] as const;
 
 /**

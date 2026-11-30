@@ -72,6 +72,23 @@ describe("timelineWindowOf", () => {
   ])("has a different key when the %s differs", (_name, overrides) => {
     expect(windowOf(overrides).key).not.toBe(windowOf().key);
   });
+
+  it("names a piece of a longer range as the window that piece alone would be", () => {
+    const long = decodeTimelineResult({
+      range: { start: "2026-10-26T00:00Z", end: "2026-11-09T00:00Z" },
+      slotDuration: "P1D",
+      resources,
+      events: [],
+    });
+    if (Result.isFailure(long)) throw new Error(long.failure.message);
+    const piece = timelineWindowOf(long.success, {
+      start: "2026-10-26T00:00:00+00:00[UTC]",
+      end: "2026-11-02T00:00:00+00:00[UTC]",
+    });
+
+    expect(piece.range).toEqual({ start: "2026-10-26T00:00:00Z", end: "2026-11-02T00:00:00Z" });
+    expect(piece.key).toBe(windowOf().key);
+  });
 });
 
 describe("windowStateOf", () => {

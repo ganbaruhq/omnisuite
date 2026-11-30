@@ -27,10 +27,15 @@ import {
   type TimelineEditor,
 } from "./editor.js";
 
-// Keyboard editing, as calendar-react's `Event` part does it: Enter or Space picks the focused
+// Keyboard editing: Enter or Space picks the focused
 // event up and drops it, the arrows move it by a snap step or a row, Alt or Shift with an arrow
 // resizes its start or end edge, and Escape or leaving the event cancels. The event part turns
 // keys into actions; `applyKeyboardAction` turns them into the gesture through the editor.
+//
+// A key's payload does not say which element it was pressed on, and the host gives a key to the
+// innermost element that handles it. So the timeline follows which occurrence has the focus
+// itself, by its `focus` and `blur`, which do not bubble: a key from a button or a link inside
+// an event finds the event without the focus, and is left alone.
 
 /** What a key on a focused event asks for. */
 export const KeyboardAction = UiSchema.TaggedEnum({
@@ -56,20 +61,26 @@ export type KeyboardAction = typeof KeyboardAction.Type;
 export interface KeyboardTarget {
   readonly placement: EventPlacement;
   readonly editor: TimelineEditor;
+  /** Whether the occurrence has the focus itself, rather than something inside it. */
+  readonly focused: boolean;
 }
 
 const sideways: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
 /**
  * The action a key pressed on an editable occurrence asks for, or undefined when the key is the
- * page's: the occurrence then does not prevent its default. Keys typed into a field inside the
- * event, and keys that compose text, are left alone.
+ * page's: the occurrence then does not prevent its default. Keys pressed on something inside the
+ * event, such as a button or a field, and keys that compose text, are left alone.
+ *
+ * A key that gets an action has its default prevented, the cancelling Escape included: the host
+ * cannot stop a key's propagation, so that is what keeps the Escape from closing a dialog around
+ * the timeline, and what a document listener reads as `defaultPrevented`.
  */
 export function keyboardActionOf(
   key: Html.KeyPayload,
-  { placement, editor }: KeyboardTarget,
+  { placement, editor, focused }: KeyboardTarget,
 ): KeyboardAction | undefined {
-  if (key.editable || key.composing) return undefined;
+  if (!focused || key.editable || key.composing) return undefined;
   const gesture = editor.gesture;
   const editing = gesture?.occurrenceId === placement.occurrenceId && gesture.input === "keyboard";
   const confirm = key.key === "Enter" || key.key === " ";
@@ -103,14 +114,11 @@ export function keyboardActionOf(
   return undefined;
 }
 
-/** The action leaving an occurrence asks for: a keyboard gesture on it is cancelled. */
-export const blurActionOf = ({ placement, editor }: KeyboardTarget): KeyboardAction | undefined =>
-  editor.gesture?.occurrenceId === placement.occurrenceId && editor.gesture.input === "keyboard"
-    ? KeyboardAction.Cancelled({ reason: "blur" })
-    : undefined;
-
 /** The keys an occurrence answers to, for `aria-keyshortcuts`. */
-export const keyShortcutsOf = ({ placement, editor }: KeyboardTarget): string => {
+export const keyShortcutsOf = ({
+  placement,
+  editor,
+}: Pick<KeyboardTarget, "placement" | "editor">): string => {
   const edges = resizableEdgesOf(placement, editor.canResize(placement.event));
   return [
     editor.canMove(placement.event) && "Enter Space",

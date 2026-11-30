@@ -1,4 +1,5 @@
 export type { CalendarEvent, CalendarEventInput } from "./event.js";
+export { isAllDay } from "./all-day.js";
 export type {
   CalendarResource,
   CalendarResourceInput,
@@ -13,7 +14,9 @@ export {
   disclosureLabelOf,
   laneLabelOf,
   placementBoxOf,
+  pointerSlotOf,
   slotBoxOf,
+  type LaneBounds,
   type PlacementBox,
   type SlotBox,
 } from "./rendering.js";
@@ -41,6 +44,7 @@ export {
   type TimelineGroupRow,
   type TimelineSlot,
 } from "./timeline.js";
+export { stackedPlacements } from "./timeline.js";
 export { snapStepResult, snapToGrid, type SnapStep } from "./snap.js";
 export type { EditConstraint, EditConstraintInput } from "./constraint.js";
 export {
@@ -48,6 +52,7 @@ export {
   editCapabilityOf,
   evaluateMove,
   evaluateResize,
+  evaluateEdit,
   previewLayout,
   resizableEdgesOf,
   type EditCapability,
@@ -124,3 +129,48 @@ export {
   type ResourceScopeState,
   type ScopeCoverage,
 } from "./resource-loading.js";
+export {
+  agendaOf,
+  agendaPeriodOf,
+  stepAgendaAnchor,
+  type AgendaView,
+  type AgendaEvent,
+  type AgendaEntry,
+  type AgendaDay,
+  type AgendaOptions,
+} from "./agenda.js";
+export {
+  timeGridLayout,
+  timeGridMinuteOf,
+  type TimeGridView,
+  type TimeGridOptions,
+  type TimeGridPlacement,
+  type TimeGridAllDay,
+  type TimeGridDay,
+  type TimeGridLayout,
+} from "./time-grid.js";
+export {
+  evaluateTimeGridEdit,
+  timeGridKeyShift,
+  timeGridPointerShift,
+  type TimeGridEdit,
+} from "./time-grid-editing.js";
+export {
+  dayGrid,
+  type DayGridView,
+  type DayGridInput,
+  type DayGridPlacement,
+  type DayGridDay,
+  type DayGridWeek,
+  type DayGridLayout,
+} from "./day-grid.js";
+export {
+  dayGridTimeline,
+  evaluateDayGridEdit,
+  dayGridDateAt,
+  dayGridDaysBetween,
+  dayGridKeyAction,
+  type DayGridEditRequest,
+  type DayGridCellBounds,
+  type DayGridKeyAction,
+} from "./day-grid-editing.js";

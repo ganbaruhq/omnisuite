@@ -44,21 +44,22 @@ const editRules = ["constraint", "overlap", "allow"] as const;
 export const resizeEdges = ["start", "end"] as const satisfies readonly ResizeEdge[];
 
 /**
- * What an editing timeline emits to the application, the events of calendar-react's
- * `onProposal` and `onRuleError`. The calendar never changes the events itself: the application
+ * What an editing timeline emits to the application: a proposal to change an event, and a rule
+ * that threw. The calendar never changes the events itself: the application
  * accepts a proposal by supplying new events, or ignores it.
  *
  * - `Proposed`: a changed, allowed destination was released or confirmed, once per gesture.
  * - `RuleFailed`: a rule threw, once per rule per gesture; the destination counts as rejected.
  */
-export const EditorEvents = UiSchema.TaggedEnum({
+export const editorEventFields = {
   Proposed: { proposal: declared<EventProposal<any>>(isObject) },
   RuleFailed: {
     error: Schema.Unknown,
     rule: Schema.Literals(editRules),
     proposal: declared<EventProposal<any>>(isObject),
   },
-});
+};
+export const EditorEvents = UiSchema.TaggedEnum(editorEventFields);
 /** One event an editor step emits. */
 export type EditorEvent = typeof EditorEvents.Type;
 
@@ -281,7 +282,7 @@ export interface EditorPreview {
   readonly description: string;
 }
 
-/** What the view of an editable timeline reads, the same as calendar-react's `TimelineEditor`. */
+/** What the view of an editable timeline reads. */
 export interface TimelineEditor {
   readonly gesture: EditGesture | undefined;
   /** Why the last gesture was cancelled, until another begins. */

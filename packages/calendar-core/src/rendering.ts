@@ -45,6 +45,29 @@ type NamedRow = Pick<TimelineRow, "kind" | "depth"> & {
   readonly resource: { readonly title: string };
 };
 
+/** A lane as measured in the viewport, such as by `getBoundingClientRect`. */
+export interface LaneBounds {
+  readonly left: number;
+  readonly width: number;
+}
+
+/**
+ * Where a pointer at the viewport's `x` is along the time axis of a lane measured as `lane`, in
+ * slots; undefined when the lane has no width to measure against. Time runs from the lane's
+ * inline start, as the boxes of {@link slotBoxOf} are placed: its right edge when `direction`
+ * is `"rtl"`.
+ */
+export function pointerSlotOf(
+  timeline: Pick<Timeline, "span">,
+  lane: LaneBounds,
+  x: number,
+  direction: "ltr" | "rtl" = "ltr",
+): number | undefined {
+  if (!(lane.width > 0)) return undefined;
+  const along = direction === "rtl" ? lane.left + lane.width - x : x - lane.left;
+  return (along / lane.width) * timeline.span;
+}
+
 /** The accessible name of the list of a row's events. */
 export const laneLabelOf = (row: Pick<NamedRow, "resource">) => `${row.resource.title} events`;
 

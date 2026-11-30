@@ -18,14 +18,14 @@ import {
 import { Effect, Queue, Schema, Stream } from "effect";
 import { declared, isObject } from "./schema.js";
 
-// Resource loading, as calendar-react's `useResourceLoading` does it: the top level of the tree is
+// Resource loading: the top level of the tree is
 // asked for when the end of the list comes into view, and the children of a parent with
 // `lazyChildren` when the viewer first expands it. Each scope has at most one observation, opened
 // for one page; it ends when a later page is asked for, when the scope stops being shown, or when
 // the application stops reporting it. Here the observations are data in the Model, and each one is
 // a Subscription, so ending one is removing it.
 
-/** The same options as calendar-react's `resourceLoading`. */
+/** What the application supplies to load resources a page or a branch at a time. */
 export interface ResourceLoadingOptions<TError = unknown> {
   /**
    * What the application knows about each scope, by `scope.key`: the top level and the children
@@ -109,6 +109,11 @@ function cursorKeyOf(cursor: unknown) {
 
 const loadingStore = resourceLoadingLogic.createStore();
 
+const sameValues = (a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>>) => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => Object.is(a[key], b[key]));
+};
+
 /**
  * Asks for a scope again: the failed page, or the next page of a loaded scope with more. It does
  * nothing in any other state.
@@ -131,8 +136,9 @@ export function requestResources(
 }
 
 /**
- * The observations the timeline needs now, as calendar-react's effect works them out after a
- * render: the pages it asks for by itself, and the explicit requests not yet signalled.
+ * The observations the timeline needs now: the pages it asks for by itself, and the explicit
+ * requests not yet signalled. A review
+ * that changes nothing returns the state it was given, so the timeline is not drawn again.
  */
 export function reviewResources(
   state: ResourceLoadingState,
@@ -140,7 +146,7 @@ export function reviewResources(
 ): ResourceLoadingState {
   if (!rows || !options?.onLoad) {
     // A click that cannot be signalled now is dropped, not kept for whenever `onLoad` arrives.
-    if (Object.keys(state.observed).length === 0 && state.consumed === state.requested)
+    if (Object.keys(state.observed).length === 0 && sameValues(state.consumed, state.requested))
       return state;
     return { ...state, observed: {}, consumed: state.requested };
   }
@@ -193,7 +199,13 @@ export function reviewResources(
     if (observed[key]?.identity === identity) continue;
     observed[key] = { identity, id: ++opened, request, retry };
   }
-  return { ...state, observed, consumed, reported, opened };
+  const unchanged =
+    opened === state.opened &&
+    sameValues(observed, state.observed) &&
+    sameValues(consumed, state.consumed) &&
+    reported.length === state.reported.length &&
+    reported.every((key, index) => key === state.reported[index]);
+  return unchanged ? state : { ...state, observed, consumed, reported, opened };
 }
 
 // Numbers the application's objects, so that a Subscription can tell a new one from the same one.

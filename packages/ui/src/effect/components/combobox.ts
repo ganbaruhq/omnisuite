@@ -3,42 +3,53 @@ import type { Html } from "@effect/ui/html";
 import { Combobox as KitCombobox } from "@effect/ui-kit/Combobox";
 import * as classes from "@omnisuite/ui/lib/recipes/combobox";
 import { inputClasses } from "@omnisuite/ui/lib/recipes/input";
+import {
+  inputGroupButtonVariants,
+  inputGroupClasses,
+  inputGroupInputClasses,
+} from "@omnisuite/ui/lib/recipes/input-group";
 import { buttonVariants } from "@omnisuite/ui/lib/recipes/button";
 import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import { labelClasses } from "@omnisuite/ui/lib/recipes/label";
 import { fieldLabelClasses } from "@omnisuite/ui/lib/recipes/field";
 import { Icon } from "@omnisuite/ui/effect/lib/icons";
+import { InputGroupAddon } from "@omnisuite/ui/effect/components/input-group";
 import {
+  exitHeld,
   popoverReset,
   restyle,
+  styled,
   stylePart,
   styleElementPart,
-  styledSlot,
 } from "@omnisuite/ui/effect/lib/styled";
 
 type Drawing = "div" | "span" | "svg" | "path";
 
-const iconButton = <Msg>(h: Pick<Html.H<Msg>, "button">) =>
-  styledSlot(
-    h.button,
-    "input-group-button",
-    buttonVariants({ variant: "ghost", size: "icon-xs" }),
-  ).attrs({ "data-variant": "ghost", "data-size": "icon-xs" });
+// React's `InputGroupButton` at `icon-xs`: a default-size ghost button that the group's classes
+// resize, so the icon inside falls back to the button's `size-4`.
+const groupButtonClasses = [
+  buttonVariants({ variant: "ghost" }),
+  inputGroupButtonVariants({ size: "icon-xs" }),
+];
 
 export const Combobox = restyle(
   KitCombobox,
   (combo) => {
-    const inputGroup = stylePart(
-      combo.inputGroup,
-      "input-group",
-      inputClasses,
-      "group/input-group relative flex w-full items-center p-0 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40",
-    );
+    // The classes of React's `InputGroup`, `InputGroupInput` and `InputGroupButton`, from the
+    // same recipes, so the ring shows only while the input itself is focus-visible.
+    const inputGroup = stylePart(combo.inputGroup, "input-group", ...inputGroupClasses, "w-auto");
     const input = stylePart(
       combo.input,
       "input-group-control",
       inputClasses,
-      "h-full flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 [--control-px:inherit] focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+      ...inputGroupInputClasses,
+    );
+    // In the control the toggle button takes the group button's slot, as React's does.
+    const controlTrigger = stylePart(
+      combo.trigger,
+      "input-group-button",
+      ...groupButtonClasses,
+      classes.comboboxTriggerButtonClasses,
     );
     const trigger = stylePart(
       combo.trigger,
@@ -57,6 +68,7 @@ export const Combobox = restyle(
       "combobox-content",
       classes.comboboxContentClasses,
       "max-h-(--available-height,24rem)",
+      exitHeld,
     );
     const list = stylePart(combo.list, "combobox-list", classes.comboboxListClasses);
     const item = styleElementPart(combo.item, "combobox-item", classes.comboboxItemClasses);
@@ -65,12 +77,16 @@ export const Combobox = restyle(
       "combobox-item-indicator",
       classes.comboboxItemIndicatorClasses,
     );
-    const clear = styleElementPart(
-      combo.clear,
-      "combobox-clear",
-      buttonVariants({ variant: "ghost", size: "icon-xs" }),
-      "flex items-center gap-2 rounded-md text-xs/relaxed shadow-none size-6 p-0 has-[>svg]:p-0",
-    );
+    const clear = styleElementPart(combo.clear, "combobox-clear", ...groupButtonClasses);
+    // Set once the view draws `chips`, as the kit's own `chipsDrawn`. React marks the popup with
+    // `data-chips` when it is anchored to the chips, which narrows its minimum width. `content`
+    // reads it when called, so a view draws its chips first, as the document orders them.
+    let chipsDrawn = false;
+    const styledChips = stylePart(combo.chips, "combobox-chips", classes.comboboxChipsClasses);
+    const chips = Object.assign((...args: Parameters<typeof styledChips>) => {
+      chipsDrawn = true;
+      return styledChips(...args);
+    }, styledChips) as typeof styledChips;
     const chip = styleElementPart(combo.chip, "combobox-chip", classes.comboboxChipClasses);
     const chipRemove = styleElementPart(
       combo.chipRemove,
@@ -78,7 +94,9 @@ export const Combobox = restyle(
       buttonVariants({ variant: "ghost", size: "icon-xs" }),
       classes.comboboxChipRemoveClasses,
     );
-    const empty = stylePart(combo.empty, "combobox-empty", classes.comboboxEmptyClasses, "flex");
+    // The kit keeps this live region mounted and sets `data-empty` on the popup, so the recipe's
+    // `hidden` and `group-data-empty/combobox-content:flex` show it only for an empty list.
+    const empty = stylePart(combo.empty, "combobox-empty", classes.comboboxEmptyClasses);
     return {
       ...combo,
       label: stylePart(combo.label, "combobox-field-label", labelClasses, ...fieldLabelClasses),
@@ -101,7 +119,7 @@ export const Combobox = restyle(
         classes.comboboxLabelClasses,
       ),
       separator: stylePart(combo.separator, "combobox-separator", classes.comboboxSeparatorClasses),
-      chips: stylePart(combo.chips, "combobox-chips", classes.comboboxChipsClasses),
+      chips,
       chip,
       chipRemove,
       chipsInput: stylePart(combo.input, "combobox-chip-input", classes.comboboxChipInputClasses),
@@ -119,31 +137,31 @@ export const Combobox = restyle(
         inputGroup(h.div)
           .attr("data-size", options.size ?? "default")
           .children(
-            input(options.element ?? h.input).attr("aria-label", options.label),
-            styledSlot(
-              h.div,
-              "input-group-addon",
-              "order-last flex items-center pr-(--control-px) has-[>button]:mr-[-0.275rem]",
-            )
-              .attr("data-align", "inline-end")
-              .children(
-                options.showTrigger === false
-                  ? undefined
-                  : trigger(iconButton(h))
-                      .attr("aria-label", `Show ${options.label} options`)
-                      .children(Icon(h, "chevron-down")),
-                options.showClear
-                  ? clear({
-                      element: iconButton(h),
+            // The size is the group's, so the input keeps React's `data-size="default"`.
+            input(options.element ?? h.input).attrs({
+              "aria-label": options.label,
+              "data-size": "default",
+            }),
+            InputGroupAddon(h, { align: "inline-end" }).children(
+              options.showTrigger === false
+                ? undefined
+                : controlTrigger(h.button)
+                    .attrs({
+                      "data-size": "icon-xs",
+                      "aria-label": `Show ${options.label} options`,
                     })
-                      ?.attr("aria-label", `Clear ${options.label}`)
-                      .children(Icon(h, "x"))
-                  : undefined,
-              ),
+                    // The kit's `icon` part is a `<span>`; React styles the `<svg>` itself.
+                    .children(styled(Icon(h, "chevron-down"), classes.comboboxTriggerIconClasses)),
+              options.showClear
+                ? clear({ element: h.button })
+                    ?.attrs({ "data-size": "icon-xs", "aria-label": `Clear ${options.label}` })
+                    .children(styled(Icon(h, "x"), "pointer-events-none"))
+                : undefined,
+            ),
           ),
       content: <Msg, C extends View.Children<Msg>>(h: Pick<Html.H<Msg>, Drawing>, children: C) =>
         positioner(h.div).children(
-          popup(h.div).children(
+          popup(h.div.attr("data-chips", String(chipsDrawn))).children(
             list(h.div).children(children),
             empty(h.div)?.children("No results found."),
           ),
@@ -162,12 +180,9 @@ export const Combobox = restyle(
       ) =>
         chip({ element: h.div, value: option.value }).children(
           option.label,
-          chipRemove({
-            element: iconButton(h),
-            value: option.value,
-          })
-            .attr("aria-label", `Remove ${option.label}`)
-            .children(Icon(h, "x")),
+          chipRemove({ element: h.button, value: option.value })
+            .attrs({ "data-size": "icon-xs", "aria-label": `Remove ${option.label}` })
+            .children(styled(Icon(h, "x"), "pointer-events-none")),
         ),
     };
   },

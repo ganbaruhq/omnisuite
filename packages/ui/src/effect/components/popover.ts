@@ -4,6 +4,7 @@ import { Popover as KitPopover } from "@effect/ui-kit/Popover";
 import { popoverContentClasses, popoverHeaderClasses } from "@omnisuite/ui/lib/recipes/popover";
 import { textVariants } from "@omnisuite/ui/lib/recipes/text";
 import {
+  exitHeld,
   popoverReset,
   restyle,
   styleElementPart,
@@ -37,7 +38,7 @@ export const Popover = restyle(
       popoverReset,
       "isolate z-50",
     );
-    const popup = stylePart(popover.popup, "popover-content", popoverContentClasses);
+    const popup = stylePart(popover.popup, "popover-content", popoverContentClasses, exitHeld);
     return {
       ...popover,
       trigger: styleElementPart(popover.trigger, "popover-trigger"),

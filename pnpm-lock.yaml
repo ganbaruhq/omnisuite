@@ -208,43 +208,28 @@ importers:
 
   apps/calendar-example:
     dependencies:
+      '@effect/ui':
+        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9f98b9ab7687cd962bf70e488607239fa3
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9f98b9ab7687cd962bf70e488607239fa3(effect@4.1.6)
       '@omnisuite/calendar-core':
         specifier: workspace:*
         version: link:../../packages/calendar-core
-      '@omnisuite/calendar-react':
+      '@omnisuite/calendar-effect':
         specifier: workspace:*
-        version: link:../../packages/calendar-react
+        version: link:../../packages/calendar-effect
       '@omnisuite/calendar-sample-data':
         specifier: workspace:*
         version: link:../../packages/calendar-sample-data
       '@omnisuite/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      cn:
-        specifier: 0.5.2
-        version: 0.5.2
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
-      temporal-polyfill:
-        specifier: ^1.0.6
-        version: 1.0.8
+      effect:
+        specifier: ^4.1.6
+        version: 4.1.6
     devDependencies:
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
-      '@types/react':
-        specifier: 19.3.0
-        version: 19.3.0
-      '@types/react-dom':
-        specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.0)
-      '@vitejs/plugin-react':
-        specifier: 6.3.0
-        version: 6.3.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
       '@vitest/browser-playwright':
         specifier: 5.1.0
         version: 5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(playwright@1.64.1)(vitest@5.1.0)
@@ -269,15 +254,6 @@ importers:
       '@effect/ui-kit':
         specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@dec1ca9f98b9ab7687cd962bf70e488607239fa3
         version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@dec1ca9f98b9ab7687cd962bf70e488607239fa3(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9f98b9ab7687cd962bf70e488607239fa3(effect@4.1.6))(effect@4.1.6)
-      '@omnisuite/calendar-core':
-        specifier: workspace:*
-        version: link:../../packages/calendar-core
-      '@omnisuite/calendar-effect':
-        specifier: workspace:*
-        version: link:../../packages/calendar-effect
-      '@omnisuite/calendar-sample-data':
-        specifier: workspace:*
-        version: link:../../packages/calendar-sample-data
       '@omnisuite/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -296,9 +272,6 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
-      temporal-polyfill:
-        specifier: ^1.0.6
-        version: 1.0.8
     devDependencies:
       '@storybook/addon-docs':
         specifier: 10.6.8
@@ -373,65 +346,25 @@ importers:
       '@omnisuite/calendar-core':
         specifier: workspace:^
         version: link:../calendar-core
+      '@omnisuite/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@tanstack/virtual-core':
+        specifier: 3.19.13
+        version: 3.19.13
+      cn:
+        specifier: 0.5.2
+        version: 0.5.2
+      temporal-polyfill:
+        specifier: ^1.0.6
+        version: 1.0.8
     devDependencies:
       '@effect/ui':
         specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9f98b9ab7687cd962bf70e488607239fa3
         version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9f98b9ab7687cd962bf70e488607239fa3(effect@4.1.6)
-      '@omnisuite/calendar-react':
-        specifier: workspace:*
-        version: link:../calendar-react
-      '@types/react':
-        specifier: 19.3.0
-        version: 19.3.0
-      '@types/react-dom':
-        specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.0)
       effect:
         specifier: ^4.1.6
         version: 4.1.6
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-      vite-plus:
-        specifier: 1.7.0
-        version: 1.7.0(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(typescript@7.0.2)(yaml@2.9.1)
-
-  packages/calendar-react:
-    dependencies:
-      '@dnd-kit/dom':
-        specifier: ^0.5.1
-        version: 0.5.3
-      '@dnd-kit/react':
-        specifier: ^0.5.1
-        version: 0.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@omnisuite/calendar-core':
-        specifier: workspace:^
-        version: link:../calendar-core
-      '@xstate/store-react':
-        specifier: ^2.1.0
-        version: 2.1.0(react@19.3.1)
-      effect:
-        specifier: ^4.1.5
-        version: 4.1.6
-    devDependencies:
-      '@swc/cli':
-        specifier: 0.8.1
-        version: 0.8.1(@swc/core@1.16.18)
-      '@swc/core':
-        specifier: 1.16.18
-        version: 1.16.18
-      '@types/react':
-        specifier: 19.3.0
-        version: 19.3.0
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -444,10 +377,16 @@ importers:
       '@omnisuite/calendar-core':
         specifier: workspace:^
         version: link:../calendar-core
+      '@tanstack/query-core':
+        specifier: 5.108.2
+        version: 5.108.2
     devDependencies:
       typescript:
         specifier: 7.0.2
         version: 7.0.2
+      vite-plus:
+        specifier: 1.7.0
+        version: 1.7.0(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(typescript@7.0.2)(yaml@2.9.1)
 
   packages/ui:
     dependencies:
@@ -764,12 +703,6 @@ packages:
 
   '@dnd-kit/geometry@0.5.3':
     resolution: {integrity: sha512-U+zscNjoHfJ1xUV+XDGF89jPCoILLivWSb/U9mfM7h83f6o3X9AS9uIwG46bXUpCqPvlI/9JcOlyga5uvfyjgw==}
-
-  '@dnd-kit/react@0.5.3':
-    resolution: {integrity: sha512-BGn6bakgcRSoKMRQP8cRIGu59e5lGC3/sL0zVWmDMo/9CMPSxgjCcQltDn5TDTwAARnEbuwNEksor4rLtH/yEg==}
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-      react-dom: ^18.0.0 || ^19.0.0
 
   '@dnd-kit/state@0.5.3':
     resolution: {integrity: sha512-NJTQkBglAT/SXLc+IOLiKwNvsTrWmPG5AO+7Gn0F0n8XyVaf4VCbTCuPuU48sDBfcpg23O0tfGkfZNiZbYTvMw==}
@@ -2004,9 +1937,6 @@ packages:
       react-redux:
         optional: true
 
-  '@rolldown/pluginutils@1.1.1':
-    resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
-
   '@rollup/pluginutils@5.5.1':
     resolution: {integrity: sha512-P9ZvnfouRu4MSC+ilERaw6FmZs8zqKhpHxEs4aGDGWQAMzQGXnhvCSvoNwokfNvdt7t3Y5Y4p6gStQgezeIqug==}
     engines: {node: '>=14.0.0'}
@@ -2340,6 +2270,12 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
+  '@tanstack/query-core@5.108.2':
+    resolution: {integrity: sha512-0l+0xDKqn71hfJBKaAvFP/X7WYM0TbscEk6nK1pHaWQUWUEA+WJD0VlT8wF+HIJANMV9B/DouPWwDnX3w/l9BA==}
+
+  '@tanstack/virtual-core@3.19.13':
+    resolution: {integrity: sha512-CyCvMm7m5JuvPW6eMPZkZBZk6diySrlUQNNRpQPiEnh2vakyghx82Hw3wW2THFUsl6xJ6uM4lSUaiA2T0oYW8w==}
+
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -2607,22 +2543,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vitejs/plugin-react@6.3.0':
-    resolution: {integrity: sha512-H9E955aVvD2F4zNHCw4eIZbIfF6xKldlh7MNu+hSU7xwQzh65lI/N+CJWqmfhi0PEjDXIt/H7T7J/4wU63KJiw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    peerDependencies:
-      '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
-      babel-plugin-react-compiler: ^1.0.0
-      oxc-transform-react: '>=0.152.0 <0.157.0'
-      vite: ^8.0.0
-    peerDependenciesMeta:
-      '@rolldown/plugin-babel':
-        optional: true
-      babel-plugin-react-compiler:
-        optional: true
-      oxc-transform-react:
-        optional: true
-
   '@vitest/browser-playwright@5.1.0':
     resolution: {integrity: sha512-3PbVvX/KNeUEzUeTTXw5bQDyfJS+WqU/UJ8RNWIojHb0mE6d/IBjuLmt+i7OpJ00tjNWv0O6XBm5ler/tEf3eg==}
     peerDependencies:
@@ -2842,11 +2762,6 @@ packages:
   '@xhmikosr/os-filter-obj@4.1.0':
     resolution: {integrity: sha512-y5ArHvQ7BVule/+L9yE2nYMhceiJhgsqo58lOfnisQ7bg+Kjfmkgr7JBuVFiTkl+ErdShpp829QstZQyLugl8g==}
     engines: {node: '>=20'}
-
-  '@xstate/store-react@2.1.0':
-    resolution: {integrity: sha512-pKuPpgSvWF7BWJ6U2/sJC5/CpmcDQ9W8sQgZr/kgZ6zpjmTCoqvfStN/Q99wWnAcx2aDUZMf08aCMyZI7GmQHQ==}
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
 
   '@xstate/store@4.3.0':
     resolution: {integrity: sha512-Zoe4h8aqsSZLV8KRmwdpfYbfkmHrfZZunKLAB09xz5LwfPQRKyZhDBnQiTaXV3nKe0defaDg+L2N0XHcsa60AQ==}
@@ -5021,15 +4936,6 @@ snapshots:
       '@dnd-kit/state': 0.5.3
       tslib: 2.9.1
 
-  '@dnd-kit/react@0.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@dnd-kit/abstract': 0.5.3
-      '@dnd-kit/dom': 0.5.3
-      '@dnd-kit/state': 0.5.3
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tslib: 2.9.1
-
   '@dnd-kit/state@0.5.3':
     dependencies:
       '@preact/signals-core': 1.14.5
@@ -5827,8 +5733,6 @@ snapshots:
       react: 19.3.1
       react-redux: 9.3.1(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1)
 
-  '@rolldown/pluginutils@1.1.1': {}
-
   '@rollup/pluginutils@5.5.1':
     dependencies:
       '@types/estree': 1.0.11
@@ -6124,6 +6028,10 @@ snapshots:
       tailwindcss: 4.3.5
       vite: '@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
 
+  '@tanstack/query-core@5.108.2': {}
+
+  '@tanstack/virtual-core@3.19.13': {}
+
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -6322,11 +6230,6 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
-
-  '@vitejs/plugin-react@6.3.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))':
-    dependencies:
-      '@rolldown/pluginutils': 1.1.1
-      vite: '@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
 
   '@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(playwright@1.64.1)(vitest@5.1.0)':
     dependencies:
@@ -6572,13 +6475,6 @@ snapshots:
   '@xhmikosr/os-filter-obj@4.1.0':
     dependencies:
       system-architecture: 1.0.0
-
-  '@xstate/store-react@2.1.0(react@19.3.1)':
-    dependencies:
-      '@xstate/store': 4.3.0
-      react: 19.3.1
-    transitivePeerDependencies:
-      - xstate
 
   '@xstate/store@4.3.0': {}
 

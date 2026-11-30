@@ -8,6 +8,9 @@ import {
 } from "@omnisuite/ui/lib/recipes/input-otp";
 import { restyle, stylePart, styleElementPart, styledSlot } from "@omnisuite/ui/effect/lib/styled";
 
+// A copy of the recipe's `inputOTPSlotClasses` with React's `data-[active=true]` written as the
+// kit's `data-focused`. Tailwind reads class names from the source, so the copy can't be derived
+// from the recipe; `recipe-copies.test.ts` holds the two together.
 const slotClasses =
   "relative flex size-7 items-center justify-center border-y border-r border-input bg-input/20 text-xs/relaxed transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md aria-invalid:border-destructive data-focused:z-10 data-focused:border-ring data-focused:ring-2 data-focused:ring-ring/30 data-focused:aria-invalid:border-destructive data-focused:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-focused:aria-invalid:ring-destructive/40";
 
@@ -27,6 +30,9 @@ export const InputOTPSeparator = <Msg>(h: Pick<Html.H<Msg>, "div" | "svg" | "pat
         })
         .children(h.path.attr("d", "M5 12h14")),
     );
+
+/** The recipe copies above, for the test that holds each to its recipe. */
+export const inputOTPRecipeCopies = { slotClasses };
 
 /** The kit's redacted OTPField, with one native input per slot and native caret. */
 export const InputOTP = restyle(OTPField, (otp) => {

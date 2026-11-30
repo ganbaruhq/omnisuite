@@ -19,6 +19,7 @@ import { labelClasses } from "@omnisuite/ui/lib/recipes/label";
 import { fieldLabelClasses } from "@omnisuite/ui/lib/recipes/field";
 import { Icon } from "@omnisuite/ui/effect/lib/icons";
 import {
+  exitHeld,
   popoverReset,
   restyle,
   styleElementPart,
@@ -77,7 +78,7 @@ export const Select = restyle(KitSelect, (select) => {
   );
   const popup = <B extends View.PartTarget<"div">>(builder: B): ReturnType<B["attr"]> =>
     select.popup(
-      styledSlot(builder, "select-content", selectContentClasses).attr(
+      styledSlot(builder, "select-content", selectContentClasses, exitHeld).attr(
         "data-align-trigger",
         String(select.alignedWithTrigger),
       ) as unknown as B,

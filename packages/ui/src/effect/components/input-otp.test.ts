@@ -66,6 +66,9 @@ it("InputOTP keeps disabled and readonly states on its visible native slots", ()
           .toHaveAttribute("data-disabled", "")
           .expect(HtmlLocator.role("group", { name: "Disabled code" }))
           .toHaveAttribute("class", /has-disabled:opacity-50/)
+          // The kit's root is the `group` that `control`'s `aria-label` names.
+          .expect(HtmlLocator.role("group", { name: "Disabled code" }))
+          .toHaveAttribute("data-slot", "input-otp")
           .expect(first)
           .toHaveValue("1");
       }),

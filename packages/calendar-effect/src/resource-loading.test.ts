@@ -3,6 +3,7 @@ import { Html } from "@effect/ui/html";
 import { HtmlLocator, HtmlPlay } from "@effect/ui/html/testing";
 import { Locator, TestHost } from "@effect/ui/testing";
 import {
+  decodeTimelineResult,
   resourceScopeOf,
   type CalendarNodeInput,
   type ResourceCoverageByScope,
@@ -11,8 +12,9 @@ import {
 import { Effect, Queue, Schema, Stream } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 import { ResourceTimeline, type ResourceLoadingOptions } from "./index.js";
+import { idleResourceLoading, reviewResources } from "./resource-loading.js";
 
-// Resource loading as calendar-react's `resourceLoading` does it: the children of a parent with
+// Resource loading: the children of a parent with
 // `lazyChildren` are asked for when it is first expanded, each scope with its own state. The
 // application owns the resources and the coverage, here in a store outside the calendar.
 
@@ -266,6 +268,34 @@ describe("ResourceTimeline resource loading", () => {
           .expect(Locator.attr("data-timeline-list-end"))
           .toHaveAttribute("data-has-more", false);
       }),
+    );
+  });
+});
+
+describe("reviewResources", () => {
+  it("returns the state it was given when a review changes nothing", () => {
+    const decoded = decodeTimelineResult({
+      range: { start: "2026-10-26T00:00:00Z", end: "2026-10-27T00:00:00Z" },
+      slotDuration: "PT6H",
+      resources: parents,
+      events: [],
+    });
+    if (decoded._tag !== "Success") throw new Error("the fixture must decode");
+    const context = {
+      rows: decoded.success.rows,
+      collapsedIds: new Set<string>(),
+      options: { coverage: {}, onLoad: () => () => {} },
+    };
+
+    const first = reviewResources({ ...idleResourceLoading, listEndVisible: true }, context);
+    expect(Object.keys(first.observed)).not.toEqual([]);
+    expect(reviewResources(first, context)).toBe(first);
+    // The same coverage in a new object, as an application that rebuilds it supplies it.
+    expect(
+      reviewResources(first, { ...context, options: { ...context.options, coverage: {} } }),
+    ).toBe(first);
+    expect(reviewResources(idleResourceLoading, { ...context, options: undefined })).toBe(
+      idleResourceLoading,
     );
   });
 });

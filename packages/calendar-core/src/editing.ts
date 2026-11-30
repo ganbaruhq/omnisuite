@@ -447,6 +447,20 @@ function judge<TEventData>(
     : { status: "allowed", proposal };
 }
 
+/**
+ * What an edited event comes to under the editing rules, for a view that works out the new
+ * interval by its own measure, such as whole days that keep the time of day. `edited` is taken
+ * as given: nothing here snaps it. The same constraints and rules apply as to
+ * {@link evaluateMove} and {@link evaluateResize}.
+ */
+export const evaluateEdit: <TEventData>(
+  timeline: Timeline<any, TEventData>,
+  editing: Editing<TEventData>,
+  event: CalendarEvent<TEventData>,
+  edited: CalendarEvent<TEventData>,
+  proposal: EventProposal<TEventData>,
+) => EditEvaluation<TEventData> = judge;
+
 export interface ResizeRequest {
   readonly eventId: string;
   /** The resource whose rendering's edge is being dragged. */
@@ -565,7 +579,7 @@ export function previewLayout<TResourceData, TEventData>(
       })),
     ...(geometry ? [{ event: moved, geometry }] : []),
   ].sort(byStartThenId);
-  const { placements, laneCount } = placeInLanes(resourceId, shown);
+  const { placements, laneCount } = placeInLanes(resourceId, shown, timeline.minEventSpan);
   return {
     resourceId,
     placements: placements.filter(({ event }) => event.id !== moved.id),

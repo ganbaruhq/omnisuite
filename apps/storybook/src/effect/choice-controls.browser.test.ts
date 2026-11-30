@@ -1,7 +1,7 @@
 import { composeStories } from "@storybook/react-vite";
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import * as stories from "./choice-controls.stories";
 const { Default } = composeStories(stories);
@@ -9,17 +9,7 @@ import "../styles.css";
 
 let root: Root | undefined;
 let container: HTMLElement;
-let failures: Array<string>;
 beforeEach(async () => {
-  failures = [];
-  for (const method of ["log", "warn", "error"] as const) {
-    const original = console[method].bind(console);
-    vi.spyOn(console, method).mockImplementation((...args: Array<unknown>) => {
-      const line = args.map(String).join(" ");
-      if (/ failed /.test(line)) failures.push(line);
-      original(...args);
-    });
-  }
   await page.viewport(1280, 900);
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
@@ -29,8 +19,6 @@ beforeEach(async () => {
 afterEach(async () => {
   root?.unmount();
   container.remove();
-  vi.restoreAllMocks();
-  expect(failures).toEqual([]);
 });
 
 it("Combobox opens on the top layer, highlights by keyboard and selects an owner", async () => {

@@ -15,6 +15,7 @@ import {
 } from "@omnisuite/ui/lib/recipes/dropdown-menu";
 import { Icon } from "@omnisuite/ui/effect/lib/icons";
 import {
+  exitHeld,
   popoverReset,
   restyle,
   styleElementPart,
@@ -68,8 +69,9 @@ const Styled = restyle(KitMenu, (menu) => {
         "dropdown-menu-sub-content",
         dropdownMenuContentClasses,
         dropdownMenuSubContentClasses,
+        exitHeld,
       )
-    : stylePart(menu.popup, "dropdown-menu-content", dropdownMenuContentClasses);
+    : stylePart(menu.popup, "dropdown-menu-content", dropdownMenuContentClasses, exitHeld);
   const styledItem = styleElementPart(
     menu.item,
     "dropdown-menu-item",

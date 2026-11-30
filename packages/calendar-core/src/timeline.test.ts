@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   decodeTimeline,
   decodeTimelineResult,
+  stackedPlacements,
   TimelineInputError,
   type TimelineInput,
 } from "./index.js";
@@ -314,6 +315,61 @@ describe("lanes", () => {
       ["d", 0],
     ]);
     expect(rowOf(input).laneCount).toBe(2);
+  });
+
+  it("keeps events apart by the least width they are drawn at", () => {
+    const events = [
+      event("a", "2026-10-26T09:00Z", "2026-10-26T09:15Z"),
+      event("b", "2026-10-26T09:30Z", "2026-10-26T09:45Z"),
+      event("c", "2026-10-26T12:00Z", "2026-10-26T13:00Z"),
+    ];
+    // By time alone they follow one another in one lane.
+    expect(rowOf(day({ events })).laneCount).toBe(1);
+    // Drawn an hour wide at least, the second would lie over the first.
+    const drawn = { ...day({ events }), minEventSpan: 1 };
+    expect(lanesOf(drawn)).toEqual([
+      ["a", 0],
+      ["b", 1],
+      ["c", 0],
+    ]);
+    expect(rowOf(drawn).laneCount).toBe(2);
+  });
+
+  it("stacks the events under a parent into lanes of the parent's own", () => {
+    const timeline = timelineOf(
+      day({
+        resources: [
+          { id: "floor", title: "Floor", kind: "group" },
+          { id: "room-101", title: "Room 101", parentId: "floor" },
+          { id: "bed-a", title: "Bed A", parentId: "room-101" },
+          { id: "room-102", title: "Room 102", parentId: "floor" },
+          { id: "annex", title: "Annex" },
+        ],
+        events: [
+          event("a", "2026-10-26T09:00Z", "2026-10-26T11:00Z", "room-101"),
+          event("b", "2026-10-26T10:00Z", "2026-10-26T12:00Z", "bed-a"),
+          // In two rooms of the floor: shown once.
+          event("c", "2026-10-26T11:00Z", "2026-10-26T12:00Z", ["room-101", "room-102"]),
+          event("d", "2026-10-26T09:00Z", "2026-10-26T10:00Z", "annex"),
+        ],
+      }),
+    );
+    const floor = stackedPlacements(timeline, "floor")!;
+    expect(
+      floor.placements.map(({ event, lane, resourceId }) => [event.id, lane, resourceId]),
+    ).toEqual([
+      ["a", 0, "floor"],
+      ["b", 1, "floor"],
+      ["c", 0, "floor"],
+    ]);
+    expect(floor.laneCount).toBe(2);
+    // A resource with rows under it stacks its own events with theirs.
+    expect(
+      stackedPlacements(timeline, "room-101")!.placements.map(({ event }) => event.id),
+    ).toEqual(["a", "b", "c"]);
+    // Nothing under it has an event, or nothing is under it at all.
+    expect(stackedPlacements(timeline, "room-102")).toBeUndefined();
+    expect(stackedPlacements(timeline, "annex")).toBeUndefined();
   });
 
   it("assigns lanes the same way whatever the input order, breaking ties by ID", () => {

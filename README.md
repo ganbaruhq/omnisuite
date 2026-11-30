@@ -2,26 +2,28 @@
 
 Shared packages published to npm under the `@omnisuite` scope.
 
-| Package                     | What it is                                                        |
-| --------------------------- | ----------------------------------------------------------------- |
-| `@omnisuite/ui`             | shadcn-based React components and theme (Base UI, Tabler icons).  |
-| `@omnisuite/calendar-core`  | Headless calendar and resource timeline model (Effect, Temporal). |
-| `@omnisuite/calendar-react` | React bindings: the resource timeline, hosts and loading hooks.   |
+| Package                    | What it is                                                        |
+| -------------------------- | ----------------------------------------------------------------- |
+| `@omnisuite/ui`            | shadcn-based React components and theme (Base UI, Tabler icons).  |
+| `@omnisuite/calendar-core` | Headless calendar and resource timeline model (Effect, Temporal). |
 
 `packages/` holds these published packages and two private workspace packages, which are never
 published (`"private": true`):
 
 - `packages/calendar-effect` (`@omnisuite/calendar-effect`): Effect UI bindings for
-  `@omnisuite/calendar-core`, the resource timeline drawn with Effect UI. Like the Effect UI
-  components under `@omnisuite/ui/effect/*`, it is workspace-only until Effect UI is released.
+  `@omnisuite/calendar-core`: the headless `ResourceTimeline`, what a page needs to move it
+  through time, and `@omnisuite/calendar-effect/gantt`, the same timeline drawn as a Gantt
+  board. Like the Effect UI components under `@omnisuite/ui/effect/*`, it is workspace-only
+  until Effect UI is released.
 - `packages/calendar-sample-data` (`@omnisuite/calendar-sample-data`): the sample hostel board and
-  the window and resource query clients that both calendar examples show.
+  the window and resource query clients that the calendar example shows.
 
 `apps/` holds private tooling:
 
 - `apps/storybook`: the React and Effect UI catalog, comparison stories, and Effect browser tests.
-  Includes the benchmark form, collection pages, workspace shell, and calendar boards.
-- `apps/calendar-example`: a showcase and browser tests for the calendar packages.
+  Includes the benchmark form, collection pages and workspace shell.
+- `apps/calendar-example`: a showcase and browser tests for the calendar packages, drawn with
+  Effect UI.
 
 `pnpm run check` runs the browser tests of Storybook and the calendar example (`test:browser`).
 

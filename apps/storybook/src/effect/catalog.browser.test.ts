@@ -59,7 +59,7 @@ it.for([...components, ...controls])(
   "%s has one matching story per renderer in the correct group",
   (slug) => {
     const effectModule = effect[`./${slug}.stories.tsx`];
-    const reactModule = react[`../${slug}.stories.tsx`];
+    const reactModule = react[`../react/${slug}.stories.tsx`];
     expect(effectModule).toBeDefined();
     expect(reactModule).toBeDefined();
     if (!effectModule || !reactModule) return;
@@ -99,6 +99,6 @@ it.for([
   "text-morph",
   "empty-illustration",
 ])("%s stays under React/Components only", (slug) => {
-  expect(react[`../${slug}.stories.tsx`]?.default.title).toMatch(/^React\/Components\//);
+  expect(react[`../react/${slug}.stories.tsx`]?.default.title).toMatch(/^React\/Components\//);
   expect(effect[`./${slug}.stories.tsx`]).toBeUndefined();
 });

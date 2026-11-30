@@ -71,22 +71,10 @@
     "typescript": "7.0.2"
   },
   "peerDependencies": {
-    "@effect/ui": "^0.0.0",
-    "@effect/ui-kit": "^0.0.0",
-    "effect": "^4.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@effect/ui": {
-      "optional": true
-    },
-    "@effect/ui-kit": {
-      "optional": true
-    },
-    "effect": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },

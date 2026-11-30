@@ -138,10 +138,10 @@ describe("ResourceTimeline", () => {
     expect(html).toContain('aria-label="Room 101 events"');
     expect(html).toContain('style="position:relative;--timeline-lane-count:2"');
     expect(html).toMatch(
-      /data-event-id="stay"[^>]*data-starts-before="true"[^>]*style="position:absolute;inset-inline-start:0%;width:50%;inset-block-start:0%;inset-block-end:50%"/,
+      /data-event-id="stay"[^>]*data-starts-before="true"[^>]*style="position:absolute;inset-inline-start:0%;width:calc\(50% - var\(--timeline-event-gap, 0px\)\);inset-block-start:0%;inset-block-end:50%"/,
     );
     expect(html).toMatch(
-      /data-event-id="clean"[^>]*data-lane="1"[^>]*style="position:absolute;inset-inline-start:37.5%;width:25%;inset-block-start:50%;inset-block-end:0%"/,
+      /data-event-id="clean"[^>]*data-lane="1"[^>]*style="position:absolute;inset-inline-start:37.5%;width:calc\(25% - var\(--timeline-event-gap, 0px\)\);inset-block-start:50%;inset-block-end:0%"/,
     );
     expect(html).not.toContain("data-ends-after");
     expect(html).not.toContain("data-timeline-window-status");

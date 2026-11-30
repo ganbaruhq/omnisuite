@@ -6,6 +6,7 @@ import {
   disclosureLabelOf,
   laneLabelOf,
   placementBoxOf,
+  pointerSlotOf,
   slotBoxOf,
   type Timeline,
   type TimelineResourceRow,
@@ -64,6 +65,34 @@ describe("placementBoxOf", () => {
       blockStart: 50,
       blockEnd: 0,
     });
+  });
+});
+
+describe("pointerSlotOf", () => {
+  const lane = { left: 100, width: 400 };
+
+  it("measures from the left edge of a lane that runs left to right", () => {
+    expect(pointerSlotOf(timeline, lane, 100)).toBe(0);
+    expect(pointerSlotOf(timeline, lane, 200, "ltr")).toBe(1);
+    expect(pointerSlotOf(timeline, lane, 500)).toBe(4);
+  });
+
+  it("measures from the right edge of a lane that runs right to left", () => {
+    expect(pointerSlotOf(timeline, lane, 500, "rtl")).toBe(0);
+    expect(pointerSlotOf(timeline, lane, 200, "rtl")).toBe(3);
+    // The same pointer movement is the opposite shift in time.
+    expect(
+      pointerSlotOf(timeline, lane, 300, "rtl")! - pointerSlotOf(timeline, lane, 200, "rtl")!,
+    ).toBe(-1);
+  });
+
+  it("goes on past either end of the lane", () => {
+    expect(pointerSlotOf(timeline, lane, 0)).toBe(-1);
+    expect(pointerSlotOf(timeline, lane, 600, "rtl")).toBe(-1);
+  });
+
+  it("has no position over a lane without width", () => {
+    expect(pointerSlotOf(timeline, { left: 100, width: 0 }, 150)).toBeUndefined();
   });
 });
 

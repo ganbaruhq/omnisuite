@@ -1,10 +1,16 @@
 import { Html } from "@effect/ui/html";
 import { HtmlScene } from "@effect/ui/html/testing";
 import { Locator, type Steps } from "@effect/ui/testing";
-import type { CalendarEventInput, CalendarNodeInput, EditingInput } from "@omnisuite/calendar-core";
+import {
+  decodeTimelineResult,
+  type CalendarEventInput,
+  type CalendarNodeInput,
+  type EditingInput,
+} from "@omnisuite/calendar-core";
 import { Effect } from "effect";
 import { describe, expect, it } from "vite-plus/test";
-import { PointerFact, TimelinePointer } from "./pointer.js";
+import { decodeEditing, idleEditor, type EditorContext } from "./editor.js";
+import { applyPointerFact, PointerFact, TimelinePointer, type PointerState } from "./pointer.js";
 import { ResourceTimeline, type ResourceTimelineProps } from "./resource-timeline.js";
 
 const resources: readonly CalendarNodeInput[] = [
@@ -42,8 +48,8 @@ const propsOf = (overrides: Partial<ResourceTimelineProps> = {}): ResourceTimeli
   ...overrides,
 });
 
-// The parts drawn the way an application draws them.
-const sceneOf = (props: ResourceTimelineProps) =>
+// The parts drawn the way an application draws them; `details` puts a button inside each event.
+const sceneOf = (props: ResourceTimelineProps, details = false) =>
   HtmlScene.make(ResourceTimeline, props, {
     elements: Html,
     view: (timeline, h) => {
@@ -70,6 +76,11 @@ const sceneOf = (props: ResourceTimelineProps) =>
                                 .children(
                                   timeline.resizeHandle(h.div.key("start"), placement, "start"),
                                   placement.event.title,
+                                  details &&
+                                    h.button
+                                      .key("details")
+                                      .attrs({ type: "button", "data-details": placement.event.id })
+                                      .children("Details"),
                                   timeline.resizeHandle(h.div.key("end"), placement, "end"),
                                 ),
                             ),
@@ -85,8 +96,8 @@ const sceneOf = (props: ResourceTimelineProps) =>
 const played = <A, E>(effect: Effect.Effect<A, E, any>) =>
   Effect.runPromise(Effect.scoped(effect) as Effect.Effect<A, E>);
 
-const pointer = TimelinePointer({ span: 24, source: null });
-const following = (source: string) => TimelinePointer({ span: 24, source });
+const pointer = TimelinePointer({ span: 24, source: null, refused: 0 });
+const following = (source: string) => TimelinePointer({ span: 24, source, refused: 0 });
 const root = Locator.attr("data-timeline-root");
 const preview = Locator.attr("data-timeline-preview");
 const status = Locator.attr("data-timeline-status");
@@ -321,6 +332,121 @@ describe("ResourceTimeline editing", () => {
       }),
     ));
 
+  it("keeps the same state for a move that shows the same result", () => {
+    const decoded = decodeTimelineResult({ ...propsOf(), editing: undefined });
+    if (decoded._tag !== "Success") throw new Error("the fixture must decode");
+    const context: EditorContext = {
+      timeline: decoded.success,
+      editing: decodeEditing(editing, undefined) as EditorContext["editing"],
+      rows: decoded.success.rows,
+      describe: undefined,
+    };
+    const idle: PointerState = { ...idleEditor, pointer: null };
+    const moved = (slot: number, targetResourceId: string | null, from: PointerState) =>
+      applyPointerFact(from, context, PointerFact.Moved({ slot, targetResourceId })).state;
+
+    const pressed = applyPointerFact(idle, context, press()).state;
+    expect(pressed.gesture?.input).toBe("pointer");
+    const shown = moved(10.55, "room-102", pressed);
+    expect(shown).not.toBe(pressed);
+    // 10:18, 10:21 and 10:24 all snap to 10:30 in the same row: nothing to draw again.
+    expect(moved(10.55, "room-102", shown)).toBe(shown);
+    expect(moved(10.6, "room-102", shown)).toBe(shown);
+    expect(moved(10.65, "room-102", shown)).toBe(shown);
+    // Another snapped time, another row and no row are each a new state.
+    expect(moved(11.25, "room-102", shown)).not.toBe(shown);
+    expect(moved(10.6, "room-101", shown)).not.toBe(shown);
+    expect(moved(10.6, null, shown)).not.toBe(shown);
+  });
+
+  it("ends where the pointer is let go, after moves that showed the same result", () =>
+    played(
+      Effect.gen(function* () {
+        const scene = yield* sceneOf(propsOf());
+        scene
+          .expectMount(pointer)
+          .mounted(TimelinePointer, press())
+          .expectMount(following("room-101"))
+          .mounted(
+            TimelinePointer,
+            PointerFact.Moved({ slot: 10.55, targetResourceId: "room-102" }),
+          )
+          .mounted(TimelinePointer, PointerFact.Moved({ slot: 10.6, targetResourceId: "room-102" }))
+          .expect(preview)
+          .toHaveAttribute(
+            "aria-label",
+            "Move Emma to Room 102, Oct 26, 2026, 10:30 AM to Oct 26, 2026, 11:30 AM",
+          );
+
+        // Let go two slots from the press, which no move reported.
+        scene
+          .mounted(
+            TimelinePointer,
+            PointerFact.Released({
+              canceled: false,
+              at: { slot: 11.25, targetResourceId: "room-101" },
+            }),
+          )
+          .expectMount(pointer)
+          .expectNone()
+          .pipe(
+            emittedLike([
+              {
+                _tag: "Proposed",
+                proposal: {
+                  targetResourceId: "room-101",
+                  after: { start: "2026-10-26T11:00:00Z", end: "2026-10-26T12:00:00Z" },
+                },
+              },
+            ]),
+          );
+      }),
+    ));
+
+  it("has no destination while the lane cannot be measured, and cancels on release", () =>
+    played(
+      Effect.gen(function* () {
+        const scene = yield* sceneOf(propsOf());
+        scene
+          .expectMount(pointer)
+          .mounted(TimelinePointer, press({ slot: null }))
+          .expectMount(following("room-101"))
+          .expect(preview)
+          .toBeAbsent()
+          .mounted(TimelinePointer, PointerFact.Moved({ slot: null, targetResourceId: "room-102" }))
+          .expect(preview)
+          .toBeAbsent()
+          .mounted(
+            TimelinePointer,
+            PointerFact.Released({
+              canceled: false,
+              at: { slot: null, targetResourceId: "room-102" },
+            }),
+          )
+          .expectMount(pointer)
+          .expectNone()
+          .expect(root)
+          .toHaveAttribute("data-cancel-reason", "invalid-target");
+      }),
+    ));
+
+  it("tells the mount of a press it does not take, so the drag is let go", () =>
+    played(
+      Effect.gen(function* () {
+        const scene = yield* sceneOf(propsOf());
+        scene
+          .expectMount(pointer)
+          .focus(eventNamed("emma"))
+          .keydown(eventNamed("emma"), "Enter")
+          .expect(root)
+          .toHaveAttribute("data-gesture", "keyboard")
+          .mounted(TimelinePointer, press({ eventId: "liam", resourceId: "room-102" }))
+          .expectMount(TimelinePointer({ span: 24, source: null, refused: 1 }))
+          .expect(root)
+          .toHaveAttribute("data-gesture", "keyboard");
+      }),
+    ));
+
   it("says nothing changed for a release where the gesture began", () =>
     played(
       Effect.gen(function* () {
@@ -391,6 +517,100 @@ describe("ResourceTimeline editing", () => {
           .mounted(TimelinePointer, PointerFact.Moved({ slot: 12, targetResourceId: "room-102" }))
           .expectNone()
           .pipe(emittedLike([]));
+      }),
+    ));
+});
+
+describe("ResourceTimeline keys", () => {
+  const emmaEvent = eventNamed("emma");
+  const details = Locator.attr("data-details", "emma");
+
+  it("prevents the default of the keys it handles, and of no other", () =>
+    played(
+      Effect.gen(function* () {
+        const scene = yield* sceneOf(propsOf());
+        scene.expectMount(pointer).focus(emmaEvent);
+        const ignored = (key: string, held: { readonly ctrl?: boolean } = {}) => {
+          scene.keydown(emmaEvent, key, held).expectIgnored();
+          expect(scene.defaultPrevented, key).toBe(false);
+        };
+        const handled = (key: string, held: { readonly shift?: boolean } = {}) => {
+          scene.keydown(emmaEvent, key, held);
+          expect(scene.defaultPrevented, key).toBe(true);
+        };
+
+        // Not editing: the page keeps Tab, scrolling and the plain arrows.
+        for (const key of ["Tab", "PageDown", "ArrowRight", "ArrowLeft", "ArrowDown", "Escape"])
+          ignored(key);
+        ignored("ArrowRight", { ctrl: true });
+
+        handled(" ");
+        scene.expect(root).toHaveAttribute("data-gesture", "keyboard");
+        for (const key of ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"]) handled(key);
+        // Editing: still only the keys of the gesture.
+        ignored("Tab");
+        ignored("PageDown");
+        // The cancelling Escape is prevented, which keeps it from a dialog around the timeline.
+        handled("Escape");
+        scene.expect(root).toHaveAttribute("data-cancel-reason", "escape");
+
+        handled("ArrowRight", { shift: true });
+        scene.expect(root).toHaveAttribute("data-operation", "resize");
+        handled("Enter");
+        scene.pipe(emittedLike([{ _tag: "Proposed", proposal: { operation: "resize" } }]));
+      }),
+    ));
+
+  it("leaves alone the keys pressed on something inside an event", () =>
+    played(
+      Effect.gen(function* () {
+        const scene = yield* sceneOf(propsOf(), true);
+        scene.expectMount(pointer);
+        const left = (key: string, held: { readonly shift?: boolean } = {}) => {
+          scene.keydown(details, key, held).expectIgnored();
+          expect(scene.defaultPrevented, key).toBe(false);
+        };
+
+        // The button was focused directly, as by a click: its keys start nothing.
+        left("Enter");
+        left(" ");
+        left("ArrowRight", { shift: true });
+        scene.expect(root).toHaveAttribute("data-gesture", false);
+
+        // Focus goes from the event to the button inside it: the event's gesture is cancelled,
+        // and the button's keys neither steer nor confirm one.
+        scene
+          .focus(emmaEvent)
+          .keydown(emmaEvent, "Enter")
+          .blur(emmaEvent)
+          .expect(root)
+          .toHaveAttribute("data-cancel-reason", "blur");
+        left("Enter");
+        left("ArrowRight");
+        left("Escape");
+        scene.expect(root).toHaveAttribute("data-gesture", false).expectNone();
+      }),
+    ));
+
+  it("stops following a keyboard edit when the pointer is pressed", () =>
+    played(
+      Effect.gen(function* () {
+        const scene = yield* sceneOf(propsOf());
+        scene
+          .expectMount(pointer)
+          .focus(emmaEvent)
+          .keydown(emmaEvent, "Enter")
+          .keydown(emmaEvent, "ArrowDown")
+          .keydown(emmaEvent, "Enter")
+          .pipe(emittedLike([{ _tag: "Proposed", proposal: { targetResourceId: "room-102" } }]));
+        // Focus waits for the events to change, as a Subscription.
+        const waiting = () => scene.subscriptions.some((key) => key.startsWith("focus:"));
+        expect(waiting()).toBe(true);
+
+        scene
+          .mounted(TimelinePointer, press({ eventId: "liam", resourceId: "room-102" }))
+          .expectMount(following("room-102"));
+        expect(waiting()).toBe(false);
       }),
     ));
 });

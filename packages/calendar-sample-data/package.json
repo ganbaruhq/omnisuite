@@ -2,10 +2,11 @@
   "name": "@omnisuite/calendar-sample-data",
   "version": "0.0.0",
   "private": true,
-  "description": "The hostel board and the query clients both calendar examples show (workspace only).",
+  "description": "The hostel board and the query clients the calendar example shows (workspace only).",
   "type": "module",
   "exports": {
     "./sample-timeline": "./src/sample-timeline.ts",
+    "./sample-calendar": "./src/sample-calendar.ts",
     "./window-queries": "./src/window-queries.ts",
     "./resource-queries": "./src/resource-queries.ts"
   },
@@ -13,9 +14,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@omnisuite/calendar-core": "workspace:^"
+    "@omnisuite/calendar-core": "workspace:^",
+    "@tanstack/query-core": "5.108.2"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vite-plus": "1.7.0"
   }
 }

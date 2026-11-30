@@ -1,14 +1,13 @@
 import type { Html } from "@effect/ui/html";
 
 /**
- * A boolean data attribute, present as `"true"` only while `on`, as calendar-react renders
- * `value || undefined`.
+ * A boolean data attribute, present as `"true"` only while `on`.
  */
 export const flag = (on: boolean): string | undefined => (on ? "true" : undefined);
 
 /**
- * Puts a part's declarations on a builder before the consumer's own, so the consumer's win, as
- * calendar-react spreads a consumer's `style` last. The merge runs when the element is built, so
+ * Puts a part's declarations on a builder before the consumer's own, so the consumer's win.
+ * The merge runs when the element is built, so
  * it also sees a style the consumer chains after the part. `after` goes last, over the
  * consumer's, for what the part must decide whatever the consumer says.
  */

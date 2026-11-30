@@ -4,10 +4,17 @@ import type {
   ResourceRequest,
   ScopeCoverage,
 } from "@omnisuite/calendar-core";
+import {
+  InfiniteQueryObserver,
+  QueryClient,
+  type InfiniteData,
+  type Query,
+} from "@tanstack/query-core";
 
-// Like `window-queries.ts`, this is the application's side of the bargain: the calendar names a
-// scope and hands back the cursor it was given, and everything else lives here. A cache keyed by
-// scope, one request per scope however many consumers observe it, and the cursor of each scope.
+// Like `window-queries.ts`, this is the application's side of the bargain, on TanStack Query:
+// each scope is one infinite query, whose pages are the pages the calendar asks for as the
+// viewer scrolls or expands. The calendar names a scope and hands back the cursor it was given;
+// the cache, the cursor of each scope and the one request per scope live in the `QueryClient`.
 // A response for a branch the viewer has collapsed is not thrown away: it fills the cache, so
 // opening the branch again is instant, and it never touches what the calendar shows.
 
@@ -41,75 +48,117 @@ export interface ResourceQueries {
   getSnapshot(): ResourceQueriesSnapshot;
 }
 
-interface Entry {
-  /** The outcome of the latest finished request, which a pending one is shown over. */
-  settled: ScopeCoverage | undefined;
-  resources: CalendarNodeInput[];
-  inFlight: { readonly cursorKey: string } | undefined;
-}
+type Pages = InfiniteData<ResourcePage, unknown>;
 
+const scopeKey = "calendar-resources";
+
+// Numbers each result, so a change is told from none without comparing what was loaded. Two
+// results can arrive in the same millisecond, so the time a query was updated does not do.
+const versions = new WeakMap<object, number>();
+let lastVersion = 0;
+const versionOf = (value: unknown) => {
+  if (typeof value !== "object" || value === null) return String(value);
+  if (!versions.has(value)) versions.set(value, ++lastVersion);
+  return versions.get(value)!;
+};
 const cursorKeyOf = (cursor: unknown) => JSON.stringify(cursor ?? null);
+const pagesOf = (query: Query) => (query.state.data as Pages | undefined)?.pages ?? [];
+/** The cursor of the page a scope waits for: none for the first, or what its last page named. */
+const nextCursorOf = (pages: readonly ResourcePage[]) => pages.at(-1)?.nextCursor;
 
-export function createResourceQueries(fetchResources: FetchResources): ResourceQueries {
-  const entries = new Map<string, Entry>();
+/** What a query says about its scope; nothing before its first page has been asked for. */
+const coverageOf = (query: Query): ScopeCoverage | undefined => {
+  const { state } = query;
+  const pages = pagesOf(query);
+  const cursor = nextCursorOf(pages);
+  const hasMore = cursor !== undefined;
+  if (state.fetchStatus === "fetching")
+    // The page before keeps its cursor and `hasMore`, so the end of the list is still known.
+    return { status: "pending", ...(pages.length > 0 && { hasMore, cursor }) };
+  if (state.status === "error")
+    return { status: "failed", error: state.error, hasMore: true, cursor };
+  if (state.status !== "success") return undefined;
+  return pages.every((page) => page.resources.length === 0)
+    ? { status: "loaded-empty" }
+    : { status: "loaded", hasMore, ...(hasMore && { cursor }) };
+};
+
+/**
+ * The scopes of one calendar as TanStack infinite queries. Give it the application's own
+ * `QueryClient` to share its cache; by default each calendar gets a client of its own. Pages are
+ * fetched only when the calendar asks: they are neither stale nor collected, and never retried
+ * by themselves.
+ */
+export function createResourceQueries(
+  fetchResources: FetchResources,
+  client: QueryClient = new QueryClient(),
+): ResourceQueries {
+  const cache = client.getQueryCache();
   const listeners = new Set<() => void>();
+  const observers = new Map<string, InfiniteQueryObserver<ResourcePage, Error, Pages>>();
   let snapshot: ResourceQueriesSnapshot = { coverage: {}, resources: [] };
+  let published = "";
 
   const publish = () => {
+    const queries = cache.findAll({ queryKey: [scopeKey] });
+    const signature = queries
+      .map(({ queryHash, state }) =>
+        [
+          queryHash,
+          state.status,
+          state.fetchStatus,
+          versionOf(state.data),
+          versionOf(state.error),
+        ].join(),
+      )
+      .join("|");
+    if (signature === published) return;
+    published = signature;
     const coverage: Record<string, ScopeCoverage> = {};
     const byId = new Map<string, CalendarNodeInput>();
-    for (const [key, entry] of entries) {
-      const { settled } = entry;
-      if (entry.inFlight)
-        // The page before keeps its cursor and `hasMore`, so the end of the list is still known.
-        coverage[key] = {
-          status: "pending",
-          ...(settled &&
-            "hasMore" in settled && { hasMore: settled.hasMore, cursor: settled.cursor }),
-        };
-      else if (settled) coverage[key] = settled;
-      for (const resource of entry.resources) byId.set(resource.id, resource);
+    for (const query of queries) {
+      const known = coverageOf(query);
+      if (known) coverage[query.queryKey[1] as string] = known;
+      for (const page of pagesOf(query))
+        for (const resource of page.resources) byId.set(resource.id, resource);
     }
     snapshot = { coverage, resources: [...byId.values()] };
     for (const listener of listeners) listener();
   };
+  cache.subscribe(publish);
 
-  const start = (entry: Entry, parentId: string | null, cursor: unknown) => {
-    const inFlight = { cursorKey: cursorKeyOf(cursor) };
-    entry.inFlight = inFlight;
-    fetchResources({ parentId, cursor }).then(
-      (page) => {
-        entry.inFlight = undefined;
-        entry.resources = [...entry.resources, ...page.resources];
-        const hasMore = page.nextCursor !== undefined;
-        entry.settled =
-          entry.resources.length === 0
-            ? { status: "loaded-empty" }
-            : { status: "loaded", hasMore, ...(hasMore && { cursor: page.nextCursor }) };
-        publish();
-      },
-      (error: unknown) => {
-        entry.inFlight = undefined;
-        entry.settled = { status: "failed", error, hasMore: true, cursor };
-        publish();
-      },
-    );
-    publish();
+  /** The one observer of a scope. It stays subscribed, so a request outlives who asked for it. */
+  const observerOf = ({ scope }: ResourceRequest) => {
+    const known = observers.get(scope.key);
+    if (known) return known;
+    const observer = new InfiniteQueryObserver<ResourcePage, Error, Pages>(client, {
+      queryKey: [scopeKey, scope.key],
+      queryFn: ({ pageParam }) => fetchResources({ parentId: scope.parentId, cursor: pageParam }),
+      initialPageParam: undefined as unknown,
+      getNextPageParam: (lastPage) => lastPage.nextCursor,
+      // Pages are fetched when the calendar asks for them, not when the observer mounts.
+      enabled: false,
+      retry: false,
+      staleTime: Infinity,
+      gcTime: Infinity,
+    });
+    observer.subscribe(() => {});
+    observers.set(scope.key, observer);
+    return observer;
   };
 
   return {
-    observe({ scope, cursor }) {
-      let entry = entries.get(scope.key);
-      if (!entry) {
-        entry = { settled: undefined, resources: [], inFlight: undefined };
-        entries.set(scope.key, entry);
-      }
-      // The page this scope is waiting for: the first, or the one its last outcome names. A request
+    observe(request) {
+      const observer = observerOf(request);
+      const result = observer.getCurrentResult();
+      const pages = result.data?.pages ?? [];
+      // The page this scope is waiting for: the first, or the one its last page names. A request
       // for any other page is a second timeline asking for what the first already loaded.
-      const expected =
-        entry.settled && "cursor" in entry.settled ? entry.settled.cursor : undefined;
-      if (!entry.inFlight && cursorKeyOf(cursor) === cursorKeyOf(expected))
-        start(entry, scope.parentId, cursor);
+      if (!result.isFetching && cursorKeyOf(request.cursor) === cursorKeyOf(nextCursorOf(pages))) {
+        // A failed page is the next page still, so asking again is the retry.
+        void (pages.length === 0 ? observer.refetch() : observer.fetchNextPage());
+        publish();
+      }
       // The request keeps running with no observer left: a collapsed branch fills the cache.
       return () => {};
     },

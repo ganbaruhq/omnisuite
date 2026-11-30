@@ -160,9 +160,7 @@ export const toastDemo = (example: Example) =>
                         ),
                       toast.description === undefined
                         ? null
-                        : provider
-                            .description({ element: h.p, toast })
-                            .children(toast.description),
+                        : provider.description({ element: h.p, toast }).children(toast.description),
                       h.div.class("mt-2 flex flex-wrap items-center gap-3").children(
                         example === "Default" || example === "Avatar" || example === "WithAction"
                           ? provider

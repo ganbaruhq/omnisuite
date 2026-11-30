@@ -1,7 +1,7 @@
 import { defineConfig } from "vite-plus";
 
 /** The packages the typecheck, tests and example import through their built `dist`. */
-const packageBuilds = ["@omnisuite/calendar-core#build", "@omnisuite/calendar-react#build"];
+const packageBuilds = ["@omnisuite/calendar-core#build"];
 
 export default defineConfig({
   test: {

@@ -39,8 +39,20 @@ export function previewDescriptionOf<TEventData>(
   };
 }
 
-const dateFormat = (timeZone: string) =>
-  new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone });
+// A formatter is costly to build and a preview is described on every pointer move, so each time
+// zone keeps its own.
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+const dateFormat = (timeZone: string) => {
+  const known = dateFormats.get(timeZone);
+  if (known) return known;
+  const format = new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone,
+  });
+  dateFormats.set(timeZone, format);
+  return format;
+};
 
 const ruleText: Record<EditRule, string> = {
   constraint: "outside the allowed times",

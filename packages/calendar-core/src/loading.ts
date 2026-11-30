@@ -49,12 +49,19 @@ function timelineWindowKey(window: Omit<TimelineWindow, "key">): string {
   ]);
 }
 
-/** The window a laid out timeline needs events for. */
+/**
+ * The window a laid out timeline needs events for. With `range`, the window of that part of the
+ * timeline instead of all of it, for a timeline that loads a long range a piece at a time: its
+ * endpoints are instants or date-times with a zone, and the window's are the same instants.
+ */
 export function timelineWindowOf(
   timeline: Pick<Timeline, "range" | "timeZone" | "rows">,
+  range?: { readonly start: string; readonly end: string },
 ): TimelineWindow {
+  const start = (range && instantOf(range.start)) ?? timeline.range.start;
+  const end = (range && instantOf(range.end)) ?? timeline.range.end;
   const window = {
-    range: { start: timeline.range.start.toString(), end: timeline.range.end.toString() },
+    range: { start: start.toString(), end: end.toString() },
     timeZone: timeline.timeZone,
     resourceScope: timeline.rows
       .filter((row) => row.kind === "resource")

@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [tailwindcss()],
   // Prebundle the catalog before Chromium starts; late kit discovery reloads running tests.
   optimizeDeps: {
-    entries: ["src/**/*.stories.tsx"],
+    entries: ["src/**/*.stories.tsx", "src/effect/**/*.browser.test.ts"],
     include: [
       "@omnisuite/ui > @base-ui/react",
       "@omnisuite/ui > @base-ui/react/avatar",
@@ -71,6 +71,7 @@ export default defineConfig({
       "@effect/ui-kit/Tooltip",
       "@effect/ui/html",
       "storybook/test",
+      "react-dom/client",
     ],
   },
   test: {
