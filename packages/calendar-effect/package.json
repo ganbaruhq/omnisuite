@@ -1,15 +1,41 @@
 {
   "name": "@omnisuite/calendar-effect",
   "version": "0.0.0",
-  "private": true,
-  "description": "Effect UI bindings for @omnisuite/calendar-core (workspace only).",
+  "description": "Effect UI views for @omnisuite/calendar-core: resource timeline, Gantt board, week board, time grid, day grid and agenda.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ganbaruhq/omnisuite.git",
+    "directory": "packages/calendar-effect"
+  },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./gantt": "./src/gantt.ts",
     "./resource-week": "./src/resource-week.ts"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./gantt": {
+        "types": "./dist/gantt.d.ts",
+        "import": "./dist/gantt.js"
+      },
+      "./resource-week": {
+        "types": "./dist/resource-week.d.ts",
+        "import": "./dist/resource-week.js"
+      }
+    },
+    "access": "public"
+  },
   "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

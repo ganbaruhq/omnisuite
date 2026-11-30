@@ -32,7 +32,7 @@ jobs:
       # pnpm pack resolves `workspace:` ranges; npm publishes the tarball over OIDC.
       - name: Publish unpublished versions
         run: |
-          for dir in packages/calendar-core packages/ui; do
+          for dir in packages/calendar-core packages/ui packages/calendar-effect; do
             name=$(jq -r .name "$dir/package.json"); version=$(jq -r .version "$dir/package.json")
             if (cd /tmp && npm view "$name@$version" version >/dev/null 2>&1); then
               echo "$name@$version is already on npm"; continue
