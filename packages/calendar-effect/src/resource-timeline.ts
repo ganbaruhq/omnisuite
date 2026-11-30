@@ -845,8 +845,9 @@ export const ResourceTimeline = Html.component({
           .on("focus", Message.FocusedEvent({ occurrenceId }))
           .on("blur", Message.BlurredEvent({ occurrenceId })),
         style,
-        // The destination preview stands in for the dragged rendering, which only keeps its place.
-        dragging ? { opacity: "0", pointerEvents: "none" } : undefined,
+        // The destination preview stands in for the dragged rendering, which only keeps its place;
+        // with no destination, as off the lanes, the event shows where it is.
+        dragging ? { opacity: editor.preview ? "0" : undefined, pointerEvents: "none" } : undefined,
       );
     });
     const resizeHandlePart = p.part("div", (b, edge: ResizeEdge) =>

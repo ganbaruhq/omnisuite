@@ -248,10 +248,17 @@ export const TimelinePointer = Mount.makeStream(
           }
           return null;
         };
-        const positionAt = (point: Point, sourceResourceId: string) => ({
-          slot: slotAt(point.x, sourceResourceId),
-          targetResourceId: targetAt(point),
-        });
+        // Off the lanes, under the axis or the resource column, or out of the viewport, the
+        // pointer has no position: there the gesture has no destination, and a release cancels
+        // it, so the event stays where it was.
+        const onLanes = ({ x, y }: Point) => {
+          const area = scrollArea();
+          return !area || (x >= area.left && x < area.right && y >= area.top && y < area.bottom);
+        };
+        const positionAt = (point: Point, sourceResourceId: string) =>
+          onLanes(point)
+            ? { slot: slotAt(point.x, sourceResourceId), targetResourceId: targetAt(point) }
+            : { slot: null, targetResourceId: null };
         // The part of the viewport the lanes show through: below the axis, and past the
         // resource column when it sticks to the inline start.
         const scrollArea = () => {

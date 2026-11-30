@@ -208,9 +208,10 @@ describe("editing the front desk by pointer", () => {
     await expect.poll(() => root().dataset.gesture).toBe("pointer");
     expect(root().dataset.operation).toBe("resize");
 
-    // A day and a few minutes to the right, and off the row: the edge follows along the time axis.
+    // A day and a few minutes to the right, and over another row: the edge follows along the
+    // time axis. Off the lanes altogether, it would have no destination.
     const day = lane("room-101").width / 7;
-    const to = { x: start.x + day + 1, y: start.y + 200 };
+    const to = { x: start.x + day + 1, y: where("room-202", "2026-10-28T12:00Z").y };
     await moveTo(to);
     await expect
       .poll(() => preview()?.getAttribute("aria-label"))
@@ -290,6 +291,37 @@ describe("editing the front desk by pointer", () => {
       original.left,
       0,
     );
+  });
+
+  it("leaves an event where it was when it is let go off the lanes", async () => {
+    await mount();
+    const original = occurrence("boiler")!.getBoundingClientRect();
+    const off = centre(element("[data-timeline-axis]"));
+
+    await hold(occurrence("boiler")!, where("room-102", "2026-10-28T12:00Z"));
+    await moveTo(where("room-202", "2026-10-29T12:00Z"));
+    await expect.poll(() => preview()).not.toBeNull();
+    await moveTo(off);
+    await expect.poll(() => preview()).toBeNull();
+    // With no destination the event shows in its place, not only the preview.
+    expect(getComputedStyle(occurrence("boiler", "room-102")!).opacity).toBe("1");
+    await release(off);
+    await expect.poll(() => root().dataset.cancelReason).toBe("invalid-target");
+    expect(proposals).toEqual([]);
+    expect(occurrence("boiler", "room-102")!.getBoundingClientRect().left).toBeCloseTo(
+      original.left,
+      0,
+    );
+
+    const start = centre(handle("noah", "end"));
+    fire("pointerdown", handle("noah", "end"), start);
+    await moveTo({ x: where("room-101", "2026-10-31T12:00Z").x, y: start.y });
+    await expect.poll(() => preview()).not.toBeNull();
+    await moveTo(off);
+    await expect.poll(() => preview()).toBeNull();
+    await release(off);
+    await expect.poll(() => root().dataset.gesture).toBeUndefined();
+    expect(proposals).toEqual([]);
   });
 
   it("moves by touch too, once the finger has been held", async () => {

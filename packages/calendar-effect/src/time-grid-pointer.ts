@@ -11,6 +11,8 @@ export const TimeGridFact = UiSchema.TaggedEnum({
     endsAfter: Schema.Boolean,
   },
   Shifted: { days: Schema.Number, minutes: Schema.Number },
+  /** The pointer left the day columns: released there, the event stays where it was. */
+  Outside: {},
   Ended: { canceled: Schema.Boolean },
   Key: {
     eventId: Schema.String,
@@ -70,9 +72,52 @@ export const TimeGridPointer = Mount.makeStream(
             (item) => idOf(item) === id && item.style.visibility !== "hidden",
           ),
         );
+        // Where the day columns show inside the viewport, clear of the sticky hour axis; for
+        // timed events also below the sticky headings. An all-day event moves across days only,
+        // so it may be anywhere on the board vertically.
+        const dropArea = (allDay: boolean) => {
+          const viewport = node.querySelector<HTMLElement>("[data-time-grid-viewport]");
+          const columns = days();
+          const first = columns[0]?.getBoundingClientRect();
+          const last = columns.at(-1)?.getBoundingClientRect();
+          if (!viewport || !first || !last) return undefined;
+          const box = viewport.getBoundingClientRect();
+          let left = Math.max(box.left, Math.min(first.left, last.left));
+          let right = Math.min(box.right, Math.max(first.right, last.right));
+          const hours = node.querySelector("[data-time-grid-hours]")?.getBoundingClientRect();
+          if (hours) {
+            if (hours.left + hours.right < box.left + box.right) left = Math.max(left, hours.right);
+            else right = Math.min(right, hours.left);
+          }
+          if (allDay) return { left, right, top: box.top, bottom: box.bottom };
+          const sticky = node.querySelector("[data-time-grid-sticky]")?.getBoundingClientRect();
+          return {
+            left,
+            right,
+            top: Math.max(box.top, sticky?.bottom ?? box.top, first.top),
+            bottom: Math.min(box.bottom, first.bottom),
+          };
+        };
+        const inside = ({ x, y }: Point, allDay: boolean) => {
+          const area = dropArea(allDay);
+          return (
+            area !== undefined &&
+            x >= area.left &&
+            x < area.right &&
+            y >= area.top &&
+            y < area.bottom
+          );
+        };
+        // Whether the gesture's last report was `Outside`, so that it is said once.
+        let outside = false;
         const shift = (press: TimeGridPress, at: Point) => {
-          const to = position(at, press.allDay);
-          if (!to) return;
+          const to = inside(at, press.allDay) ? position(at, press.allDay) : undefined;
+          if (!to) {
+            if (!outside) offer(TimeGridFact.Outside());
+            outside = true;
+            return;
+          }
+          outside = false;
           offer(
             TimeGridFact.Shifted(
               timeGridPointerShift({
@@ -108,7 +153,8 @@ export const TimeGridPointer = Mount.makeStream(
               },
             };
           },
-          started: (press) =>
+          started: (press) => {
+            outside = false;
             offer(
               TimeGridFact.Started({
                 eventId: press.eventId,
@@ -116,7 +162,8 @@ export const TimeGridPointer = Mount.makeStream(
                 startsBefore: press.startsBefore,
                 endsAfter: press.endsAfter,
               }),
-            ),
+            );
+          },
           moved: shift,
           released: (press, canceled, at) => {
             if (!canceled) shift(press, at);

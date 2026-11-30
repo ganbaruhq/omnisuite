@@ -505,6 +505,9 @@ export const DayGrid = Html.component({
                         const edges = resizableEdgesOf(item, item.bar && capability.duration);
                         const editable = editableOf(item);
                         const dragging = model.gesture?.eventId === item.event.id;
+                        // The preview stands in for the dragged event; with no destination, as
+                        // off the days, the event shows where it is.
+                        const replaced = dragging && preview !== undefined;
                         return h.div
                           .key(item.event.id)
                           .attrs({
@@ -551,7 +554,7 @@ export const DayGrid = Html.component({
                           )
                           .style({
                             touchAction: editable ? "none" : undefined,
-                            opacity: dragging ? "0" : undefined,
+                            opacity: replaced ? "0" : undefined,
                             pointerEvents: dragging ? "none" : undefined,
                             top: `${33 + item.lane * 24}px`,
                             insetInlineStart: `calc(${(item.offset * 100) / 7}% + 3px)`,

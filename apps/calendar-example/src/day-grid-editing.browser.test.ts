@@ -227,6 +227,24 @@ it("cancels with Escape and pointer cancellation, without emitting", async () =>
   expect(proposals).toHaveLength(0);
 });
 
+it("leaves an event where it was when it is let go off the days", async () => {
+  await mount();
+  const before = event().getBoundingClientRect();
+  await hold(event());
+  await move("2026-10-29");
+  expect(preview()?.dataset.status).toBe("allowed");
+  const off = centre(container.querySelector('[role="columnheader"]')!);
+  fire("pointermove", document, off);
+  await expect.poll(preview).toBeNull();
+  // With no destination the event shows in its place, not only the preview.
+  expect(getComputedStyle(event()).opacity).toBe("1");
+  fire("pointerup", document, off);
+  await sleep(50);
+  expect(proposals).toEqual([]);
+  expect(event().getBoundingClientRect().left).toBeCloseTo(before.left, 0);
+  expect(event().getBoundingClientRect().top).toBeCloseTo(before.top, 0);
+});
+
 it("requires a hold by touch and abandons a touch that moves before activation", async () => {
   await mount();
   fire("pointerdown", event(), centre(event()), "touch");
