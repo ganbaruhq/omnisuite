@@ -91,7 +91,7 @@ export const ganttWords: GanttWords = {
   windowUnknown: "Events for this window have not been requested.",
   windowPending: "Loading events for this window…",
   windowEmpty: "Nothing is scheduled in this window.",
-  windowFailed: "Could not load events for this window. What is already loaded is still shown.",
+  windowFailed: "Could not load events for this window.",
   retry: "Retry",
   retrying: "Retrying…",
   listLoading: "Loading…",
@@ -487,9 +487,10 @@ export const GanttBoard = <Msg, TData = unknown>(
                   "group/event mt-0.5 flex min-w-7 items-stretch rounded-md border text-xs",
                   placement.lane === laneCount - 1 && "mb-0.5",
                   clipped,
-                  // A hairline border and a low shadow lift a card off the grid. The hairline is
-                  // a border, not a ring, so it stays inside the card and the gap stays clear.
-                  "@container border-foreground/10 bg-background shadow-[0_1px_2px_-1px_rgb(0_0_0/0.08),0_2px_4px_0_rgb(0_0_0/0.04)] transition-colors select-none",
+                  // A hairline border and the theme's lowest shadow lift a card off the grid; a
+                  // flat theme leaves only the hairline. It is a border, not a ring, so it stays
+                  // inside the card and the gap stays clear.
+                  "@container border-foreground/10 bg-background shadow-xs transition-colors select-none",
                   "data-movable:cursor-grab data-movable:hover:border-foreground/20 data-editable:focus-visible:outline-2 data-editable:focus-visible:outline-offset-1 data-editable:focus-visible:outline-ring",
                 ),
               ),
@@ -679,7 +680,10 @@ export const GanttBoard = <Msg, TData = unknown>(
         pieces.length === 0
           ? undefined
           : h.div
-              .class("pointer-events-none absolute inset-y-0 start-(--gantt-sidebar) end-0 z-10")
+              // Under the axis, so the words sit in the middle of the rows however few there are.
+              .class(
+                "pointer-events-none absolute top-(--gantt-header) bottom-0 start-(--gantt-sidebar) end-0 z-10",
+              )
               .children(
                 ...pieces.flatMap((piece, index) => {
                   const of = loading!.states[index]?.status;
@@ -711,7 +715,8 @@ export const GanttBoard = <Msg, TData = unknown>(
                             "data-status": of,
                           })
                           .class(
-                            "pointer-events-auto flex w-max max-w-[min(14rem,calc(100%-1rem))] flex-col items-center gap-2 text-center text-xs text-balance",
+                            // One line beside its button, so it fits a single row.
+                            "pointer-events-auto flex w-max max-w-[calc(100%-1rem)] items-center gap-2 text-center text-xs text-balance",
                           )
                           .children(
                             ...(failed

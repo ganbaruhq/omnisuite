@@ -3,6 +3,7 @@ import { mountDayGridExample } from "./day-grid-example";
 import { mountBoard } from "./mount";
 import { frontDeskProps } from "./props";
 import { mountRoomWeekExample } from "./room-week-example";
+import { mountThemeSwitcher } from "./theme-switcher";
 import { mountTimeGridExample } from "./time-grid-example";
 import "./styles.css";
 
@@ -14,6 +15,8 @@ import "./styles.css";
 const root = document.getElementById("root")!;
 root.className = "mx-auto max-w-6xl space-y-10 p-4 sm:p-8";
 const section = () => root.appendChild(document.createElement("div"));
+// Above them all, the theme: the default one, or flat, with square corners and no shadows.
+mountThemeSwitcher(section());
 const props = frontDeskProps();
 mountBoard(section(), {
   ...props,

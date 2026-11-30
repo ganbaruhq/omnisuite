@@ -82,6 +82,15 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* The shadow scale as tokens, as shadcn themes give it, so a theme can change elevation as it
+     changes `--radius`. The values are Tailwind's own, set in :root. */
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
   --font-sans: "Inter Variable", sans-serif;
   --color-invert-foreground: var(--invert-foreground);
   --color-invert: var(--invert);
@@ -123,6 +132,13 @@
   --chart-4: oklch(0.5 0.134 242.749);
   --chart-5: oklch(0.443 0.11 240.79);
   --radius: 0.625rem;
+  --shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --sidebar: var(--color-mist-50);
   --sidebar-foreground: var(--color-mist-950);
   --sidebar-primary: oklch(0.546 0.245 262.881);
@@ -187,6 +203,19 @@
   --warning-foreground: var(--color-yellow-600);
   --invert: var(--color-mist-700);
   --invert-foreground: var(--color-mist-50);
+}
+
+/* Flat: square corners and no elevation, in light and dark. Set `data-theme="flat"` on an
+   element, usually <html>, and everything under it follows. Only the tokens change. */
+[data-theme="flat"] {
+  --radius: 0;
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
 }
 
 @layer base {

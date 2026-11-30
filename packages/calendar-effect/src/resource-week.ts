@@ -119,8 +119,8 @@ export function weekLinesOf<TData>(
   return { items, lines: Math.max(0, ...taken.map((cell) => cell.length)) };
 }
 
-// A line is 18px with 2px under it, 6px below the row's top.
-const lineTop = (line: number) => 6 + line * 20;
+// A line is 24px with 2px under it, 6px below the row's top.
+const lineTop = (line: number) => 6 + line * 26;
 const row = "flex w-full border-b border-border/50";
 const sidebar = "w-32 shrink-0 border-e border-border/50 sm:w-52";
 
@@ -237,7 +237,7 @@ export const ResourceWeekBoard = <Msg, TData = unknown>(
                   })
                   .class(
                     cn(
-                      "absolute flex h-[18px] min-w-0 items-center gap-1.5 overflow-hidden px-1.5 text-xs",
+                      "absolute flex h-6 min-w-0 items-center gap-1.5 overflow-hidden px-1.5 text-xs",
                       // As on the month grid: an event over several days is a bar in its tone;
                       // one within a day is a line of text.
                       (last > first || placement.startsBefore || placement.endsAfter) &&

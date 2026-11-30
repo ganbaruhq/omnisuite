@@ -43,6 +43,9 @@ const eventBlock =
   "select-none " +
   "overflow-hidden rounded-md text-xs focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 const line = "border-border";
+// An all-day bar and the lane it sits in: 2px between bars, 3px above the first.
+const allDayBar = 32;
+const allDayLane = allDayBar + 2;
 // As other calendars lay a day out. A strip at the end of each day stays bare, so a time that
 // already has an event can still be clicked or dragged on. Events that overlap share the rest in
 // columns, and each one that has a column after it runs on under that column, so the later event
@@ -469,7 +472,7 @@ export const TimeGrid = Html.component({
                           .key("all-day-scroll")
                           .attr("data-time-grid-all-day-scroll", "")
                           .class(
-                            "max-h-[130px] overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none]",
+                            "max-h-[156px] overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none]",
                           )
                           .style({ gridColumn: `2 / span ${layout.days.length}` })
                           .children(
@@ -478,7 +481,7 @@ export const TimeGrid = Html.component({
                               .class("relative")
                               .style({
                                 // As much under the last bar as above the first.
-                                height: `${layout.allDayLaneCount * 28 + 4}px`,
+                                height: `${layout.allDayLaneCount * allDayLane + 4}px`,
                               })
                               .children(
                                 ...layout.days.map((day, index) =>
@@ -504,12 +507,12 @@ export const TimeGrid = Html.component({
                                   h.div
                                     .key("preview-" + bar.event.id)
                                     .attrs(previewAttrs)
-                                    .class(cn(previewClass, "flex items-center px-1.5 font-medium"))
+                                    .class(cn(previewClass, "flex items-center px-2.5 font-medium"))
                                     .style({
-                                      top: `${bar.lane * 28 + 3}px`,
+                                      top: `${bar.lane * allDayLane + 3}px`,
                                       left: `calc(${(bar.offset / layout.days.length) * 100}% + 2px)`,
                                       width: `calc(${(bar.span / layout.days.length) * 100}% - 4px)`,
-                                      height: "26px",
+                                      height: `${allDayBar}px`,
                                     })
                                     .children(
                                       evaluation?.status === "rejected"
@@ -538,7 +541,7 @@ export const TimeGrid = Html.component({
                                           "cursor-grab",
                                         toneSurface[toneOf(bar.event)],
                                         eventClipped,
-                                        "absolute flex items-center gap-2 px-2",
+                                        "absolute flex items-center gap-2 px-2.5",
                                       ),
                                     )
                                     .style({
@@ -550,10 +553,10 @@ export const TimeGrid = Html.component({
                                         editingAttrs(bar.event)["data-editable"] !== undefined
                                           ? "none"
                                           : undefined,
-                                      top: `${bar.lane * 28 + 3}px`,
+                                      top: `${bar.lane * allDayLane + 3}px`,
                                       left: `calc(${(bar.offset / layout.days.length) * 100}% + 2px)`,
                                       width: `calc(${(bar.span / layout.days.length) * 100}% - 4px)`,
-                                      height: "26px",
+                                      height: `${allDayBar}px`,
                                     })
                                     .children(
                                       ...handles(bar, true),

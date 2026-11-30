@@ -190,7 +190,6 @@ export const FrontDesk = Html.component({
                 : Toggle(h, {
                     props: { pressed: model.stacked },
                     variant: "outline",
-                    size: "sm",
                     onToggle: ({ pressed }) => Message.ToggledStack({ pressed }),
                   })
                     .class("text-xs")
