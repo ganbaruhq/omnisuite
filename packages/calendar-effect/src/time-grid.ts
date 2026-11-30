@@ -333,13 +333,15 @@ export const TimeGrid = Html.component({
             : undefined,
         );
       };
-      // Padding is added per kind so the text sits where the event's own text does, border included.
-      const previewClass = cn(
-        "pointer-events-none absolute z-20 overflow-hidden rounded-md border-2 border-dashed text-xs leading-4 whitespace-nowrap select-none",
-        evaluation?.status === "rejected"
-          ? "border-destructive bg-destructive/10 text-destructive"
-          : "border-primary bg-primary/10 text-primary",
-      );
+      // Drawn as the event is, in its tone, unless it may not go there. Padding is added per kind
+      // so that the text sits where the event's own text does.
+      const previewClass = (event: CalendarEvent) =>
+        cn(
+          "pointer-events-none absolute z-20 overflow-hidden rounded-md text-xs leading-4 whitespace-nowrap select-none",
+          evaluation?.status === "rejected"
+            ? cn(toneSurface.destructive, "text-destructive")
+            : toneSurface[toneOf(event)],
+        );
       const previewAttrs = {
         "data-time-grid-preview": "",
         "data-operation": model.gesture?.operation,
@@ -509,7 +511,12 @@ export const TimeGrid = Html.component({
                                   h.div
                                     .key("preview-" + bar.event.id)
                                     .attrs(previewAttrs)
-                                    .class(cn(previewClass, "flex items-center px-2.5 font-medium"))
+                                    .class(
+                                      cn(
+                                        previewClass(bar.event),
+                                        "flex items-center px-2.5 font-medium",
+                                      ),
+                                    )
                                     .style({
                                       top: `${bar.lane * allDayLane + 3}px`,
                                       left: `calc(${(bar.offset / layout.days.length) * 100}% + 2px)`,
@@ -621,8 +628,8 @@ export const TimeGrid = Html.component({
                                 .attrs(previewAttrs)
                                 .class(
                                   cn(
-                                    previewClass,
-                                    "px-1.5 font-medium",
+                                    previewClass(piece.event),
+                                    "px-2 font-medium",
                                     piece.span < 50 ? "flex items-center" : "py-1",
                                   ),
                                 )

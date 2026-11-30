@@ -628,9 +628,11 @@ export const DayGrid = Html.component({
                         })
                         .class(
                           cn(
-                            "pointer-events-none absolute flex h-[22px] items-center overflow-hidden rounded-md border-2 border-dashed border-primary bg-primary/10 px-1 text-xs font-medium whitespace-nowrap text-primary",
-                            evaluation?.status === "rejected" &&
-                              "border-destructive bg-destructive/10 text-destructive",
+                            // Drawn as a bar in the event's tone, unless it may not go there.
+                            "pointer-events-none absolute flex h-[22px] items-center overflow-hidden rounded-md px-1.5 text-xs font-medium whitespace-nowrap",
+                            evaluation?.status === "rejected"
+                              ? cn(toneSurface.destructive, "text-destructive")
+                              : toneSurface[toneOf(item)],
                           ),
                         )
                         .style({

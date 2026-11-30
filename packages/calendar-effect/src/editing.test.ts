@@ -178,7 +178,7 @@ describe("ResourceTimeline editing", () => {
           .expect(eventNamed("emma"))
           .toHaveAttribute("data-dragging", "true")
           .expect(eventNamed("emma"))
-          .toHaveAttribute("style", /filter:grayscale\(1\);pointer-events:none$/)
+          .toHaveAttribute("style", /opacity:0\.5;filter:grayscale\(1\);pointer-events:none$/)
           .expect(preview)
           .toHaveAttribute("data-status", "unchanged")
           // 1.3 slots later is 10:18, which snaps to 10:30.

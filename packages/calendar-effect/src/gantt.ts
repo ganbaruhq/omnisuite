@@ -614,7 +614,8 @@ export const GanttBoard = <Msg, TData = unknown>(
                         cn(
                           card,
                           clipped,
-                          "@container z-10 min-w-7 border-dashed border-primary bg-primary/10 px-0 text-foreground data-not-allowed:border-destructive data-not-allowed:bg-destructive/10",
+                          // Drawn as the card is, unless it may not go there.
+                          "@container z-10 min-w-7 border-foreground/10 bg-background px-0 text-foreground shadow-xs data-not-allowed:border-destructive data-not-allowed:bg-destructive/10",
                         ),
                       ),
                     shown,
