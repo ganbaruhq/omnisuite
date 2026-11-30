@@ -162,7 +162,7 @@ it("moves by pointer to another day, keeps time and resources, and restores focu
   expect(event().getAttribute("aria-label")).toContain("Morning meeting");
   await hold(event());
   expect(event().dataset.dragging).toBe("true");
-  expect(getComputedStyle(event()).opacity).toBe("0");
+  expect(getComputedStyle(event()).filter).toBe("grayscale(1)");
   await move("2026-10-29");
   expect(preview()?.dataset.status).toBe("allowed");
   await release("2026-10-29");
@@ -236,8 +236,8 @@ it("leaves an event where it was when it is let go off the days", async () => {
   const off = centre(container.querySelector('[role="columnheader"]')!);
   fire("pointermove", document, off);
   await expect.poll(preview).toBeNull();
-  // With no destination the event shows in its place, not only the preview.
-  expect(getComputedStyle(event()).opacity).toBe("1");
+  // With no destination only the original shows, still disabled.
+  expect(getComputedStyle(event()).filter).toBe("grayscale(1)");
   fire("pointerup", document, off);
   await sleep(50);
   expect(proposals).toEqual([]);

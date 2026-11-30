@@ -219,7 +219,7 @@ it("leaves an event where it was when it is let go off the day columns", async (
   const off = { x: hours.x, y: start.y };
   fire("pointermove", document, off);
   await expect.poll(preview).toBeNull();
-  expect(getComputedStyle(event()).opacity).toBe("1");
+  expect(getComputedStyle(event()).filter).toBe("grayscale(1)");
   fire("pointerup", document, off);
   await wait(50);
   expect(event().getBoundingClientRect().top).toBeCloseTo(before.top, 0);

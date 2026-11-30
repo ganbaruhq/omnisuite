@@ -32,6 +32,7 @@ import {
 } from "./editor.js";
 import { applyTimeGridFact, idleTimeGridEditor, timeGridEditorFields } from "./time-grid-editor.js";
 import { minuteHeight, TimeGridFact, TimeGridPointer } from "./time-grid-pointer.js";
+import { draggedOriginal } from "./host.js";
 import { remembering } from "./remember.js";
 import { declared, isArray, isFunction, isObject } from "./schema.js";
 
@@ -270,23 +271,24 @@ export const TimeGrid = Html.component({
                 }),
             )
           : undefined;
-      // Keep the source node for focus while its neighbours make room for the preview.
+      // The source keeps its place, disabled, while its neighbours make room for the preview.
+      // It comes first, so that it lies under them.
       const layout =
         preview && proposal
           ? {
               ...originalLayout,
               allDayLaneCount: Math.max(originalLayout.allDayLaneCount, preview.allDayLaneCount),
               allDay: [
-                ...preview.allDay.filter((bar) => bar.event.id !== proposal.eventId),
                 ...originalLayout.allDay.filter((bar) => bar.event.id === proposal.eventId),
+                ...preview.allDay.filter((bar) => bar.event.id !== proposal.eventId),
               ],
               days: originalLayout.days.map((day, index) => ({
                 ...day,
                 placements: [
+                  ...day.placements.filter((piece) => piece.event.id === proposal.eventId),
                   ...(preview.days[index]?.placements ?? []).filter(
                     (piece) => piece.event.id !== proposal.eventId,
                   ),
-                  ...day.placements.filter((piece) => piece.event.id === proposal.eventId),
                 ],
               })),
             }
@@ -545,10 +547,8 @@ export const TimeGrid = Html.component({
                                       ),
                                     )
                                     .style({
-                                      opacity:
-                                        model.gesture?.eventId === bar.event.id && preview
-                                          ? "0"
-                                          : undefined,
+                                      ...(model.gesture?.eventId === bar.event.id &&
+                                        draggedOriginal),
                                       touchAction:
                                         editingAttrs(bar.event)["data-editable"] !== undefined
                                           ? "none"
@@ -667,18 +667,18 @@ export const TimeGrid = Html.component({
                               .style({
                                 // Clear of the hour's line above and of the event below, by as
                                 // much as it is clear of the day's lines at its sides.
-                                opacity:
-                                  model.gesture?.eventId === piece.event.id && preview
-                                    ? "0"
-                                    : undefined,
                                 touchAction:
                                   editingAttrs(piece.event)["data-editable"] !== undefined
                                     ? "none"
                                     : undefined,
                                 ...pieceBox(piece),
                                 ...pieceColumns(piece),
-                                // A later column lies on top of the ones before it.
-                                "--time-grid-stack": String(piece.column + 1),
+                                // A later column lies on top of the ones before it; the dragged
+                                // event, kept in its place disabled, under them all.
+                                "--time-grid-stack": String(
+                                  model.gesture?.eventId === piece.event.id ? 0 : piece.column + 1,
+                                ),
+                                ...(model.gesture?.eventId === piece.event.id && draggedOriginal),
                               })
                               .children(
                                 ...handles(piece, false),

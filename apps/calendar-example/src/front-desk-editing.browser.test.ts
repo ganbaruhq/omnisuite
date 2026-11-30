@@ -135,9 +135,9 @@ describe("editing the front desk by pointer", () => {
     await expect.poll(() => preview()?.dataset.status).toBe("allowed");
     expect(root().dataset.gesture).toBe("pointer");
     expect(root().dataset.operation).toBe("move");
-    const hidden = occurrence("boiler", "room-102")!;
-    expect(hidden.dataset.dragging).toBe("true");
-    expect(getComputedStyle(hidden).opacity).toBe("0");
+    const dragged = occurrence("boiler", "room-102")!;
+    expect(dragged.dataset.dragging).toBe("true");
+    expect(getComputedStyle(dragged).filter).toBe("grayscale(1)");
     expect(document.querySelectorAll("[data-timeline-preview]")).toHaveLength(1);
     expect(preview()!.closest("[data-resource-id]")!.getAttribute("data-resource-id")).toBe(
       "room-202",
@@ -303,8 +303,8 @@ describe("editing the front desk by pointer", () => {
     await expect.poll(() => preview()).not.toBeNull();
     await moveTo(off);
     await expect.poll(() => preview()).toBeNull();
-    // With no destination the event shows in its place, not only the preview.
-    expect(getComputedStyle(occurrence("boiler", "room-102")!).opacity).toBe("1");
+    // With no destination only the original shows, still disabled.
+    expect(getComputedStyle(occurrence("boiler", "room-102")!).filter).toBe("grayscale(1)");
     await release(off);
     await expect.poll(() => root().dataset.cancelReason).toBe("invalid-target");
     expect(proposals).toEqual([]);

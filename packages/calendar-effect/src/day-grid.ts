@@ -45,6 +45,7 @@ import {
   toneSurface,
   type GanttTone,
 } from "./gantt.js";
+import { draggedOriginal } from "./host.js";
 import { declared, isArray, isFunction, isObject } from "./schema.js";
 
 const Views = Schema.Literals(["month", "week", "list"]);
@@ -435,12 +436,14 @@ export const DayGrid = Html.component({
                   previewWeek?.placements.filter(
                     (item) => item.event.id === model.gesture?.eventId,
                   ) ?? [];
+                // The dragged event first, so that it lies under the events laid around the
+                // preview.
                 const placements = previewWeek
                   ? [
+                      ...week.placements.filter((item) => item.event.id === model.gesture?.eventId),
                       ...previewWeek.placements.filter(
                         (item) => item.event.id !== model.gesture?.eventId,
                       ),
-                      ...week.placements.filter((item) => item.event.id === model.gesture?.eventId),
                     ]
                   : week.placements;
                 const lanes = Math.max(
@@ -505,9 +508,6 @@ export const DayGrid = Html.component({
                         const edges = resizableEdgesOf(item, item.bar && capability.duration);
                         const editable = editableOf(item);
                         const dragging = model.gesture?.eventId === item.event.id;
-                        // The preview stands in for the dragged event; with no destination, as
-                        // off the days, the event shows where it is.
-                        const replaced = dragging && preview !== undefined;
                         return h.div
                           .key(item.event.id)
                           .attrs({
@@ -554,8 +554,8 @@ export const DayGrid = Html.component({
                           )
                           .style({
                             touchAction: editable ? "none" : undefined,
-                            opacity: replaced ? "0" : undefined,
-                            pointerEvents: dragging ? "none" : undefined,
+                            // Kept in its place, disabled, under the preview.
+                            ...(dragging && draggedOriginal),
                             top: `${33 + item.lane * 24}px`,
                             insetInlineStart: `calc(${(item.offset * 100) / 7}% + 3px)`,
                             width: `calc(${(item.span * 100) / 7}% - 6px)`,
