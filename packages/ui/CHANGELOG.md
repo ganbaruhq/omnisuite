@@ -1,5 +1,13 @@
 # @omnisuite/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- Publish the Effect UI components: `@omnisuite/ui/effect/components/*` and `@omnisuite/ui/effect/lib/*`,
+  with `@effect/ui`, `@effect/ui-kit` and `effect` as optional peers. Adds the flat theme
+  (`data-theme="flat"`: no radius, no shadows) and shadow tokens in `globals.css`.
+
 ## 0.2.0
 
 ### Minor Changes

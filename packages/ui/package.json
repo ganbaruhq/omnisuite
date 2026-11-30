@@ -1,6 +1,6 @@
 {
   "name": "@omnisuite/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "shadcn-based React components and theme for Omnisuite.",
   "repository": {
     "type": "git",
@@ -36,6 +36,14 @@
       "./hooks/*": {
         "types": "./dist/hooks/*.d.ts",
         "import": "./dist/hooks/*.js"
+      },
+      "./effect/components/*": {
+        "types": "./dist/effect/components/*.d.ts",
+        "import": "./dist/effect/components/*.js"
+      },
+      "./effect/lib/*": {
+        "types": "./dist/effect/lib/*.d.ts",
+        "import": "./dist/effect/lib/*.js"
       }
     },
     "access": "public",
@@ -71,10 +79,22 @@
     "typescript": "7.0.2"
   },
   "peerDependencies": {
+    "@effect/ui": "^0.0.0",
+    "@effect/ui-kit": "^0.0.0",
+    "effect": "^4.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@effect/ui": {
+      "optional": true
+    },
+    "@effect/ui-kit": {
+      "optional": true
+    },
+    "effect": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
