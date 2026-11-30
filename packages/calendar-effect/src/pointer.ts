@@ -264,7 +264,9 @@ export const TimelinePointer = Mount.makeStream(
             top: axis ? Math.max(box.top, Math.min(axis.bottom, box.bottom)) : box.top,
             right: box.right,
             bottom: box.bottom,
-            left: axis ? Math.max(box.left, Math.min(axis.left + viewport.scrollLeft, box.right)) : box.left,
+            left: axis
+              ? Math.max(box.left, Math.min(axis.left + viewport.scrollLeft, box.right))
+              : box.left,
           };
         };
 

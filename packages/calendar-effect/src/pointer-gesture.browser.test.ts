@@ -48,11 +48,7 @@ function setUp(options: { focus?: boolean } = {}) {
   const fiber = Effect.runFork(
     Effect.scoped(
       Effect.gen(function* () {
-        keeper = yield* keepFocus(
-          root,
-          (element) => (element as HTMLElement).dataset?.event,
-          find,
-        );
+        keeper = yield* keepFocus(root, (element) => (element as HTMLElement).dataset?.event, find);
         control = yield* followPointerGestures<string>(root, {
           pick: (target) => {
             const element = target.closest<HTMLElement>("[data-event]");
@@ -65,7 +61,13 @@ function setUp(options: { focus?: boolean } = {}) {
           released: (press, canceled) => reports.push(["released", press, canceled]),
           scrollArea: () => {
             const box = area.getBoundingClientRect();
-            return { element: area, top: box.top, right: box.right, bottom: box.bottom, left: box.left };
+            return {
+              element: area,
+              top: box.top,
+              right: box.right,
+              bottom: box.bottom,
+              left: box.left,
+            };
           },
           ...(options.focus && { focus: { keeper, idOf: (press: string) => press && "a" } }),
         });
@@ -102,7 +104,17 @@ function setUp(options: { focus?: boolean } = {}) {
       }),
     );
   const tags = () => reports.map(([tag]) => tag);
-  return { root, area, reports, tags, control: () => control, keeper: () => keeper, find, centre, fire };
+  return {
+    root,
+    area,
+    reports,
+    tags,
+    control: () => control,
+    keeper: () => keeper,
+    find,
+    centre,
+    fire,
+  };
 }
 
 describe("pointer gestures", () => {
