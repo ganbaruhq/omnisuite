@@ -6,6 +6,16 @@ import type { Html } from "@effect/ui/html";
 export const flag = (on: boolean): string | undefined => (on ? "true" : undefined);
 
 /**
+ * An event while it is dragged: it keeps its place, faded and grey like a disabled control, under
+ * the preview of where it would go, and lets the pointer through to what is under it.
+ */
+export const draggedOriginal = {
+  opacity: "0.5",
+  filter: "grayscale(1)",
+  pointerEvents: "none",
+} as const;
+
+/**
  * Puts a part's declarations on a builder before the consumer's own, so the consumer's win.
  * The merge runs when the element is built, so
  * it also sees a style the consumer chains after the part. `after` goes last, over the

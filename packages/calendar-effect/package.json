@@ -36,10 +36,10 @@
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "prepack": "pnpm build",
+    "test:browser": "vp test run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dnd-kit/dom": "^0.5.1",
     "@omnisuite/calendar-core": "workspace:^",
     "@omnisuite/ui": "workspace:*",
     "@tanstack/virtual-core": "3.19.13",
@@ -48,7 +48,9 @@
   },
   "devDependencies": {
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9f98b9ab7687cd962bf70e488607239fa3",
+    "@vitest/browser-playwright": "5.1.0",
     "effect": "^4.1.6",
+    "playwright": "1.64.1",
     "typescript": "7.0.2",
     "vite-plus": "1.7.0"
   },

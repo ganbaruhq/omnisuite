@@ -162,7 +162,7 @@ it("moves by pointer to another day, keeps time and resources, and restores focu
   expect(event().getAttribute("aria-label")).toContain("Morning meeting");
   await hold(event());
   expect(event().dataset.dragging).toBe("true");
-  expect(getComputedStyle(event()).opacity).toBe("0");
+  expect(getComputedStyle(event()).filter).toBe("grayscale(1)");
   await move("2026-10-29");
   expect(preview()?.dataset.status).toBe("allowed");
   await release("2026-10-29");
@@ -225,6 +225,41 @@ it("cancels with Escape and pointer cancellation, without emitting", async () =>
   fire("pointercancel", document, centre(event()));
   await expect.poll(preview).toBeNull();
   expect(proposals).toHaveLength(0);
+});
+
+it("holds the preview on the first week while the pointer is above the days", async () => {
+  await mount();
+  await hold(event());
+  await move("2026-10-29");
+  const heading = container.querySelector('[role="columnheader"]')!.getBoundingClientRect();
+  fire("pointermove", document, { x: centre(cell("2026-10-29")).x, y: heading.top + 2 });
+  const first = container.querySelector("[data-date][role=gridcell]")!.getBoundingClientRect();
+  await expect.poll(() => preview()?.getBoundingClientRect().top).toBeLessThan(first.bottom);
+  expect(preview()?.dataset.status).toBe("allowed");
+});
+
+it("leaves an event where it was when it is let go beside the days", async () => {
+  await mount();
+  const before = event().getBoundingClientRect();
+  await hold(event());
+  await move("2026-10-29");
+  expect(preview()?.dataset.status).toBe("allowed");
+  const days = [...container.querySelectorAll("[data-date][role=gridcell]")].map((day) =>
+    day.getBoundingClientRect(),
+  );
+  const off = {
+    x: Math.max(...days.map((day) => day.right)) + 4,
+    y: centre(cell("2026-10-29")).y,
+  };
+  fire("pointermove", document, off);
+  await expect.poll(preview).toBeNull();
+  // With no destination only the original shows, still disabled.
+  expect(getComputedStyle(event()).filter).toBe("grayscale(1)");
+  fire("pointerup", document, off);
+  await sleep(50);
+  expect(proposals).toEqual([]);
+  expect(event().getBoundingClientRect().left).toBeCloseTo(before.left, 0);
+  expect(event().getBoundingClientRect().top).toBeCloseTo(before.top, 0);
 });
 
 it("requires a hold by touch and abandons a touch that moves before activation", async () => {

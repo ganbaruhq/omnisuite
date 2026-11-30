@@ -210,6 +210,48 @@ it("cancels with Escape without applying the preview", async () => {
   expect(container.querySelector('[role="status"]')?.textContent).toContain("cancelled");
 });
 
+it("holds the preview at the top while the pointer is above the hours and they scroll", async () => {
+  const start = await hold(event());
+  const sticky = container.querySelector("[data-time-grid-sticky]")!.getBoundingClientRect();
+  const above = { x: start.x, y: sticky.top + 4 };
+  fire("pointermove", document, above);
+  await expect.poll(() => viewport().scrollTop).toBe(0);
+  await expect.poll(() => preview()?.textContent).toContain("00:00");
+  fire("pointerup", document, above);
+  await expect.poll(preview).toBeNull();
+  await expect.poll(() => Number.parseFloat(event().style.top)).toBeLessThan(5);
+});
+
+it("leaves an event where it was when it is let go off the day columns", async () => {
+  const before = event().getBoundingClientRect();
+  const start = await hold(event());
+  fire("pointermove", document, { x: start.x, y: start.y + 54 });
+  await expect.poll(() => preview()?.textContent).toContain("11:00");
+  const hours = centre(container.querySelector<HTMLElement>("[data-time-grid-hours]")!);
+  const off = { x: hours.x, y: start.y };
+  fire("pointermove", document, off);
+  await expect.poll(preview).toBeNull();
+  expect(getComputedStyle(event()).opacity).toBe("0.5");
+  fire("pointerup", document, off);
+  await wait(50);
+  expect(event().getBoundingClientRect().top).toBeCloseTo(before.top, 0);
+  expect(event().getBoundingClientRect().left).toBeCloseTo(before.left, 0);
+  expect(container.querySelector('[role="status"]')?.textContent).toContain("cancelled");
+
+  const handle = event().querySelector<HTMLElement>(
+    '[data-time-grid-resize-handle][data-edge="end"]',
+  )!;
+  const edge = centre(handle);
+  fire("pointerdown", handle, edge);
+  fire("pointermove", document, { x: edge.x, y: edge.y + 27 });
+  await expect.poll(preview).not.toBeNull();
+  fire("pointermove", document, { x: hours.x, y: edge.y + 27 });
+  await expect.poll(preview).toBeNull();
+  fire("pointerup", document, { x: hours.x, y: edge.y + 27 });
+  await wait(50);
+  expect(event().getBoundingClientRect().height).toBeCloseTo(before.height, 0);
+});
+
 it("moves by keyboard with snap and day arrows", async () => {
   event().focus();
   await userEvent.keyboard("{Enter}{ArrowDown}{ArrowRight}");

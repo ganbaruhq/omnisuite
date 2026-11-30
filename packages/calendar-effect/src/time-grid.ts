@@ -31,11 +31,12 @@ import {
   type EditorContext,
 } from "./editor.js";
 import { applyTimeGridFact, idleTimeGridEditor, timeGridEditorFields } from "./time-grid-editor.js";
-import { TimeGridFact, TimeGridPointer } from "./time-grid-pointer.js";
+import { minuteHeight, TimeGridFact, TimeGridPointer } from "./time-grid-pointer.js";
+import { draggedOriginal } from "./host.js";
 import { remembering } from "./remember.js";
 import { declared, isArray, isFunction, isObject } from "./schema.js";
 
-const pixelsPerMinute = 0.9;
+const pixelsPerMinute = minuteHeight;
 const dayHeight = 1440 * pixelsPerMinute;
 // An event is a block in a pale wash of its tone.
 // As a card on the board: a drag must not select the text it passes over.
@@ -270,23 +271,24 @@ export const TimeGrid = Html.component({
                 }),
             )
           : undefined;
-      // Keep the source node for focus while its neighbours make room for the preview.
+      // The source keeps its place, disabled, while its neighbours make room for the preview.
+      // It comes first, so that it lies under them.
       const layout =
         preview && proposal
           ? {
               ...originalLayout,
               allDayLaneCount: Math.max(originalLayout.allDayLaneCount, preview.allDayLaneCount),
               allDay: [
-                ...preview.allDay.filter((bar) => bar.event.id !== proposal.eventId),
                 ...originalLayout.allDay.filter((bar) => bar.event.id === proposal.eventId),
+                ...preview.allDay.filter((bar) => bar.event.id !== proposal.eventId),
               ],
               days: originalLayout.days.map((day, index) => ({
                 ...day,
                 placements: [
+                  ...day.placements.filter((piece) => piece.event.id === proposal.eventId),
                   ...(preview.days[index]?.placements ?? []).filter(
                     (piece) => piece.event.id !== proposal.eventId,
                   ),
-                  ...day.placements.filter((piece) => piece.event.id === proposal.eventId),
                 ],
               })),
             }
@@ -331,13 +333,15 @@ export const TimeGrid = Html.component({
             : undefined,
         );
       };
-      // Padding is added per kind so the text sits where the event's own text does, border included.
-      const previewClass = cn(
-        "pointer-events-none absolute z-20 overflow-hidden rounded-md border-2 border-dashed text-xs leading-4 whitespace-nowrap select-none",
-        evaluation?.status === "rejected"
-          ? "border-destructive bg-destructive/10 text-destructive"
-          : "border-primary bg-primary/10 text-primary",
-      );
+      // Drawn as the event is, in its tone, unless it may not go there. Padding is added per kind
+      // so that the text sits where the event's own text does.
+      const previewClass = (event: CalendarEvent) =>
+        cn(
+          "pointer-events-none absolute z-20 overflow-hidden rounded-md text-xs leading-4 whitespace-nowrap select-none",
+          evaluation?.status === "rejected"
+            ? cn(toneSurface.destructive, "text-destructive")
+            : toneSurface[toneOf(event)],
+        );
       const previewAttrs = {
         "data-time-grid-preview": "",
         "data-operation": model.gesture?.operation,
@@ -507,7 +511,12 @@ export const TimeGrid = Html.component({
                                   h.div
                                     .key("preview-" + bar.event.id)
                                     .attrs(previewAttrs)
-                                    .class(cn(previewClass, "flex items-center px-2.5 font-medium"))
+                                    .class(
+                                      cn(
+                                        previewClass(bar.event),
+                                        "flex items-center px-2.5 font-medium",
+                                      ),
+                                    )
                                     .style({
                                       top: `${bar.lane * allDayLane + 3}px`,
                                       left: `calc(${(bar.offset / layout.days.length) * 100}% + 2px)`,
@@ -545,10 +554,8 @@ export const TimeGrid = Html.component({
                                       ),
                                     )
                                     .style({
-                                      opacity:
-                                        model.gesture?.eventId === bar.event.id && preview
-                                          ? "0"
-                                          : undefined,
+                                      ...(model.gesture?.eventId === bar.event.id &&
+                                        draggedOriginal),
                                       touchAction:
                                         editingAttrs(bar.event)["data-editable"] !== undefined
                                           ? "none"
@@ -621,8 +628,8 @@ export const TimeGrid = Html.component({
                                 .attrs(previewAttrs)
                                 .class(
                                   cn(
-                                    previewClass,
-                                    "px-1.5 font-medium",
+                                    previewClass(piece.event),
+                                    "px-2 font-medium",
                                     piece.span < 50 ? "flex items-center" : "py-1",
                                   ),
                                 )
@@ -667,18 +674,18 @@ export const TimeGrid = Html.component({
                               .style({
                                 // Clear of the hour's line above and of the event below, by as
                                 // much as it is clear of the day's lines at its sides.
-                                opacity:
-                                  model.gesture?.eventId === piece.event.id && preview
-                                    ? "0"
-                                    : undefined,
                                 touchAction:
                                   editingAttrs(piece.event)["data-editable"] !== undefined
                                     ? "none"
                                     : undefined,
                                 ...pieceBox(piece),
                                 ...pieceColumns(piece),
-                                // A later column lies on top of the ones before it.
-                                "--time-grid-stack": String(piece.column + 1),
+                                // A later column lies on top of the ones before it; the dragged
+                                // event, kept in its place disabled, under them all.
+                                "--time-grid-stack": String(
+                                  model.gesture?.eventId === piece.event.id ? 0 : piece.column + 1,
+                                ),
+                                ...(model.gesture?.eventId === piece.event.id && draggedOriginal),
                               })
                               .children(
                                 ...handles(piece, false),

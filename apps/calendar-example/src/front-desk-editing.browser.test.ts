@@ -1,4 +1,5 @@
 import { mountBoard } from "./mount";
+import { dragStart } from "@omnisuite/calendar-effect";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { SampleProposal } from "./front-desk";
@@ -46,8 +47,8 @@ async function mount({ acceptProposals = true } = {}) {
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-// Longer than the 200ms the pointer must be held for a move to begin.
-const holdTime = 300;
+// Longer than the pointer must be held for a move to begin.
+const holdTime = dragStart.holdDelay + 100;
 const weekStart = Date.parse("2026-10-26T00:00Z");
 const hour = 3_600_000;
 
@@ -134,9 +135,9 @@ describe("editing the front desk by pointer", () => {
     await expect.poll(() => preview()?.dataset.status).toBe("allowed");
     expect(root().dataset.gesture).toBe("pointer");
     expect(root().dataset.operation).toBe("move");
-    const hidden = occurrence("boiler", "room-102")!;
-    expect(hidden.dataset.dragging).toBe("true");
-    expect(getComputedStyle(hidden).opacity).toBe("0");
+    const dragged = occurrence("boiler", "room-102")!;
+    expect(dragged.dataset.dragging).toBe("true");
+    expect(getComputedStyle(dragged).filter).toBe("grayscale(1)");
     expect(document.querySelectorAll("[data-timeline-preview]")).toHaveLength(1);
     expect(preview()!.closest("[data-resource-id]")!.getAttribute("data-resource-id")).toBe(
       "room-202",
@@ -207,9 +208,10 @@ describe("editing the front desk by pointer", () => {
     await expect.poll(() => root().dataset.gesture).toBe("pointer");
     expect(root().dataset.operation).toBe("resize");
 
-    // A day and a few minutes to the right, and off the row: the edge follows along the time axis.
+    // A day and a few minutes to the right, and over another row: the edge follows along the
+    // time axis. Off the lanes altogether, it would have no destination.
     const day = lane("room-101").width / 7;
-    const to = { x: start.x + day + 1, y: start.y + 200 };
+    const to = { x: start.x + day + 1, y: where("room-202", "2026-10-28T12:00Z").y };
     await moveTo(to);
     await expect
       .poll(() => preview()?.getAttribute("aria-label"))
@@ -289,6 +291,58 @@ describe("editing the front desk by pointer", () => {
       original.left,
       0,
     );
+  });
+
+  it("holds the preview on the top row while the pointer is above the lanes", async () => {
+    await mount();
+    await hold(occurrence("boiler")!, where("room-102", "2026-10-28T12:00Z"));
+    const axis = element("[data-timeline-axis]").getBoundingClientRect();
+    const above = { x: where("room-102", "2026-10-29T12:00Z").x, y: axis.top + axis.height / 2 };
+    await moveTo(above);
+    await expect.poll(() => preview()).not.toBeNull();
+    const top = element("[data-resource-id]").getBoundingClientRect();
+    const shown = preview()!.getBoundingClientRect();
+    expect(shown.top).toBeGreaterThanOrEqual(top.top);
+    expect(shown.bottom).toBeLessThanOrEqual(top.bottom);
+    await release(above);
+    await expect.poll(() => root().dataset.gesture).toBeUndefined();
+    expect(root().dataset.cancelReason).not.toBe("invalid-target");
+  });
+
+  it("leaves an event where it was when it is let go beside the lanes", async () => {
+    await mount();
+    const original = occurrence("boiler")!.getBoundingClientRect();
+    // Over the resource column, on room 202's row.
+    const off = {
+      x: element("[data-timeline-viewport]").getBoundingClientRect().left + 8,
+      y: where("room-202", "2026-10-29T12:00Z").y,
+    };
+
+    await hold(occurrence("boiler")!, where("room-102", "2026-10-28T12:00Z"));
+    await moveTo(where("room-202", "2026-10-29T12:00Z"));
+    await expect.poll(() => preview()).not.toBeNull();
+    await moveTo(off);
+    await expect.poll(() => preview()).toBeNull();
+    // With no destination only the original shows, still disabled.
+    expect(getComputedStyle(occurrence("boiler", "room-102")!).filter).toBe("grayscale(1)");
+    await release(off);
+    await expect.poll(() => root().dataset.cancelReason).toBe("invalid-target");
+    expect(proposals).toEqual([]);
+    expect(occurrence("boiler", "room-102")!.getBoundingClientRect().left).toBeCloseTo(
+      original.left,
+      0,
+    );
+
+    const start = centre(handle("noah", "end"));
+    fire("pointerdown", handle("noah", "end"), start);
+    await moveTo({ x: where("room-101", "2026-10-31T12:00Z").x, y: start.y });
+    await expect.poll(() => preview()).not.toBeNull();
+    const beside = { x: off.x, y: start.y };
+    await moveTo(beside);
+    await expect.poll(() => preview()).toBeNull();
+    await release(beside);
+    await expect.poll(() => root().dataset.gesture).toBeUndefined();
+    expect(proposals).toEqual([]);
   });
 
   it("moves by touch too, once the finger has been held", async () => {

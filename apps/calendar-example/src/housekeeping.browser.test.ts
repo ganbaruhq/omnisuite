@@ -83,8 +83,8 @@ describe("editing from the keyboard", () => {
       "room-201",
     );
     expect(status()).toMatch(/^Move Boiler service to Room 201/);
-    // The dragged rendering only keeps its place while the preview stands in for it.
-    expect(getComputedStyle(boiler).opacity).toBe("0");
+    // The dragged rendering keeps its place, disabled, under the preview.
+    expect(getComputedStyle(boiler).filter).toBe("grayscale(1)");
 
     await userEvent.keyboard("{Enter}");
 

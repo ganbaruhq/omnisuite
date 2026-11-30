@@ -45,6 +45,7 @@ import {
   toneSurface,
   type GanttTone,
 } from "./gantt.js";
+import { draggedOriginal } from "./host.js";
 import { declared, isArray, isFunction, isObject } from "./schema.js";
 
 const Views = Schema.Literals(["month", "week", "list"]);
@@ -435,12 +436,14 @@ export const DayGrid = Html.component({
                   previewWeek?.placements.filter(
                     (item) => item.event.id === model.gesture?.eventId,
                   ) ?? [];
+                // The dragged event first, so that it lies under the events laid around the
+                // preview.
                 const placements = previewWeek
                   ? [
+                      ...week.placements.filter((item) => item.event.id === model.gesture?.eventId),
                       ...previewWeek.placements.filter(
                         (item) => item.event.id !== model.gesture?.eventId,
                       ),
-                      ...week.placements.filter((item) => item.event.id === model.gesture?.eventId),
                     ]
                   : week.placements;
                 const lanes = Math.max(
@@ -551,8 +554,8 @@ export const DayGrid = Html.component({
                           )
                           .style({
                             touchAction: editable ? "none" : undefined,
-                            opacity: dragging ? "0" : undefined,
-                            pointerEvents: dragging ? "none" : undefined,
+                            // Kept in its place, disabled, under the preview.
+                            ...(dragging && draggedOriginal),
                             top: `${33 + item.lane * 24}px`,
                             insetInlineStart: `calc(${(item.offset * 100) / 7}% + 3px)`,
                             width: `calc(${(item.span * 100) / 7}% - 6px)`,
@@ -625,9 +628,11 @@ export const DayGrid = Html.component({
                         })
                         .class(
                           cn(
-                            "pointer-events-none absolute flex h-[22px] items-center overflow-hidden rounded-md border-2 border-dashed border-primary bg-primary/10 px-1 text-xs font-medium whitespace-nowrap text-primary",
-                            evaluation?.status === "rejected" &&
-                              "border-destructive bg-destructive/10 text-destructive",
+                            // Drawn as a bar in the event's tone, unless it may not go there.
+                            "pointer-events-none absolute flex h-[22px] items-center overflow-hidden rounded-md px-1.5 text-xs font-medium whitespace-nowrap",
+                            evaluation?.status === "rejected"
+                              ? cn(toneSurface.destructive, "text-destructive")
+                              : toneSurface[toneOf(item)],
                           ),
                         )
                         .style({

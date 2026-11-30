@@ -59,7 +59,7 @@ import {
   type EditorStep,
   type TimelineEditor,
 } from "./editor.js";
-import { flag, withStyle } from "./host.js";
+import { draggedOriginal, flag, withStyle } from "./host.js";
 import {
   applyPointerFact,
   PointerFact,
@@ -845,8 +845,8 @@ export const ResourceTimeline = Html.component({
           .on("focus", Message.FocusedEvent({ occurrenceId }))
           .on("blur", Message.BlurredEvent({ occurrenceId })),
         style,
-        // The destination preview stands in for the dragged rendering, which only keeps its place.
-        dragging ? { opacity: "0", pointerEvents: "none" } : undefined,
+        // The dragged rendering keeps its place, disabled, under the destination preview.
+        dragging ? draggedOriginal : undefined,
       );
     });
     const resizeHandlePart = p.part("div", (b, edge: ResizeEdge) =>

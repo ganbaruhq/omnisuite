@@ -6,7 +6,8 @@ const packageBuilds = ["@omnisuite/calendar-core#build"];
 export default defineConfig({
   test: {
     include: ["packages/**/*.test.ts"],
-    exclude: ["apps/**", "**/node_modules/**"],
+    // Browser tests run in each package's own Chromium setup, under `test:browser`.
+    exclude: ["apps/**", "**/node_modules/**", "**/*.browser.test.ts"],
     passWithNoTests: true,
   },
   run: {
@@ -21,7 +22,7 @@ export default defineConfig({
       // against package exports; Storybook covers React and the workspace Effect sources.
       "test:browser": {
         command:
-          "vp run -t @omnisuite/calendar-example#build && pnpm --filter @omnisuite/calendar-example test:browser && pnpm --filter @omnisuite/storybook test:browser",
+          "vp run -t @omnisuite/calendar-example#build && pnpm --filter @omnisuite/calendar-effect test:browser && pnpm --filter @omnisuite/calendar-example test:browser && pnpm --filter @omnisuite/storybook test:browser",
       },
     },
   },

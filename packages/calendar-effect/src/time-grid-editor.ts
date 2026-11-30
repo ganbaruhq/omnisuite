@@ -26,6 +26,8 @@ export const timeGridEditorFields = {
   shiftMinutes: Schema.Number,
   clippedStart: Schema.Boolean,
   clippedEnd: Schema.Boolean,
+  /** The pointer is off the day columns: the gesture has no destination. */
+  outside: Schema.Boolean,
 };
 export const TimeGridEditorState = Schema.Struct(timeGridEditorFields);
 type State = typeof TimeGridEditorState.Type;
@@ -35,12 +37,13 @@ export const idleTimeGridEditor: State = {
   shiftMinutes: 0,
   clippedStart: false,
   clippedEnd: false,
+  outside: false,
 };
 
 const evaluationOf = (state: State, context: EditorContext) => {
   const gesture = state.gesture;
   const event = context.timeline.events.find((event) => event.id === gesture?.eventId);
-  if (!gesture || !event) return undefined;
+  if (!gesture || !event || state.outside) return undefined;
   const shift = { days: state.shiftDays, minutes: state.shiftMinutes };
   return evaluateTimeGridEdit(
     context.timeline,
@@ -85,6 +88,7 @@ export function applyTimeGridFact<S extends State>(
         shiftMinutes: 0,
         clippedStart: startsBefore,
         clippedEnd: endsAfter,
+        outside: false,
       },
       context,
       edge === "move"
@@ -99,7 +103,13 @@ export function applyTimeGridFact<S extends State>(
     }
     case "Shifted": {
       if (state.gesture?.input !== "pointer") return quiet(state);
-      const next = { ...state, shiftDays: fact.days, shiftMinutes: fact.minutes };
+      const next = { ...state, shiftDays: fact.days, shiftMinutes: fact.minutes, outside: false };
+      return showEvaluation(next, evaluationOf(next, context));
+    }
+    case "Outside": {
+      if (state.gesture?.input !== "pointer") return quiet(state);
+      // No preview, so the event shows where it is; a release here cancels.
+      const next = { ...state, outside: true };
       return showEvaluation(next, evaluationOf(next, context));
     }
     case "Ended":
