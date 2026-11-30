@@ -293,10 +293,30 @@ describe("editing the front desk by pointer", () => {
     );
   });
 
-  it("leaves an event where it was when it is let go off the lanes", async () => {
+  it("holds the preview on the top row while the pointer is above the lanes", async () => {
+    await mount();
+    await hold(occurrence("boiler")!, where("room-102", "2026-10-28T12:00Z"));
+    const axis = element("[data-timeline-axis]").getBoundingClientRect();
+    const above = { x: where("room-102", "2026-10-29T12:00Z").x, y: axis.top + axis.height / 2 };
+    await moveTo(above);
+    await expect.poll(() => preview()).not.toBeNull();
+    const top = element("[data-resource-id]").getBoundingClientRect();
+    const shown = preview()!.getBoundingClientRect();
+    expect(shown.top).toBeGreaterThanOrEqual(top.top);
+    expect(shown.bottom).toBeLessThanOrEqual(top.bottom);
+    await release(above);
+    await expect.poll(() => root().dataset.gesture).toBeUndefined();
+    expect(root().dataset.cancelReason).not.toBe("invalid-target");
+  });
+
+  it("leaves an event where it was when it is let go beside the lanes", async () => {
     await mount();
     const original = occurrence("boiler")!.getBoundingClientRect();
-    const off = centre(element("[data-timeline-axis]"));
+    // Over the resource column, on room 202's row.
+    const off = {
+      x: element("[data-timeline-viewport]").getBoundingClientRect().left + 8,
+      y: where("room-202", "2026-10-29T12:00Z").y,
+    };
 
     await hold(occurrence("boiler")!, where("room-102", "2026-10-28T12:00Z"));
     await moveTo(where("room-202", "2026-10-29T12:00Z"));
@@ -317,9 +337,10 @@ describe("editing the front desk by pointer", () => {
     fire("pointerdown", handle("noah", "end"), start);
     await moveTo({ x: where("room-101", "2026-10-31T12:00Z").x, y: start.y });
     await expect.poll(() => preview()).not.toBeNull();
-    await moveTo(off);
+    const beside = { x: off.x, y: start.y };
+    await moveTo(beside);
     await expect.poll(() => preview()).toBeNull();
-    await release(off);
+    await release(beside);
     await expect.poll(() => root().dataset.gesture).toBeUndefined();
     expect(proposals).toEqual([]);
   });

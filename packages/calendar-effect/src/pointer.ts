@@ -248,17 +248,27 @@ export const TimelinePointer = Mount.makeStream(
           }
           return null;
         };
-        // Off the lanes, under the axis or the resource column, or out of the viewport, the
-        // pointer has no position: there the gesture has no destination, and a release cancels
-        // it, so the event stays where it was.
-        const onLanes = ({ x, y }: Point) => {
+        // Above or below the lanes, as over the axis, the pointer counts as on the nearest row
+        // that shows, so that the preview holds there while the rows scroll. Beside them, over
+        // the resource column or out of the viewport, it has no position: there the gesture has
+        // no destination, and a release cancels it, so the event stays where it was.
+        const onLanes = ({ x, y }: Point): Point | undefined => {
           const area = scrollArea();
-          return !area || (x >= area.left && x < area.right && y >= area.top && y < area.bottom);
+          if (!area) return { x, y };
+          if (x < area.left || x >= area.right) return undefined;
+          const rows = lanes()
+            .map(({ row }) => row.getBoundingClientRect())
+            .filter((box) => box.bottom > area.top && box.top < area.bottom);
+          const top = Math.max(area.top, ...rows.map((box) => box.top).slice(0, 1));
+          const bottom = Math.min(area.bottom, ...rows.map((box) => box.bottom).slice(-1));
+          return { x, y: Math.max(top, Math.min(bottom - 1, y)) };
         };
-        const positionAt = (point: Point, sourceResourceId: string) =>
-          onLanes(point)
-            ? { slot: slotAt(point.x, sourceResourceId), targetResourceId: targetAt(point) }
+        const positionAt = (point: Point, sourceResourceId: string) => {
+          const at = onLanes(point);
+          return at
+            ? { slot: slotAt(at.x, sourceResourceId), targetResourceId: targetAt(at) }
             : { slot: null, targetResourceId: null };
+        };
         // The part of the viewport the lanes show through: below the axis, and past the
         // resource column when it sticks to the inline start.
         const scrollArea = () => {

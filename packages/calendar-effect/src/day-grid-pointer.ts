@@ -28,10 +28,11 @@ export const DayGridPointer = Mount.makeStream(
         let wanted = args.focusAfter;
         let lastFocusAfter = args.focusAfter;
         const offer = (fact: typeof DayGridPointerFact.Type) => Queue.offerUnsafe(queue, fact);
-        const dateAt = (x: number, y: number) =>
-          dayGridDateAt(
-            { x, y },
-            [...node.querySelectorAll<HTMLElement>("[data-date][role=gridcell]")].map((cell) => {
+        // Above or below the days the pointer counts as on the first or last week; beside them it
+        // is on no day.
+        const dateAt = (x: number, y: number) => {
+          const cells = [...node.querySelectorAll<HTMLElement>("[data-date][role=gridcell]")].map(
+            (cell) => {
               const box = cell.getBoundingClientRect();
               return {
                 date: cell.dataset.date!,
@@ -40,8 +41,13 @@ export const DayGridPointer = Mount.makeStream(
                 top: box.top,
                 bottom: box.bottom,
               };
-            }),
+            },
           );
+          if (cells.length === 0) return undefined;
+          const top = Math.min(...cells.map((cell) => cell.top));
+          const bottom = Math.max(...cells.map((cell) => cell.bottom));
+          return dayGridDateAt({ x, y: Math.max(top, Math.min(bottom - 1, y)) }, cells);
+        };
         const daysFrom = (from: string, x: number, y: number) => {
           const date = dateAt(x, y);
           return date ? dayGridDaysBetween(from, date) : null;

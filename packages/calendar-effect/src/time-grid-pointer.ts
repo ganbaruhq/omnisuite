@@ -11,7 +11,7 @@ export const TimeGridFact = UiSchema.TaggedEnum({
     endsAfter: Schema.Boolean,
   },
   Shifted: { days: Schema.Number, minutes: Schema.Number },
-  /** The pointer left the day columns: released there, the event stays where it was. */
+  /** The pointer left the day columns sideways: released there, the event stays where it was. */
   Outside: {},
   Ended: { canceled: Schema.Boolean },
   Key: {
@@ -98,20 +98,18 @@ export const TimeGridPointer = Mount.makeStream(
             bottom: Math.min(box.bottom, first.bottom),
           };
         };
-        const inside = ({ x, y }: Point, allDay: boolean) => {
+        // Above or below the day columns the pointer counts as at their visible edge, so that
+        // the preview holds there while the hours scroll; beside them it has no position.
+        const clamped = ({ x, y }: Point, allDay: boolean): Point | undefined => {
           const area = dropArea(allDay);
-          return (
-            area !== undefined &&
-            x >= area.left &&
-            x < area.right &&
-            y >= area.top &&
-            y < area.bottom
-          );
+          if (!area || x < area.left || x >= area.right) return undefined;
+          return { x, y: Math.max(area.top, Math.min(area.bottom - 1, y)) };
         };
         // Whether the gesture's last report was `Outside`, so that it is said once.
         let outside = false;
         const shift = (press: TimeGridPress, at: Point) => {
-          const to = inside(at, press.allDay) ? position(at, press.allDay) : undefined;
+          const point = clamped(at, press.allDay);
+          const to = point && position(point, press.allDay);
           if (!to) {
             if (!outside) offer(TimeGridFact.Outside());
             outside = true;

@@ -210,6 +210,18 @@ it("cancels with Escape without applying the preview", async () => {
   expect(container.querySelector('[role="status"]')?.textContent).toContain("cancelled");
 });
 
+it("holds the preview at the top while the pointer is above the hours and they scroll", async () => {
+  const start = await hold(event());
+  const sticky = container.querySelector("[data-time-grid-sticky]")!.getBoundingClientRect();
+  const above = { x: start.x, y: sticky.top + 4 };
+  fire("pointermove", document, above);
+  await expect.poll(() => viewport().scrollTop).toBe(0);
+  await expect.poll(() => preview()?.textContent).toContain("00:00");
+  fire("pointerup", document, above);
+  await expect.poll(preview).toBeNull();
+  await expect.poll(() => Number.parseFloat(event().style.top)).toBeLessThan(5);
+});
+
 it("leaves an event where it was when it is let go off the day columns", async () => {
   const before = event().getBoundingClientRect();
   const start = await hold(event());

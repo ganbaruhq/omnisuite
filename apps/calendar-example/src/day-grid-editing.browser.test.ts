@@ -227,13 +227,30 @@ it("cancels with Escape and pointer cancellation, without emitting", async () =>
   expect(proposals).toHaveLength(0);
 });
 
-it("leaves an event where it was when it is let go off the days", async () => {
+it("holds the preview on the first week while the pointer is above the days", async () => {
+  await mount();
+  await hold(event());
+  await move("2026-10-29");
+  const heading = container.querySelector('[role="columnheader"]')!.getBoundingClientRect();
+  fire("pointermove", document, { x: centre(cell("2026-10-29")).x, y: heading.top + 2 });
+  const first = container.querySelector("[data-date][role=gridcell]")!.getBoundingClientRect();
+  await expect.poll(() => preview()?.getBoundingClientRect().top).toBeLessThan(first.bottom);
+  expect(preview()?.dataset.status).toBe("allowed");
+});
+
+it("leaves an event where it was when it is let go beside the days", async () => {
   await mount();
   const before = event().getBoundingClientRect();
   await hold(event());
   await move("2026-10-29");
   expect(preview()?.dataset.status).toBe("allowed");
-  const off = centre(container.querySelector('[role="columnheader"]')!);
+  const days = [...container.querySelectorAll("[data-date][role=gridcell]")].map((day) =>
+    day.getBoundingClientRect(),
+  );
+  const off = {
+    x: Math.max(...days.map((day) => day.right)) + 4,
+    y: centre(cell("2026-10-29")).y,
+  };
   fire("pointermove", document, off);
   await expect.poll(preview).toBeNull();
   // With no destination only the original shows, still disabled.
