@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./gantt": "./src/gantt.ts"
+    "./gantt": "./src/gantt.ts",
+    "./resource-week": "./src/resource-week.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

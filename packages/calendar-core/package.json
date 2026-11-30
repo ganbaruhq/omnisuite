@@ -1,6 +1,6 @@
 {
   "name": "@omnisuite/calendar-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Headless calendar and resource timeline model.",
   "repository": {
     "type": "git",

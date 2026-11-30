@@ -468,7 +468,12 @@ export const GanttBoard = <Msg, TData = unknown>(
       // `crowded`: the next card follows at once, so nothing can be drawn beside this one and
       // it keeps its dot however narrow it is. `above`: its place in the stack, the earlier
       // the higher, so a short event at its least width lies over the one after it.
-      const eventCard = (placement: EventPlacement<any>, crowded: boolean, above: number) => {
+      const eventCard = (
+        placement: EventPlacement<any>,
+        crowded: boolean,
+        above: number,
+        laneCount: number,
+      ) => {
         const detail = options.eventDetail?.(placement, timeZone);
         return timeline
           .event(
@@ -479,7 +484,8 @@ export const GanttBoard = <Msg, TData = unknown>(
               .style({ zIndex: String(above) })
               .class(
                 cn(
-                  "group/event my-0.5 flex min-w-7 items-stretch rounded-md border text-xs",
+                  "group/event mt-0.5 flex min-w-7 items-stretch rounded-md border text-xs",
+                  placement.lane === laneCount - 1 && "mb-0.5",
                   clipped,
                   // A hairline border and a low shadow lift a card off the grid. The hairline is
                   // a border, not a ring, so it stays inside the card and the gap stays clear.
@@ -550,6 +556,7 @@ export const GanttBoard = <Msg, TData = unknown>(
                     placement,
                     nextAfter(drawn, placement) <= placement.offset + placement.span,
                     drawn.placements.length - index,
+                    drawn.laneCount,
                   ),
                 ),
             );
@@ -594,6 +601,7 @@ export const GanttBoard = <Msg, TData = unknown>(
                       placement,
                       nextAfter(shown, placement) <= placement.offset + placement.span,
                       shown.placements.length - index,
+                      shown.laneCount,
                     ),
                   ),
                 timeline
