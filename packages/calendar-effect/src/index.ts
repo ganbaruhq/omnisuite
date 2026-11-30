@@ -34,3 +34,5 @@ export { TimeGrid, TimeGridProps } from "./time-grid.js";
 export { DayGrid, DayGridProps } from "./day-grid.js";
 export { DayGridEvents } from "./day-grid.js";
 export { TimeGridEvents } from "./time-grid.js";
+/** When a pointer drag starts: after a mouse moves far enough, or a press is held still. */
+export { dragStart } from "./pointer-gesture.js";

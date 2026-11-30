@@ -31,11 +31,11 @@ import {
   type EditorContext,
 } from "./editor.js";
 import { applyTimeGridFact, idleTimeGridEditor, timeGridEditorFields } from "./time-grid-editor.js";
-import { TimeGridFact, TimeGridPointer } from "./time-grid-pointer.js";
+import { minuteHeight, TimeGridFact, TimeGridPointer } from "./time-grid-pointer.js";
 import { remembering } from "./remember.js";
 import { declared, isArray, isFunction, isObject } from "./schema.js";
 
-const pixelsPerMinute = 0.9;
+const pixelsPerMinute = minuteHeight;
 const dayHeight = 1440 * pixelsPerMinute;
 // An event is a block in a pale wash of its tone.
 // As a card on the board: a drag must not select the text it passes over.

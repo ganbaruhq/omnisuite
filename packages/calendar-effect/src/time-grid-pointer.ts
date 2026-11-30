@@ -1,6 +1,7 @@
 import { Mount, UiSchema } from "@effect/ui";
 import { timeGridPointerShift } from "@omnisuite/calendar-core";
 import { Effect, Queue, Schema, Stream } from "effect";
+import { followPointerGestures, keepFocus, type Point } from "./pointer-gesture.js";
 
 export const TimeGridFact = UiSchema.TaggedEnum({
   Started: {
@@ -22,6 +23,29 @@ export const TimeGridFact = UiSchema.TaggedEnum({
 });
 export type TimeGridFact = typeof TimeGridFact.Type;
 
+/** The height of a minute in the time grid, in CSS pixels. */
+export const minuteHeight = 0.9;
+
+const eventSelector = "[data-time-grid-event], [data-time-grid-all-day]";
+const idOf = (element: Element) =>
+  element instanceof HTMLElement
+    ? (element.dataset.timeGridEvent ?? element.dataset.timeGridAllDay)
+    : undefined;
+
+interface TimeGridPress {
+  readonly eventId: string;
+  readonly edge: "move" | "start" | "end";
+  readonly allDay: boolean;
+  readonly startDay: number;
+  readonly startMinute: number;
+  readonly startsBefore: boolean;
+  readonly endsAfter: boolean;
+}
+
+/**
+ * Edits the time grid's events by pointer and by keyboard. `active` is the event the editor has a
+ * gesture on, or null.
+ */
 export const TimeGridPointer = Mount.makeStream(
   "TimeGridPointer",
   { args: { enabled: Schema.Boolean, active: Schema.NullOr(Schema.String) } },
@@ -29,196 +53,101 @@ export const TimeGridPointer = Mount.makeStream(
     Stream.callback<TimeGridFact>((queue) =>
       Effect.gen(function* () {
         let enabled = args.enabled;
-        let active = args.active;
-        const document = node.ownerDocument;
-        const view = document.defaultView!;
         const offer = (fact: TimeGridFact) => Queue.offerUnsafe(queue, fact);
-        let pending: ReturnType<typeof setTimeout> | undefined;
-        let frame = 0;
-        let focusId: string | undefined;
-        let keyboardPicked = false;
-        let focusUntil = 0;
-        let following:
-          | {
-              id: number;
-              eventId: string;
-              x: number;
-              y: number;
-              originX: number;
-              originY: number;
-              startDay: number;
-              startMinute: number;
-              allDay: boolean;
-              started: boolean;
-              taken: boolean;
-              // A mouse cannot scroll by dragging, so its move begins the drag without the hold.
-              begin?: () => void;
-            }
-          | undefined;
         const days = () => Array.from(node.querySelectorAll<HTMLElement>("[data-time-grid-day]"));
-        const position = (x: number, y: number, allDay: boolean) => {
+        const position = ({ x, y }: Point, allDay: boolean) => {
           const columns = days();
           const first = columns[0]?.getBoundingClientRect();
-          const last = columns.at(-1)?.getBoundingClientRect();
-          if (!first || !last) return undefined;
+          if (!first) return undefined;
           const fraction = (x - first.left) / first.width;
           const day = allDay
             ? Math.max(0, Math.min(columns.length, fraction))
             : Math.max(0, Math.min(columns.length - 1, Math.floor(fraction)));
-          return { day, minute: (y - first.top) / 0.9 };
+          return { day, minute: (y - first.top) / minuteHeight };
         };
-        const clear = () => {
-          if (pending !== undefined) clearTimeout(pending);
-          pending = undefined;
-          view.cancelAnimationFrame(frame);
-          following = undefined;
-        };
-        const restoreFocus = () => {
-          if (!focusId || view.performance.now() > focusUntil) return;
-          const focused = document.activeElement;
-          if (
-            focused !== document.body &&
-            focused instanceof HTMLElement &&
-            (focused.dataset.timeGridEvent ?? focused.dataset.timeGridAllDay) !== focusId
-          )
-            return;
-          const candidates = node.querySelectorAll<HTMLElement>(
-            "[data-time-grid-event], [data-time-grid-all-day]",
-          );
-          const event = Array.from(candidates).find(
-            (item) =>
-              (item.dataset.timeGridEvent ?? item.dataset.timeGridAllDay) === focusId &&
-              item.style.visibility !== "hidden",
-          );
-          event?.focus({ preventScroll: true });
-        };
-        const observer = new MutationObserver(restoreFocus);
-        const shift = () => {
-          if (!following?.started) return;
-          const at = position(following.x, following.y, following.allDay);
-          if (!at) return;
+        const focus = yield* keepFocus(node, idOf, (id) =>
+          Array.from(node.querySelectorAll<HTMLElement>(eventSelector)).find(
+            (item) => idOf(item) === id && item.style.visibility !== "hidden",
+          ),
+        );
+        const shift = (press: TimeGridPress, at: Point) => {
+          const to = position(at, press.allDay);
+          if (!to) return;
           offer(
             TimeGridFact.Shifted(
               timeGridPointerShift({
-                startDay: following.startDay,
-                startMinute: following.startMinute,
-                ...at,
-                allDay: following.allDay,
+                startDay: press.startDay,
+                startMinute: press.startMinute,
+                ...to,
+                allDay: press.allDay,
               }),
             ),
           );
         };
-        const tick = () => {
-          if (!following?.started) return;
-          if (!following.allDay) {
-            const viewport = node.querySelector<HTMLElement>("[data-time-grid-viewport]");
-            const sticky = node.querySelector<HTMLElement>("[data-time-grid-sticky]");
-            if (viewport) {
-              const rect = viewport.getBoundingClientRect();
-              const top = sticky?.getBoundingClientRect().bottom ?? rect.top;
-              const by = following.y < top + 32 ? -10 : following.y > rect.bottom - 32 ? 10 : 0;
-              if (by) {
-                viewport.scrollTop += by;
-                shift();
-              }
-            }
-          }
-          frame = view.requestAnimationFrame(tick);
-        };
-        const down = (event: PointerEvent) => {
-          if (!enabled || active || following || event.button !== 0 || !event.isPrimary) return;
-          const target = event.target instanceof Element ? event.target : undefined;
-          if (target?.closest("button, a, input, textarea, select")) return;
-          const item = target?.closest<HTMLElement>(
-            "[data-time-grid-event], [data-time-grid-all-day]",
-          );
-          if (!item || !node.contains(item)) return;
-          const handle = target?.closest<HTMLElement>("[data-time-grid-resize-handle]");
-          const edge = handle?.dataset.edge === "start" ? "start" : handle ? "end" : "move";
-          if (edge === "move" && !item.hasAttribute("data-movable")) return;
-          const at = position(
-            event.clientX,
-            event.clientY,
-            item.hasAttribute("data-time-grid-all-day"),
-          );
-          if (!at) return;
-          const eventId = item.dataset.timeGridEvent ?? item.dataset.timeGridAllDay!;
-          following = {
-            id: event.pointerId,
-            eventId,
-            x: event.clientX,
-            y: event.clientY,
-            originX: event.clientX,
-            originY: event.clientY,
-            startDay: at.day,
-            startMinute: at.minute,
-            allDay: item.hasAttribute("data-time-grid-all-day"),
-            started: false,
-            taken: false,
-          };
-          const start = () => {
-            if (!following) return;
-            following.started = true;
-            focusId = eventId;
-            item.focus({ preventScroll: true });
+        const pointer = yield* followPointerGestures<TimeGridPress>(node, {
+          pick: (target, point) => {
+            const element = target.closest<HTMLElement>(eventSelector);
+            if (!element || !node.contains(element)) return undefined;
+            const handle = target.closest<HTMLElement>("[data-time-grid-resize-handle]");
+            const edge = handle?.dataset.edge === "start" ? "start" : handle ? "end" : "move";
+            if (edge === "move" && !element.hasAttribute("data-movable")) return undefined;
+            const allDay = element.hasAttribute("data-time-grid-all-day");
+            const at = position(point, allDay);
+            if (!at) return undefined;
+            return {
+              element,
+              resize: edge !== "move",
+              press: {
+                eventId: idOf(element)!,
+                edge,
+                allDay,
+                startDay: at.day,
+                startMinute: at.minute,
+                startsBefore: element.hasAttribute("data-starts-before"),
+                endsAfter: element.hasAttribute("data-ends-after"),
+              },
+            };
+          },
+          started: (press) =>
             offer(
               TimeGridFact.Started({
-                eventId,
-                edge,
-                startsBefore: item.hasAttribute("data-starts-before"),
-                endsAfter: item.hasAttribute("data-ends-after"),
+                eventId: press.eventId,
+                edge: press.edge,
+                startsBefore: press.startsBefore,
+                endsAfter: press.endsAfter,
               }),
-            );
-            tick();
-          };
-          if (edge === "move") {
-            pending = setTimeout(start, 300);
-            if (event.pointerType === "mouse") following.begin = start;
-          } else {
-            event.preventDefault();
-            start();
-          }
-        };
-        const move = (event: PointerEvent) => {
-          if (!following || following.id !== event.pointerId) return;
-          following.x = event.clientX;
-          following.y = event.clientY;
-          if (!following.started) {
-            if (Math.hypot(following.x - following.originX, following.y - following.originY) <= 6)
-              return;
-            if (!following.begin) return clear();
-            clearTimeout(pending);
-            pending = undefined;
-            following.begin();
-          }
-          event.preventDefault();
-          shift();
-        };
-        const end = (canceled: boolean) => {
-          const started = following?.started;
-          clear();
-          if (started) {
-            focusUntil = view.performance.now() + 500;
+            ),
+          moved: shift,
+          released: (press, canceled, at) => {
+            if (!canceled) shift(press, at);
             offer(TimeGridFact.Ended({ canceled }));
-            view.requestAnimationFrame(restoreFocus);
-          }
-        };
-        const up = (event: PointerEvent) => {
-          if (following?.id !== event.pointerId) return;
-          following.x = event.clientX;
-          following.y = event.clientY;
-          shift();
-          end(false);
-        };
-        const cancel = (event: PointerEvent) => {
-          if (following?.id === event.pointerId) end(true);
-        };
+          },
+          // The hours scroll under the sticky day headings and all-day row; an all-day event
+          // moves across days only.
+          scrollArea: (press) => {
+            if (press.allDay) return undefined;
+            const element = node.querySelector<HTMLElement>("[data-time-grid-viewport]");
+            if (!element) return undefined;
+            const box = element.getBoundingClientRect();
+            const sticky = node.querySelector("[data-time-grid-sticky]")?.getBoundingClientRect();
+            return {
+              element,
+              top: sticky?.bottom ?? box.top,
+              right: box.right,
+              bottom: box.bottom,
+              left: box.left,
+            };
+          },
+          focus: { keeper: focus, idOf: (press) => press.eventId },
+        });
+        const sync = (active: string | null) => pointer.sync({ enabled, busy: active !== null });
+        sync(args.active);
+
+        // The keyboard: Enter or Space picks an event up and puts it down, arrows move it while
+        // it is picked up, and Alt or Shift with an arrow moves or resizes it at once.
+        let keyboardId: string | undefined;
+        let keyboardPicked = false;
         const key = (event: KeyboardEvent) => {
-          if (following && event.key === "Escape") {
-            event.preventDefault();
-            end(true);
-            return;
-          }
           if (!enabled || event.isComposing || event.ctrlKey || event.metaKey) return;
           const item = event.target instanceof HTMLElement ? event.target : undefined;
           if (
@@ -239,10 +168,10 @@ export const TimeGridPointer = Mount.makeStream(
           if (event.altKey || event.shiftKey) keyboardPicked = true;
           if (event.key === "Escape") keyboardPicked = false;
           event.preventDefault();
-          focusId = item.dataset.timeGridEvent ?? item.dataset.timeGridAllDay;
+          keyboardId = idOf(item)!;
           offer(
             TimeGridFact.Key({
-              eventId: focusId!,
+              eventId: keyboardId,
               key: event.key,
               alt: event.altKey,
               shift: event.shiftKey,
@@ -250,18 +179,15 @@ export const TimeGridPointer = Mount.makeStream(
               endsAfter: item.hasAttribute("data-ends-after"),
             }),
           );
-          if (event.key === "Enter" || event.key === " ") {
-            focusUntil = view.performance.now() + 500;
-            view.requestAnimationFrame(restoreFocus);
-          }
+          if (event.key === "Enter" || event.key === " ") focus.hold(keyboardId);
         };
         const cancelKeyboard = () => {
-          if (!keyboardPicked || !focusId) return;
+          if (!keyboardPicked || !keyboardId) return;
           keyboardPicked = false;
-          focusUntil = 0;
+          focus.release();
           offer(
             TimeGridFact.Key({
-              eventId: focusId,
+              eventId: keyboardId,
               key: "Escape",
               alt: false,
               shift: false,
@@ -272,45 +198,26 @@ export const TimeGridPointer = Mount.makeStream(
         };
         const focusOut = (event: FocusEvent) => {
           if (!event.relatedTarget || !(event.target instanceof HTMLElement)) return;
-          if (event.target.matches("[data-time-grid-event], [data-time-grid-all-day]"))
-            cancelKeyboard();
+          if (event.target.matches(eventSelector)) cancelKeyboard();
         };
-        const blur = () => {
-          end(true);
-          cancelKeyboard();
-        };
+        const view = node.ownerDocument.defaultView!;
         yield* Effect.acquireRelease(
           Effect.sync(() => {
-            observer.observe(node, { childList: true, subtree: true });
-            node.addEventListener("pointerdown", down);
             node.addEventListener("focusout", focusOut);
-            document.addEventListener("pointermove", move, { passive: false });
-            document.addEventListener("pointerup", up);
-            document.addEventListener("pointercancel", cancel);
-            document.addEventListener("lostpointercapture", cancel);
-            document.addEventListener("keydown", key);
-            view.addEventListener("blur", blur);
+            node.ownerDocument.addEventListener("keydown", key);
+            view.addEventListener("blur", cancelKeyboard);
           }),
           () =>
             Effect.sync(() => {
-              clear();
-              observer.disconnect();
-              node.removeEventListener("pointerdown", down);
               node.removeEventListener("focusout", focusOut);
-              document.removeEventListener("pointermove", move);
-              document.removeEventListener("pointerup", up);
-              document.removeEventListener("pointercancel", cancel);
-              document.removeEventListener("lostpointercapture", cancel);
-              document.removeEventListener("keydown", key);
-              view.removeEventListener("blur", blur);
+              node.ownerDocument.removeEventListener("keydown", key);
+              view.removeEventListener("blur", cancelKeyboard);
             }),
         );
         yield* Stream.runForEach(changes, (next) =>
           Effect.sync(() => {
             enabled = next.enabled;
-            active = next.active;
-            if (following && active !== null) following.taken = true;
-            if (!enabled || (following?.taken && active === null)) clear();
+            sync(next.active);
           }),
         ).pipe(Effect.forkScoped);
       }),
