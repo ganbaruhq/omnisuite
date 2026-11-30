@@ -25,7 +25,6 @@ jobs:
           node-version: 26
           check-latest: true
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: cd /tmp && npm install -g npm@latest
       - run: pnpm install --frozen-lockfile
