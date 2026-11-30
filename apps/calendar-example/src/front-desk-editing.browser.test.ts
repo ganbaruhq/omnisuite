@@ -1,4 +1,5 @@
 import { mountBoard } from "./mount";
+import { dragStart } from "@omnisuite/calendar-effect";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { SampleProposal } from "./front-desk";
@@ -46,8 +47,8 @@ async function mount({ acceptProposals = true } = {}) {
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-// Longer than the 200ms the pointer must be held for a move to begin.
-const holdTime = 300;
+// Longer than the pointer must be held for a move to begin.
+const holdTime = dragStart.holdDelay + 100;
 const weekStart = Date.parse("2026-10-26T00:00Z");
 const hour = 3_600_000;
 

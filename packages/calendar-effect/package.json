@@ -40,7 +40,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dnd-kit/dom": "^0.5.1",
     "@omnisuite/calendar-core": "workspace:^",
     "@omnisuite/ui": "workspace:*",
     "@tanstack/virtual-core": "3.19.13",

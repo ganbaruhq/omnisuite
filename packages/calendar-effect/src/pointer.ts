@@ -1,13 +1,5 @@
 import { Mount, UiSchema } from "@effect/ui";
 import {
-  Accessibility,
-  DragDropManager,
-  Draggable,
-  Feedback,
-  PointerActivationConstraints,
-  PointerSensor,
-} from "@dnd-kit/dom";
-import {
   evaluateGesture,
   pointerSlotOf,
   type EditEvaluation,
@@ -26,11 +18,11 @@ import {
   type EditorState,
   type EditorStep,
 } from "./editor.js";
+import { followPointerGestures, type Point } from "./pointer-gesture.js";
 
-// Pointer editing: a move is a dnd-kit drag that begins after the
-// pointer is held on an event, and a resize begins at once on a resize handle. The mount on the
-// root measures the DOM and reports facts in slot units; `applyPointerFact` turns them into the
-// gesture through the editor, with no DOM.
+// Pointer editing: a move begins by the pointer gesture start rule, and a resize begins at once
+// on a resize handle. The mount on the root measures the DOM and reports facts in slot units;
+// `applyPointerFact` turns them into the gesture through the editor, with no DOM.
 
 /**
  * What the pointer did, measured: `slot` is its position along the time axis, in slots, or null
@@ -184,36 +176,14 @@ export function applyPointerFact<S extends PointerState>(
 // The DOM side: one mount on the root
 // ---------------------------------------------------------------------------
 
-interface Point {
-  readonly x: number;
-  readonly y: number;
-}
-
-// A drag begins after the pointer has been held in place. A mouse cannot scroll by dragging, so
-// its move begins the drag without the hold.
-const sensors = [
-  PointerSensor.configure({
-    activationConstraints: (event) => [
-      event.pointerType === "mouse"
-        ? new PointerActivationConstraints.Distance({ value: 6 })
-        : new PointerActivationConstraints.Delay({ value: 200, tolerance: 8 }),
-    ],
-    // A press on a resize handle resizes at once; it must not also be held for a move.
-    preventActivation: (event, source) =>
-      (event.target instanceof Element &&
-        event.target.closest("[data-timeline-resize-handle]") !== null) ||
-      PointerSensor.defaults.preventActivation?.(event, source) === true,
-  }),
-];
-
 const rowOf = (element: Element) =>
   element.closest<HTMLElement>("[data-timeline-row][data-resource-id]");
 
 /**
- * Follows the pointer over one timeline. The root's events with `data-movable` are dnd-kit
- * draggables, kept in step with the DOM; a press on a `data-timeline-resize-handle` starts a
- * resize. While a gesture is followed, its position is measured against the lanes, in slots of
- * the timeline's `span`, and against the rows under the pointer inside the viewport.
+ * Follows the pointer over one timeline. A press on an event with `data-movable` moves it; a
+ * press on a `data-timeline-resize-handle` resizes it. While a gesture is followed, its position
+ * is measured against the lanes, in slots of the timeline's `span`, and against the rows under
+ * the pointer inside the viewport, which scrolls while the pointer nears its edge.
  *
  * `source` is the row of the pointer gesture the editor follows, or null. When it goes back to
  * null under a gesture the editor ended, such as for an event that changed, the drag stops.
@@ -232,38 +202,9 @@ export const TimelinePointer = Mount.makeStream(
   (node: HTMLElement, args, changes) =>
     Stream.callback<PointerFact>((queue) =>
       Effect.gen(function* () {
-        const document = node.ownerDocument;
         let span = args.span;
         let refused = args.refused;
-        // The gesture followed here, from the press until the release.
-        let following:
-          | {
-              readonly operation: "move" | "resize";
-              readonly sourceResourceId: string;
-              /** The pointer that pressed: another one neither steers nor ends the gesture. */
-              readonly pointerId: number | undefined;
-              point: Point;
-              /** Whether the editor has taken the gesture up, so a null `source` ends it. */
-              taken: boolean;
-            }
-          | undefined;
-        let stopFollowing: (() => void) | undefined;
         const offer = (fact: PointerFact) => Queue.offerUnsafe(queue, fact);
-        // Where the pointer went down and where it last was. A mouse's drag begins on the move
-        // that carried it far enough: the press is where it went down, and that move is the
-        // gesture's first.
-        let down: { readonly pointerId: number; readonly point: Point } | undefined;
-        let last: { readonly pointerId: number; readonly point: Point } | undefined;
-        const seen = (event: PointerEvent) => ({
-          pointerId: event.pointerId,
-          point: { x: event.clientX, y: event.clientY },
-        });
-        const onAnyDown = (event: PointerEvent) => {
-          down = last = seen(event);
-        };
-        const onAnyMove = (event: PointerEvent) => {
-          last = seen(event);
-        };
 
         const lanes = () =>
           Array.from(node.querySelectorAll<HTMLElement>("[data-timeline-lane]")).flatMap((lane) => {
@@ -311,200 +252,82 @@ export const TimelinePointer = Mount.makeStream(
           slot: slotAt(point.x, sourceResourceId),
           targetResourceId: targetAt(point),
         });
-        const measure = (point: Point) => {
-          if (!following) return;
-          following.point = point;
-          offer(PointerFact.Moved(positionAt(point, following.sourceResourceId)));
-        };
-        const isOtherPointer = (event: PointerEvent) =>
-          following?.pointerId !== undefined && event.pointerId !== following.pointerId;
-        const press = (
-          operation: "move" | "resize",
-          element: Element,
-          point: Point,
-          pointerId: number | undefined,
-          edge?: "start" | "end",
-        ) => {
-          const eventId = element.getAttribute("data-event-id");
-          const resourceId = element.parentElement && rowOf(element)?.dataset.resourceId;
-          if (!eventId || !resourceId) return false;
-          following = { operation, sourceResourceId: resourceId, pointerId, point, taken: false };
-          offer(
-            PointerFact.Pressed({
-              operation,
-              ...(edge && { edge }),
-              eventId,
-              resourceId,
-              slot: slotAt(point.x, resourceId),
-              targetResourceId: targetAt(point),
-            }),
-          );
-          return true;
-        };
-        // While a gesture is followed, the pointer is followed on the document, so it goes on
-        // wherever the pointer is. Scrolling moves the rows under a still pointer.
-        const follow = (extra: () => () => void) => {
-          const onMove = (event: PointerEvent) => {
-            if (!isOtherPointer(event)) measure({ x: event.clientX, y: event.clientY });
+        // The part of the viewport the lanes show through: below the axis, and past the
+        // resource column when it sticks to the inline start.
+        const scrollArea = () => {
+          const viewport = node.querySelector<HTMLElement>("[data-timeline-viewport]");
+          if (!viewport) return undefined;
+          const box = viewport.getBoundingClientRect();
+          const axis = viewport.querySelector("[data-timeline-axis]")?.getBoundingClientRect();
+          return {
+            element: viewport,
+            top: axis ? Math.max(box.top, Math.min(axis.bottom, box.bottom)) : box.top,
+            right: box.right,
+            bottom: box.bottom,
+            left: axis ? Math.max(box.left, Math.min(axis.left + viewport.scrollLeft, box.right)) : box.left,
           };
-          const onScroll = () => following && measure(following.point);
-          document.addEventListener("pointermove", onMove, true);
-          document.addEventListener("scroll", onScroll, true);
-          const removeExtra = extra();
-          stopFollowing = () => {
-            document.removeEventListener("pointermove", onMove, true);
-            document.removeEventListener("scroll", onScroll, true);
-            removeExtra();
-          };
-        };
-        const end = (canceled: boolean) => {
-          if (!following) return;
-          // Measured now: the editor records a position only when what it would do changes.
-          const at = canceled ? undefined : positionAt(following.point, following.sourceResourceId);
-          following = undefined;
-          stopFollowing?.();
-          stopFollowing = undefined;
-          offer(PointerFact.Released({ canceled, ...(at && { at }) }));
         };
 
-        // Moves: dnd-kit, without its floating clone and its announcements, which the calendar
-        // draws itself.
-        const manager = yield* Effect.acquireRelease(
-          Effect.sync(
-            () =>
-              new DragDropManager({
-                sensors,
-                plugins: (defaults) =>
-                  defaults.filter((plugin) => plugin !== Feedback && plugin !== Accessibility),
+        const control = yield* followPointerGestures<{
+          readonly operation: "move" | "resize";
+          readonly eventId: string;
+          readonly resourceId: string;
+          readonly edge?: "start" | "end";
+        }>(node, {
+          pick: (target) => {
+            const handle = target.closest<HTMLElement>("[data-timeline-resize-handle]");
+            const edge = handle?.dataset.edge;
+            const element = handle
+              ? handle.closest<HTMLElement>("[data-timeline-event]")
+              : target.closest<HTMLElement>(
+                  "[data-timeline-event][data-movable][data-occurrence-id]",
+                );
+            if (!element || (handle && edge !== "start" && edge !== "end")) return undefined;
+            const eventId = element.getAttribute("data-event-id");
+            const resourceId = element.parentElement && rowOf(element)?.dataset.resourceId;
+            if (!eventId || !resourceId) return undefined;
+            return handle
+              ? {
+                  element,
+                  resize: true,
+                  press: {
+                    operation: "resize",
+                    eventId,
+                    resourceId,
+                    edge: edge as "start" | "end",
+                  },
+                }
+              : { element, resize: false, press: { operation: "move", eventId, resourceId } };
+          },
+          started: (press, from) =>
+            offer(
+              PointerFact.Pressed({
+                ...press,
+                slot: slotAt(from.x, press.resourceId),
+                targetResourceId: targetAt(from),
               }),
-          ),
-          (manager) => Effect.sync(() => manager.destroy()),
-        );
-        manager.monitor.addEventListener("dragstart", (event) => {
-          const element = event.operation.source?.element;
-          const activator = event.operation.activatorEvent;
-          const point =
-            activator && "clientX" in activator
-              ? { x: (activator as PointerEvent).clientX, y: (activator as PointerEvent).clientY }
-              : undefined;
-          if (!element || !point || following) return;
-          const pointerId = (activator as Partial<PointerEvent>).pointerId;
-          const from = down && down.pointerId === pointerId ? down.point : point;
-          if (!press("move", element, from, pointerId)) return;
-          follow(() => () => {});
-          if (last && last.pointerId === pointerId) measure(last.point);
+            ),
+          moved: (press, at) => offer(PointerFact.Moved(positionAt(at, press.resourceId))),
+          // Measured now: the editor records a position only when what it would do changes.
+          released: (press, canceled, at) =>
+            offer(
+              PointerFact.Released({
+                canceled,
+                ...(!canceled && { at: positionAt(at, press.resourceId) }),
+              }),
+            ),
+          scrollArea,
         });
-        manager.monitor.addEventListener("dragend", (event) => {
-          if (following?.operation === "move") end(event.canceled);
-        });
-
-        const draggables = new Map<Element, Draggable>();
-        const sync = () => {
-          const movable = new Set(
-            node.querySelectorAll("[data-timeline-event][data-movable][data-occurrence-id]"),
-          );
-          for (const [element, draggable] of draggables)
-            if (!movable.has(element) || !element.isConnected) {
-              draggable.destroy();
-              draggables.delete(element);
-            }
-          for (const element of movable)
-            if (!draggables.has(element))
-              draggables.set(
-                element,
-                new Draggable(
-                  { id: element.getAttribute("data-occurrence-id")!, element },
-                  manager,
-                ),
-              );
-        };
-        const observer = new MutationObserver(sync);
-
-        // Resizes: a press on a handle resizes at once, followed until the release or Escape.
-        const onPointerDown = (event: PointerEvent) => {
-          if (following || event.defaultPrevented || !event.isPrimary || event.button !== 0) return;
-          const handle =
-            event.target instanceof Element
-              ? event.target.closest<HTMLElement>("[data-timeline-resize-handle]")
-              : null;
-          const element = handle?.closest("[data-timeline-event]");
-          const edge = handle?.dataset.edge;
-          if (!handle || !element || !node.contains(handle) || (edge !== "start" && edge !== "end"))
-            return;
-          // No text selection, and no native drag, while the edge is followed.
-          event.preventDefault();
-          const point = { x: event.clientX, y: event.clientY };
-          if (!press("resize", element, point, event.pointerId, edge)) return;
-          follow(() => {
-            const onUp = (up: PointerEvent) => {
-              if (isOtherPointer(up)) return;
-              if (following) following.point = { x: up.clientX, y: up.clientY };
-              end(false);
-            };
-            const onCancel = (cancel: PointerEvent) => {
-              if (!isOtherPointer(cancel)) end(true);
-            };
-            const onKey = (key: KeyboardEvent) => {
-              if (key.key !== "Escape") return;
-              key.preventDefault();
-              end(true);
-            };
-            document.addEventListener("pointerup", onUp, true);
-            document.addEventListener("pointercancel", onCancel, true);
-            document.addEventListener("keydown", onKey, true);
-            return () => {
-              document.removeEventListener("pointerup", onUp, true);
-              document.removeEventListener("pointercancel", onCancel, true);
-              document.removeEventListener("keydown", onKey, true);
-            };
-          });
-        };
-
-        yield* Effect.acquireRelease(
-          Effect.sync(() => {
-            sync();
-            observer.observe(node, {
-              subtree: true,
-              childList: true,
-              attributes: true,
-              attributeFilter: ["data-movable", "data-occurrence-id"],
-            });
-            node.addEventListener("pointerdown", onPointerDown);
-            node.addEventListener("pointerdown", onAnyDown, true);
-            document.addEventListener("pointermove", onAnyMove, true);
-          }),
-          () =>
-            Effect.sync(() => {
-              observer.disconnect();
-              node.removeEventListener("pointerdown", onPointerDown);
-              node.removeEventListener("pointerdown", onAnyDown, true);
-              document.removeEventListener("pointermove", onAnyMove, true);
-              stopFollowing?.();
-              stopFollowing = undefined;
-              following = undefined;
-              for (const draggable of draggables.values()) draggable.destroy();
-              draggables.clear();
-            }),
-        );
+        control.sync({ enabled: true, busy: args.source !== null });
 
         yield* Stream.runForEach(changes, (next) =>
           Effect.sync(() => {
             span = next.span;
-            const wasRefused = next.refused !== refused;
+            // The editor never took the press, such as one during a keyboard gesture.
+            if (next.refused !== refused) control.refuse();
             refused = next.refused;
-            if (!following) return;
-            if (next.source !== null) {
-              following.taken = true;
-              return;
-            }
-            if (!following.taken && !wasRefused) return;
-            // The editor ended the gesture itself, or never took the press: let go without
-            // reporting a release.
-            const wasMove = following.operation === "move";
-            following = undefined;
-            stopFollowing?.();
-            stopFollowing = undefined;
-            if (wasMove) manager.actions.stop({ canceled: true });
+            // A gesture the editor took and then ended itself is let go without a release.
+            control.sync({ enabled: true, busy: next.source !== null });
           }),
         ).pipe(Effect.forkScoped);
       }),
