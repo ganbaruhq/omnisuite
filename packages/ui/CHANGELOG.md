@@ -20,6 +20,7 @@
   - The default height of `Input`, `InputGroup`, `SelectTrigger`, `NativeSelect`, `ComboboxInput`, `ComboboxChips` and `Toggle` grows from 28px to 32px. Pass `size="sm"` to keep 28px.
   - `size="sm"` on `SelectTrigger`, `NativeSelect` and `Toggle` is now 28px; the old 24px size is `xs`. `Toggle`'s `lg` is now 40px; the old 32px size is `default`.
   - `Input` takes `size` as a control size and no longer accepts the native numeric `size` attribute; set a width with `className`.
+
 - 86be978: Add `SegmentedControl` and `SegmentedControlItem` for React: the segmented look and a sliding indicator, drawn through whichever primitive has the right behaviour (`render`) — a radio group for one value, links for navigation, a toggle group for a filter that can be cleared. `SegmentedRadioGroup` and `SegmentedRadio` are the radio group ready-made. Effect gets the same look as `segmentedControl.root` / `segmentedControl.item` and a `SegmentedRadioGroup`; there the checked segment paints its own pill and no indicator slides. Sizes follow the control scale (`xs` 24 · `sm` 28 · `default` 32 · `md` 36 · `lg` 40).
 - 4f340f9: Publish the class recipes the React components now share with the workspace's Effect UI components,
   as framework-free modules under `@omnisuite/ui/lib/recipes/*`: `avatar`, `badge`, `breadcrumb`,

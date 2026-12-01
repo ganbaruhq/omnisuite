@@ -60,9 +60,7 @@ it("moves a day one way and minutes the other", () => {
   const back = evaluate({ operation: "move", days: -1, minutes: 30 });
   expect(back.status === "allowed" && back.proposal.after.start).toBe("2026-10-25T09:30:00Z");
   const forward = evaluate({ operation: "move", days: 1, minutes: -30 });
-  expect(forward.status === "allowed" && forward.proposal.after.start).toBe(
-    "2026-10-27T08:30:00Z",
-  );
+  expect(forward.status === "allowed" && forward.proposal.after.start).toBe("2026-10-27T08:30:00Z");
 });
 
 it("resizes either edge, snaps and clamps before the opposite edge", () => {

@@ -23,22 +23,20 @@ const Example = Html.component({
       props: { value: model.value, tabs: entries, orientation: "vertical" },
       onEmit: { Selected: ({ value }) => Message.Selected({ value }) },
       view: (tabs) =>
-        tabs
-          .root(h.div)
-          .children(
-            tabs
-              .list(h.div, { variant: "line", size: "sm" })
-              .class("gap-4")
-              .attr("aria-label", "Workspace")
-              .children(
-                entries.map(({ value, label }) =>
-                  tabs.tab({ element: h.button, value }).children(label),
-                ),
+        tabs.root(h.div).children(
+          tabs
+            .list(h.div, { variant: "line", size: "sm" })
+            .class("gap-4")
+            .attr("aria-label", "Workspace")
+            .children(
+              entries.map(({ value, label }) =>
+                tabs.tab({ element: h.button, value }).children(label),
               ),
-            entries.map(({ value, label }) =>
-              tabs.panel({ element: h.div, value })?.children(`${label} panel`),
             ),
+          entries.map(({ value, label }) =>
+            tabs.panel({ element: h.div, value })?.children(`${label} panel`),
           ),
+        ),
     }),
 });
 
