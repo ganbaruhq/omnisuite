@@ -4,6 +4,10 @@ import { defineConfig } from "vite-plus";
 const packageBuilds = ["@omnisuite/calendar-core#build"];
 
 export default defineConfig({
+  // Their own sections, so that checked out inside another repository these tools do not take
+  // its configuration, and its ignore patterns, instead.
+  lint: {},
+  fmt: {},
   test: {
     include: ["packages/**/*.test.ts"],
     // Browser tests run in each package's own Chromium setup, under `test:browser`.

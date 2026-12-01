@@ -3,12 +3,7 @@ import { Tabs as KitTabs } from "@effect/ui-kit/Tabs";
 import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import { controlSizeVars } from "@omnisuite/ui/lib/recipes/control";
 import { tabsContentClasses, tabsListVariantClasses } from "@omnisuite/ui/lib/recipes/tabs";
-import {
-  restyle,
-  styleElementPart,
-  stylePart,
-  styledSlot,
-} from "@omnisuite/ui/effect/lib/styled";
+import { restyle, styleElementPart, stylePart, styledSlot } from "@omnisuite/ui/effect/lib/styled";
 
 export type TabsVariant = keyof typeof tabsListVariantClasses;
 export type TabsSize = ControlSize;

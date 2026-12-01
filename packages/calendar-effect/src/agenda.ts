@@ -75,8 +75,7 @@ const WatchAgendaEdge = Mount.makeStream("WatchAgendaEdge", {}, (node: unknown) 
           const box = node.getBoundingClientRect();
           const view = scroller?.getBoundingClientRect();
           const visible =
-            !view ||
-            (box.top <= view.bottom + view.height && box.bottom >= view.top - view.height);
+            !view || (box.top <= view.bottom + view.height && box.bottom >= view.top - view.height);
           if (visible === wasVisible) return;
           wasVisible = visible;
           Queue.offerUnsafe(queue, visible);
@@ -129,8 +128,7 @@ const WatchAgendaTop = Mount.makeStream("WatchAgendaTop", {}, (node: unknown) =>
           Queue.offerUnsafe(queue, date);
         };
         const hold = () => {
-          const group =
-            held && scroller.querySelector(`[data-agenda-group="${held.date}"]`);
+          const group = held && scroller.querySelector(`[data-agenda-group="${held.date}"]`);
           if (group && held) scroller.scrollTop += offsetOf(group) - held.offset;
           else scroller.scrollTop = 0;
           look();
@@ -272,9 +270,7 @@ export const Agenda = Html.component({
         .attr("data-agenda-edge", side)
         .class("h-px")
         .onMount(
-          WatchAgendaEdge().pipe(
-            Mount.map((visible) => Message.SawEdge({ edge: side, visible })),
-          ),
+          WatchAgendaEdge().pipe(Mount.map((visible) => Message.SawEdge({ edge: side, visible }))),
         );
     const today = todayOf(props);
     return h.section

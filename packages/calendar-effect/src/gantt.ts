@@ -945,8 +945,7 @@ export const SegmentedControl = <Msg, Value extends string>(
     props: { value: options.value, items: options.items.map(({ value }) => ({ value })) },
     // The kit hands back one of `items`, which are the options' values.
     onEmit: { Picked: ({ value }) => options.onPick(value as Value) },
-    view: (radio) =>
-      radio.control(h, { items: options.items }).attr("aria-label", options.label),
+    view: (radio) => radio.control(h, { items: options.items }).attr("aria-label", options.label),
   });
 
 /** "Today" and the arrows to the window before and after; a message left out hides its button. */

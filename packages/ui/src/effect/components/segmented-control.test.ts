@@ -32,9 +32,7 @@ const Example = Html.component({
       segmentedControl
         .root(h.nav)
         .attr("aria-label", "Sections")
-        .children(
-          segmentedControl.item(h.a).attrs({ href: "/overview", "aria-current": "page" }),
-        ),
+        .children(segmentedControl.item(h.a).attrs({ href: "/overview", "aria-current": "page" })),
     ),
 });
 
