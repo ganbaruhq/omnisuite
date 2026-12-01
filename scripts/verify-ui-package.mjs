@@ -95,17 +95,15 @@ assert.deepEqual(
   [],
   "Every peer dependency must have a version range.",
 );
-// The Effect components stay workspace-only until Effect UI has a tagged release. While no
-// `./effect` export is published, nothing in the package imports Effect, so it asks for no
-// Effect peer either.
+// The Effect components are published under `./effect/*`, with Effect as optional peers, so that
+// a React-only consumer installs no Effect at all.
 const publishedExports = JSON.parse(published).exports;
-assert.ok(
-  !Object.keys(publishedExports).some((key) => key.startsWith("./effect")),
-  "The packed package must not export the Effect components.",
-);
+for (const key of ["./effect/components/*", "./effect/lib/*"]) {
+  assert.ok(key in publishedExports, `The packed package must export ${key}.`);
+}
 for (const name of ["@effect/ui", "@effect/ui-kit", "effect"]) {
-  assert.equal(peerDependencies[name], undefined, `${name} must not be a peer dependency.`);
-  assert.equal(peerDependenciesMeta[name], undefined, `${name} must not have peer metadata.`);
+  assert.ok(peerDependencies[name], `${name} must be a peer dependency.`);
+  assert.equal(peerDependenciesMeta[name]?.optional, true, `${name} must be an optional peer.`);
   assert.equal(
     JSON.parse(published).dependencies?.[name],
     undefined,
@@ -125,17 +123,21 @@ const packedRoot = join(fixture, "node_modules", "@omnisuite", "ui");
 const packedFiles = (await listFiles(packedRoot)).filter(
   (file) => !/[\\/]node_modules[\\/]/.test(file.slice(packedRoot.length)),
 );
-const effectFiles = packedFiles.filter((file) =>
-  /[\\/]effect[\\/]/.test(file.slice(packedRoot.length)),
-);
-assert.deepEqual(effectFiles, [], "The packed package must not ship Effect files.");
-// Nor may a built module reach Effect from outside an `effect/` directory.
+const insideEffect = (file) => /[\\/]effect[\\/]/.test(file.slice(packedRoot.length));
+assert.ok(packedFiles.some(insideEffect), "The packed package must ship the Effect components.");
+// Only a module inside an `effect/` directory may reach Effect, so the React components and
+// recipes keep working without it.
 const effectImport = /(?:from|import)\s*\(?\s*["'](?:@effect\/|effect(?:\/|["']))/;
 const effectImporters = [];
 for (const file of packedFiles.filter((name) => /\.(?:js|d\.ts)$/.test(name))) {
+  if (insideEffect(file)) continue;
   if (effectImport.test(await readFile(file, "utf8"))) effectImporters.push(file);
 }
-assert.deepEqual(effectImporters, [], "The packed package must not import Effect.");
+assert.deepEqual(
+  effectImporters,
+  [],
+  "Outside `effect/`, the packed package must not import Effect.",
+);
 // The recipe the consumer imports is one the package's own components use.
 assert.match(
   await readFile(join(packedRoot, "dist", "components", "sidebar.js"), "utf8"),
