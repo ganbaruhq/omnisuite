@@ -49,12 +49,19 @@ function timelineWindowKey(window: Omit<TimelineWindow, "key">): string {
   ]);
 }
 
-/** The window a laid out timeline needs events for. */
+/**
+ * The window a laid out timeline needs events for. With `range`, the window of that part of the
+ * timeline instead of all of it, for a timeline that loads a long range a piece at a time: its
+ * endpoints are instants or date-times with a zone, and the window's are the same instants.
+ */
 export function timelineWindowOf(
   timeline: Pick<Timeline, "range" | "timeZone" | "rows">,
+  range?: { readonly start: string; readonly end: string },
 ): TimelineWindow {
+  const start = (range && instantOf(range.start)) ?? timeline.range.start;
+  const end = (range && instantOf(range.end)) ?? timeline.range.end;
   const window = {
-    range: { start: timeline.range.start.toString(), end: timeline.range.end.toString() },
+    range: { start: start.toString(), end: end.toString() },
     timeZone: timeline.timeZone,
     resourceScope: timeline.rows
       .filter((row) => row.kind === "resource")
@@ -102,6 +109,21 @@ export const windowLoadingLogic = createStoreLogic({
     }),
   },
 });
+
+/** How many times the viewer has asked for window `key` again, from `windowLoadingLogic`. */
+export const windowAttemptOf = (retries: Readonly<Record<string, number>>, key: string) =>
+  retries[key] ?? 0;
+
+/**
+ * Whether signalling `attempt` of window `key` is a retry, given the attempt last signalled for
+ * each window. Only an attempt not signalled yet is one: coming back to a window that was once
+ * retried is not a retry.
+ */
+export const isWindowRetry = (
+  signalled: Readonly<Record<string, number>>,
+  key: string,
+  attempt: number,
+) => attempt > (signalled[key] ?? 0);
 
 /**
  * Called when the calendar needs a window. It may return a function that ends the calendar's

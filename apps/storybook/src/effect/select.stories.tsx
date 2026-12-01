@@ -1,56 +1,37 @@
+import { selectOwner } from "../react/story-interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { UiSchema } from "@effect/ui";
-import { BrowserHost, Html } from "@effect/ui/html";
-import { Schema } from "effect";
-import { Select } from "@omnisuite/ui/effect/components/select";
-import { EffectStory } from "./effect-story";
-
-const visibilities = [
-  { value: "private", label: "Only me" },
-  { value: "team", label: "My team" },
-  { value: "public", label: "Everyone" },
-] as const;
-
-const Message = UiSchema.TaggedEnum({
-  SetOpen: { open: Schema.Boolean },
-  Picked: { value: Schema.String },
-});
-
-const Visibility = Html.component({
-  name: "SelectStory",
-  model: Schema.Struct({ open: Schema.Boolean, value: Schema.String }),
-  message: Message,
-}).make({
-  init: () => ({ open: false, value: "team" }),
-  update: {
-    SetOpen: ($, { open }) => $.evolve({ open: () => open }),
-    Picked: ($, { value }) => $.evolve({ value: () => value }),
-  },
-  view: (h, model) =>
-    Select(h, {
-      props: { open: model.open, value: model.value, items: visibilities },
-      onEmit: {
-        RequestedOpen: () => Message.SetOpen({ open: true }),
-        RequestedClose: () => Message.SetOpen({ open: false }),
-        Picked: ({ value }) => (typeof value === "string" ? Message.Picked({ value }) : undefined),
-        Settled: () => undefined,
-      },
-      view: (select) =>
-        h.div.class("flex w-64 flex-col gap-2").children(
-          select.label(h.div).children("Visibility"),
-          select.control(h).class("w-full"),
-          select.content(
-            h,
-            visibilities.map((visibility) => select.option(h, visibility)),
-          ),
-        ),
-    }),
-});
-
-const meta = { title: "Effect/Components/Select" } satisfies Meta;
+import { BrowserHost } from "@effect/ui/html";
+import { selectDemo } from "./select";
+import { EffectMount } from "./effect-mount";
+import { verifyMount } from "./verify-mount";
+const meta = {
+  parameters: { docs: { story: { inline: false, height: "320px" } } },
+  title: "Effect/Form/Select",
+  component: EffectMount,
+  play: verifyMount,
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Default"), {}, element) },
+} satisfies Meta<typeof EffectMount>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const mountVisibility = (container: Element) => BrowserHost.mount(Visibility, {}, container);
-
-export const Default: Story = { render: () => <EffectStory mount={mountVisibility} /> };
+export const Default: Story = {
+  play: async (context) => {
+    await verifyMount(context);
+    await selectOwner(context);
+  },
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Default"), {}, element) },
+};
+export const Placeholder: Story = {
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Placeholder"), {}, element) },
+};
+export const Open: Story = {
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Open"), {}, element) },
+};
+export const Disabled: Story = {
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Disabled"), {}, element) },
+};
+export const Invalid: Story = {
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Invalid"), {}, element) },
+};
+export const Sizes: Story = {
+  args: { mount: (element) => BrowserHost.mount(selectDemo("Sizes"), {}, element) },
+};

@@ -26,6 +26,13 @@ const View_withClass = <N extends View.ElementBuilder<unknown>>(node: N, value: 
  */
 export const popoverReset = "border-0 bg-transparent p-0 overflow-visible text-inherit";
 
+/**
+ * Base UI removes a popup when its exit animation ends. The kit hides its popover a frame
+ * later, and an animation that has ended no longer applies, so for that frame the popup would
+ * be drawn again at full size. This holds the last keyframe until the popover is hidden.
+ */
+export const exitHeld = "data-closed:fill-mode-forwards";
+
 /** A part that takes a builder first, as most kit parts do. */
 type BuilderPart = (builder: never, ...args: never) => unknown;
 

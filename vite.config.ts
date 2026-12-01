@@ -1,12 +1,13 @@
 import { defineConfig } from "vite-plus";
 
 /** The packages the typecheck, tests and example import through their built `dist`. */
-const packageBuilds = ["@omnisuite/calendar-core#build", "@omnisuite/calendar-react#build"];
+const packageBuilds = ["@omnisuite/calendar-core#build"];
 
 export default defineConfig({
   test: {
     include: ["packages/**/*.test.ts"],
-    exclude: ["apps/**", "**/node_modules/**"],
+    // Browser tests run in each package's own Chromium setup, under `test:browser`.
+    exclude: ["apps/**", "**/node_modules/**", "**/*.browser.test.ts"],
     passWithNoTests: true,
   },
   run: {
@@ -17,11 +18,11 @@ export default defineConfig({
       },
       typecheck: { command: "pnpm -r typecheck", dependsOn: packageBuilds },
       test: { command: "vp test run", dependsOn: packageBuilds },
-      // The calendar example builds and runs in Chromium through Playwright against the built
-      // packages, so this also checks that a consumer builds through their exports.
+      // Both catalogs run in Chromium through Playwright. The calendar example also builds
+      // against package exports; Storybook covers React and the workspace Effect sources.
       "test:browser": {
         command:
-          "vp run -t @omnisuite/calendar-example#build && pnpm --filter @omnisuite/calendar-example test:browser",
+          "vp run -t @omnisuite/calendar-example#build && pnpm --filter @omnisuite/calendar-effect test:browser && pnpm --filter @omnisuite/calendar-example test:browser && pnpm --filter @omnisuite/storybook test:browser",
       },
     },
   },

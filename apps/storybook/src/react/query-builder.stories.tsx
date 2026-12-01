@@ -9,7 +9,7 @@ import {
 } from "@omnisuite/ui/components/query-builder";
 
 const meta = {
-  title: "React/Forms/Query Builder",
+  title: "React/Components/Query Builder",
   parameters: { layout: "padded" },
 } satisfies Meta;
 

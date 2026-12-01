@@ -1,4 +1,5 @@
 export type { CalendarEvent, CalendarEventInput } from "./event.js";
+export { isAllDay } from "./all-day.js";
 export type {
   CalendarResource,
   CalendarResourceInput,
@@ -7,7 +8,18 @@ export type {
   CalendarNode,
   CalendarNodeInput,
 } from "./resource.js";
-export { collapsedIdsOf, resourceHierarchyLogic } from "./resource-hierarchy.js";
+export { collapsedIdsOf, expansionToggleOf, resourceHierarchyLogic } from "./resource-hierarchy.js";
+export {
+  disclosureDescriptionOf,
+  disclosureLabelOf,
+  laneLabelOf,
+  placementBoxOf,
+  pointerSlotOf,
+  slotBoxOf,
+  type LaneBounds,
+  type PlacementBox,
+  type SlotBox,
+} from "./rendering.js";
 export { TimelineInputError, type TimelineInputIssue } from "./input-error.js";
 export {
   timelinePresets,
@@ -32,13 +44,18 @@ export {
   type TimelineGroupRow,
   type TimelineSlot,
 } from "./timeline.js";
+export { stackedPlacements } from "./timeline.js";
 export { snapStepResult, snapToGrid, type SnapStep } from "./snap.js";
 export type { EditConstraint, EditConstraintInput } from "./constraint.js";
 export {
   decodeEditingResult,
+  editCapabilityOf,
   evaluateMove,
   evaluateResize,
+  evaluateEdit,
   previewLayout,
+  resizableEdgesOf,
+  type EditCapability,
   type EditContext,
   type EditEvaluation,
   type Editing,
@@ -52,17 +69,40 @@ export {
   type ResizeRequest,
 } from "./editing.js";
 export {
+  cancelMessageOf,
+  describePreviewInEnglish,
+  editFingerprintOf,
+  evaluationKeyOf,
+  previewDescriptionOf,
+  unchangedMessageOf,
+  untargetedMessageOf,
+  type PreviewDescription,
+} from "./edit-text.js";
+export {
   editGestureLogic,
   type EditCancelReason,
   type EditGesture,
   type EditGestureContext,
   type EditOperation,
   type GesturePreview,
+  type GestureStart,
 } from "./gesture.js";
 export {
+  canStepGesture,
+  evaluateGesture,
+  gestureRowOf,
+  gestureStartOf,
+  unreportedRuleErrorOf,
+  type GesturePosition,
+  type GestureRequest,
+  type RuleError,
+} from "./gesture-steps.js";
+export {
   intersectsWindow,
+  isWindowRetry,
   observeWindow,
   timelineWindowOf,
+  windowAttemptOf,
   windowLoadingLogic,
   windowStateOf,
   WindowObserverError,
@@ -89,3 +129,48 @@ export {
   type ResourceScopeState,
   type ScopeCoverage,
 } from "./resource-loading.js";
+export {
+  agendaOf,
+  agendaPeriodOf,
+  stepAgendaAnchor,
+  type AgendaView,
+  type AgendaEvent,
+  type AgendaEntry,
+  type AgendaDay,
+  type AgendaOptions,
+} from "./agenda.js";
+export {
+  timeGridLayout,
+  timeGridMinuteOf,
+  type TimeGridView,
+  type TimeGridOptions,
+  type TimeGridPlacement,
+  type TimeGridAllDay,
+  type TimeGridDay,
+  type TimeGridLayout,
+} from "./time-grid.js";
+export {
+  evaluateTimeGridEdit,
+  timeGridKeyShift,
+  timeGridPointerShift,
+  type TimeGridEdit,
+} from "./time-grid-editing.js";
+export {
+  dayGrid,
+  type DayGridView,
+  type DayGridInput,
+  type DayGridPlacement,
+  type DayGridDay,
+  type DayGridWeek,
+  type DayGridLayout,
+} from "./day-grid.js";
+export {
+  dayGridTimeline,
+  evaluateDayGridEdit,
+  dayGridDateAt,
+  dayGridDaysBetween,
+  dayGridKeyAction,
+  type DayGridEditRequest,
+  type DayGridCellBounds,
+  type DayGridKeyAction,
+} from "./day-grid-editing.js";

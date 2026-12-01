@@ -3,8 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   decodeTimelineResult,
   intersectsWindow,
+  isWindowRetry,
   observeWindow,
   timelineWindowOf,
+  windowAttemptOf,
   windowLoadingLogic,
   windowStateOf,
   WindowObserverError,
@@ -69,6 +71,23 @@ describe("timelineWindowOf", () => {
     ["resource scope", { resources: resources.slice(0, 2) }],
   ])("has a different key when the %s differs", (_name, overrides) => {
     expect(windowOf(overrides).key).not.toBe(windowOf().key);
+  });
+
+  it("names a piece of a longer range as the window that piece alone would be", () => {
+    const long = decodeTimelineResult({
+      range: { start: "2026-10-26T00:00Z", end: "2026-11-09T00:00Z" },
+      slotDuration: "P1D",
+      resources,
+      events: [],
+    });
+    if (Result.isFailure(long)) throw new Error(long.failure.message);
+    const piece = timelineWindowOf(long.success, {
+      start: "2026-10-26T00:00:00+00:00[UTC]",
+      end: "2026-11-02T00:00:00+00:00[UTC]",
+    });
+
+    expect(piece.range).toEqual({ start: "2026-10-26T00:00:00Z", end: "2026-11-02T00:00:00Z" });
+    expect(piece.key).toBe(windowOf().key);
   });
 });
 
@@ -148,6 +167,23 @@ describe("windowLoadingLogic", () => {
     store.trigger.retryRequested({ key: "b" });
 
     expect(store.getSnapshot().context.retries).toEqual({ a: 2, b: 1 });
+  });
+});
+
+describe("windowAttemptOf", () => {
+  it("is the number of retries asked for a window, and 0 before any", () => {
+    expect(windowAttemptOf({ a: 2 }, "a")).toBe(2);
+    expect(windowAttemptOf({ a: 2 }, "b")).toBe(0);
+  });
+});
+
+describe("isWindowRetry", () => {
+  it("is a retry only for an attempt not yet signalled for that window", () => {
+    expect(isWindowRetry({}, "a", 0)).toBe(false);
+    expect(isWindowRetry({}, "a", 1)).toBe(true);
+    expect(isWindowRetry({ a: 1 }, "a", 1)).toBe(false);
+    expect(isWindowRetry({ a: 1 }, "a", 2)).toBe(true);
+    expect(isWindowRetry({ a: 1 }, "b", 0)).toBe(false);
   });
 });
 

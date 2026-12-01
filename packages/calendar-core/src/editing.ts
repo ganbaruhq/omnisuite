@@ -107,6 +107,46 @@ export interface Editing<TEventData = unknown> {
   readonly allow: EditingInput<TEventData>["allow"];
 }
 
+/** What a gesture may change of one event: its own settings, or else the timeline's. */
+export interface EditCapability {
+  /** Its time can be moved. */
+  readonly time: boolean;
+  /** It can be moved to other resources. */
+  readonly resource: boolean;
+  /** Either of its edges can be resized. */
+  readonly duration: boolean;
+  /** It can be moved at all: in time, to another resource, or both. */
+  readonly move: boolean;
+  /** It can be moved or resized. */
+  readonly edit: boolean;
+}
+
+/** The settings, on an event or on the timeline's `editing`, that say what a gesture may change. */
+type EditableFlags = "startEditable" | "resourceEditable" | "durationEditable";
+
+/** What `event` lets a gesture change; nothing without `editing`. */
+export function editCapabilityOf(
+  event: Pick<CalendarEvent<any>, EditableFlags>,
+  editing: Pick<Editing<any>, EditableFlags> | undefined,
+): EditCapability {
+  const time = editing !== undefined && (event.startEditable ?? editing.startEditable);
+  const resource = editing !== undefined && (event.resourceEditable ?? editing.resourceEditable);
+  const duration = editing !== undefined && (event.durationEditable ?? editing.durationEditable);
+  return { time, resource, duration, move: time || resource, edit: time || resource || duration };
+}
+
+/**
+ * The edges of an occurrence that can be resized: only its actual endpoints, not one that the
+ * range clips, and none unless its duration is editable.
+ */
+export const resizableEdgesOf = (
+  placement: Pick<EventPlacement<any>, "startsBefore" | "endsAfter">,
+  duration: boolean,
+): Readonly<Record<ResizeEdge, boolean>> => ({
+  start: duration && !placement.startsBefore,
+  end: duration && !placement.endsAfter,
+});
+
 const EditingDataSchema = Schema.Struct({
   startEditable: Schema.optional(Schema.Boolean),
   resourceEditable: Schema.optional(Schema.Boolean),
@@ -407,6 +447,20 @@ function judge<TEventData>(
     : { status: "allowed", proposal };
 }
 
+/**
+ * What an edited event comes to under the editing rules, for a view that works out the new
+ * interval by its own measure, such as whole days that keep the time of day. `edited` is taken
+ * as given: nothing here snaps it. The same constraints and rules apply as to
+ * {@link evaluateMove} and {@link evaluateResize}.
+ */
+export const evaluateEdit: <TEventData>(
+  timeline: Timeline<any, TEventData>,
+  editing: Editing<TEventData>,
+  event: CalendarEvent<TEventData>,
+  edited: CalendarEvent<TEventData>,
+  proposal: EventProposal<TEventData>,
+) => EditEvaluation<TEventData> = judge;
+
 export interface ResizeRequest {
   readonly eventId: string;
   /** The resource whose rendering's edge is being dragged. */
@@ -525,7 +579,7 @@ export function previewLayout<TResourceData, TEventData>(
       })),
     ...(geometry ? [{ event: moved, geometry }] : []),
   ].sort(byStartThenId);
-  const { placements, laneCount } = placeInLanes(resourceId, shown);
+  const { placements, laneCount } = placeInLanes(resourceId, shown, timeline.minEventSpan);
   return {
     resourceId,
     placements: placements.filter(({ event }) => event.id !== moved.id),
