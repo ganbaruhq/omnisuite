@@ -1,3 +1,4 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -34,7 +35,7 @@
   --color-badge-modern-foreground: var(--badge-modern-foreground);
   --color-badge-modern-ring: var(--badge-modern-ring);
   /* AlignUI focus rings: a 2px background gap, then a 4px tint. Inline so the
-     colours follow the element's theme (light/dark), not :root. */
+       colours follow the element's theme (light/dark), not :root. */
   --shadow-button-primary-focus:
     0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--primary) 10%, transparent);
   --shadow-button-important-focus:
@@ -83,7 +84,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   /* The shadow scale as tokens, as shadcn themes give it, so a theme can change elevation as it
-     changes `--radius`. The values are Tailwind's own, set in :root. */
+       changes `--radius`. The values are Tailwind's own, set in :root. */
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
@@ -224,9 +225,11 @@
     /* Set per element (not inherited from body) so the em scales with each text size. */
     text-underline-offset: 0.2em;
   }
+
   html {
     overscroll-behavior: none;
   }
+
   body {
     position: relative;
     @apply bg-background tracking-[-0.01em] text-foreground antialiased;
@@ -303,6 +306,7 @@
     --badge-button: var(--badge-400);
     --badge-button-hover: var(--badge-100);
   }
+
   .dark [data-slot="badge"] {
     --badge-bg: var(--badge-950);
     --badge-ring: var(--badge-800);
@@ -310,6 +314,7 @@
     --badge-button: var(--badge-600);
     --badge-button-hover: var(--badge-900);
   }
+
   [data-slot="badge"][data-color="gray"] {
     --badge-50: var(--color-mist-50);
     --badge-100: var(--color-mist-100);
@@ -323,6 +328,7 @@
     --badge-900: var(--color-mist-800);
     --badge-950: var(--color-mist-900);
   }
+
   [data-slot="badge"][data-color="brand"] {
     --badge-50: var(--color-blue-50);
     --badge-100: var(--color-blue-100);
@@ -336,6 +342,7 @@
     --badge-900: var(--color-blue-900);
     --badge-950: var(--color-blue-950);
   }
+
   [data-slot="badge"][data-color="error"] {
     --badge-50: var(--color-red-50);
     --badge-100: var(--color-red-100);
@@ -349,6 +356,7 @@
     --badge-900: var(--color-red-900);
     --badge-950: var(--color-red-950);
   }
+
   [data-slot="badge"][data-color="warning"] {
     --badge-50: var(--color-yellow-50);
     --badge-100: var(--color-yellow-100);
@@ -362,6 +370,7 @@
     --badge-900: var(--color-yellow-900);
     --badge-950: var(--color-yellow-950);
   }
+
   [data-slot="badge"][data-color="success"] {
     --badge-50: var(--color-green-50);
     --badge-100: var(--color-green-100);
@@ -375,6 +384,7 @@
     --badge-900: var(--color-green-900);
     --badge-950: var(--color-green-950);
   }
+
   [data-slot="badge"][data-color="slate"] {
     --badge-50: var(--color-slate-50);
     --badge-100: var(--color-slate-100);
@@ -388,6 +398,7 @@
     --badge-900: var(--color-slate-900);
     --badge-950: var(--color-slate-950);
   }
+
   [data-slot="badge"][data-color="sky"] {
     --badge-50: var(--color-sky-50);
     --badge-100: var(--color-sky-100);
@@ -401,6 +412,7 @@
     --badge-900: var(--color-sky-900);
     --badge-950: var(--color-sky-950);
   }
+
   [data-slot="badge"][data-color="blue"] {
     --badge-50: var(--color-blue-50);
     --badge-100: var(--color-blue-100);
@@ -414,6 +426,7 @@
     --badge-900: var(--color-blue-900);
     --badge-950: var(--color-blue-950);
   }
+
   [data-slot="badge"][data-color="indigo"] {
     --badge-50: var(--color-indigo-50);
     --badge-100: var(--color-indigo-100);
@@ -427,6 +440,7 @@
     --badge-900: var(--color-indigo-900);
     --badge-950: var(--color-indigo-950);
   }
+
   [data-slot="badge"][data-color="purple"] {
     --badge-50: var(--color-purple-50);
     --badge-100: var(--color-purple-100);
@@ -440,6 +454,7 @@
     --badge-900: var(--color-purple-900);
     --badge-950: var(--color-purple-950);
   }
+
   [data-slot="badge"][data-color="pink"] {
     --badge-50: var(--color-pink-50);
     --badge-100: var(--color-pink-100);
@@ -453,6 +468,7 @@
     --badge-900: var(--color-pink-900);
     --badge-950: var(--color-pink-950);
   }
+
   [data-slot="badge"][data-color="orange"] {
     --badge-50: var(--color-orange-50);
     --badge-100: var(--color-orange-100);

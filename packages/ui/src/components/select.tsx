@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Select as SelectPrimitive } from "@base-ui/react/select";
+import * as SelectPrimitive from "@ui-sdk/react/select";
 import { cn } from "cn";
 import { IconSelector, IconCheck, IconChevronUp, IconChevronDown } from "@tabler/icons-react";
 import {
@@ -20,11 +20,14 @@ import {
 } from "@omnisuite/ui/lib/recipes/select";
 import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
 
-const Select = SelectPrimitive.Root;
+const Select = SelectPrimitive.Select;
 
-function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
+function SelectGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.SelectGroup>) {
   return (
-    <SelectPrimitive.Group
+    <SelectPrimitive.SelectGroup
       data-slot="select-group"
       className={cn(selectGroupClasses, className)}
       {...props}
@@ -32,9 +35,12 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   );
 }
 
-function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+function SelectValue({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.SelectValue>) {
   return (
-    <SelectPrimitive.Value
+    <SelectPrimitive.SelectValue
       data-slot="select-value"
       className={cn(selectValueClasses, className)}
       {...props}
@@ -47,11 +53,13 @@ function SelectTrigger({
   size = "default",
   children,
   ...props
-}: SelectPrimitive.Trigger.Props & {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.SelectTrigger>, "children"> & {
+  children?: React.ReactNode;
+} & {
   size?: ControlSize;
 }) {
   return (
-    <SelectPrimitive.Trigger
+    <SelectPrimitive.SelectTrigger
       data-slot="select-trigger"
       data-size={size}
       className={cn(selectTriggerClasses, className)}
@@ -60,12 +68,8 @@ function SelectTrigger({
       {children}
       {/* The selector glyph is a third of its box wide, so the box is pulled toward the edge
           to make the space after the glyph match the padding before the text. */}
-      <SelectPrimitive.Icon
-        render={
-          <IconSelector className="pointer-events-none -me-1 size-3.5 text-muted-foreground" />
-        }
-      />
-    </SelectPrimitive.Trigger>
+      <IconSelector className="pointer-events-none -me-1 size-3.5 text-muted-foreground" />
+    </SelectPrimitive.SelectTrigger>
   );
 }
 
@@ -78,41 +82,36 @@ function SelectContent({
   alignOffset = 0,
   alignItemWithTrigger = true,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
-    SelectPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
-  >) {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.SelectContent>, "children"> & {
+  children?: React.ReactNode;
+}) {
   return (
-    <SelectPrimitive.Portal>
-      <SelectPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
-      >
-        <SelectPrimitive.Popup
-          data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
-          className={cn(selectContentClasses, className)}
-          {...props}
-        >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List data-slot="select-list" className={selectListClasses}>
-            {children}
-          </SelectPrimitive.List>
-          <SelectScrollDownButton />
-        </SelectPrimitive.Popup>
-      </SelectPrimitive.Positioner>
-    </SelectPrimitive.Portal>
+    <SelectPrimitive.SelectContent
+      side={side}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      alignItemWithTrigger={alignItemWithTrigger}
+      data-slot="select-content"
+      data-align-trigger={alignItemWithTrigger}
+      className={cn(selectContentClasses, className)}
+      {...props}
+    >
+      <SelectScrollUpButton />
+      <SelectPrimitive.SelectList data-slot="select-list" className={selectListClasses}>
+        {children}
+      </SelectPrimitive.SelectList>
+      <SelectScrollDownButton />
+    </SelectPrimitive.SelectContent>
   );
 }
 
-function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) {
+function SelectLabel({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.SelectGroupLabel>) {
   return (
-    <SelectPrimitive.GroupLabel
+    <SelectPrimitive.SelectGroupLabel
       data-slot="select-label"
       className={cn(selectLabelClasses, className)}
       {...props}
@@ -120,26 +119,35 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
   );
 }
 
-function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+function SelectItem({
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof SelectPrimitive.SelectItem>, "children"> & {
+  children?: React.ReactNode;
+}) {
   return (
-    <SelectPrimitive.Item
+    <SelectPrimitive.SelectItem
       data-slot="select-item"
       className={cn(selectItemClasses, className)}
       {...props}
     >
-      <SelectPrimitive.ItemText className={selectItemTextClasses}>
+      <SelectPrimitive.SelectItemText className={selectItemTextClasses}>
         {children}
-      </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator render={<span className={selectItemIndicatorClasses} />}>
+      </SelectPrimitive.SelectItemText>
+      <SelectPrimitive.SelectItemIndicator render={<span className={selectItemIndicatorClasses} />}>
         <IconCheck className="pointer-events-none" />
-      </SelectPrimitive.ItemIndicator>
-    </SelectPrimitive.Item>
+      </SelectPrimitive.SelectItemIndicator>
+    </SelectPrimitive.SelectItem>
   );
 }
 
-function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Props) {
+function SelectSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.SelectSeparator>) {
   return (
-    <SelectPrimitive.Separator
+    <SelectPrimitive.SelectSeparator
       data-slot="select-separator"
       className={cn(selectSeparatorClasses, className)}
       {...props}
@@ -150,30 +158,30 @@ function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Prop
 function SelectScrollUpButton({
   className,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
+}: React.ComponentProps<typeof SelectPrimitive.SelectScrollUpArrow>) {
   return (
-    <SelectPrimitive.ScrollUpArrow
+    <SelectPrimitive.SelectScrollUpArrow
       data-slot="select-scroll-up-button"
       className={cn(selectScrollUpClasses, className)}
       {...props}
     >
       <IconChevronUp />
-    </SelectPrimitive.ScrollUpArrow>
+    </SelectPrimitive.SelectScrollUpArrow>
   );
 }
 
 function SelectScrollDownButton({
   className,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
+}: React.ComponentProps<typeof SelectPrimitive.SelectScrollDownArrow>) {
   return (
-    <SelectPrimitive.ScrollDownArrow
+    <SelectPrimitive.SelectScrollDownArrow
       data-slot="select-scroll-down-button"
       className={cn(selectScrollDownClasses, className)}
       {...props}
     >
       <IconChevronDown />
-    </SelectPrimitive.ScrollDownArrow>
+    </SelectPrimitive.SelectScrollDownArrow>
   );
 }
 

@@ -16,6 +16,7 @@ import {
 } from "@omnisuite/ui/components/dropdown-menu";
 import { Button } from "@omnisuite/ui/components/button";
 import { useState } from "react";
+
 function MenuDemo({ example }: { example: "Default" | "Open" | "Choices" | "Nested" }) {
   const [pinned, setPinned] = useState(true);
   const [sort, setSort] = useState("name");
@@ -35,7 +36,7 @@ function MenuDemo({ example }: { example: "Default" | "Open" | "Choices" | "Nest
             </DropdownMenuSub>
           ) : example === "Choices" ? (
             <>
-              <DropdownMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
+              <DropdownMenuCheckboxItem value="pinned" checked={pinned} onCheckedChange={setPinned}>
                 Pinned
               </DropdownMenuCheckboxItem>
               <DropdownMenuSeparator />
@@ -62,6 +63,7 @@ function MenuDemo({ example }: { example: "Default" | "Open" | "Choices" | "Nest
     </div>
   );
 }
+
 const meta = {
   parameters: { docs: { story: { inline: false, height: "320px" } } },
   title: "React/Components/Dropdown menu",

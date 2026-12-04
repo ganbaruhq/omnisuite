@@ -94,13 +94,11 @@ export function ShadcnValueSelector({
         multiple
         value={selectedValues}
         onValueChange={onChange}
-        disabled={disabled}
+        disabled={disabled ?? false}
       >
-        <SelectTrigger data-testid={testID} className={className} title={title}>
+        <SelectTrigger data-testid={testID} className={className ?? ""} title={title}>
           <SelectValue>
-            {(selected: string[]) =>
-              selected.length === 0 ? "Select values" : `${selected.length} selected`
-            }
+            {selectedValues.length === 0 ? "Select values" : `${selectedValues.length} selected`}
           </SelectValue>
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>
@@ -118,9 +116,9 @@ export function ShadcnValueSelector({
       onValueChange={(nextValue) => {
         if (nextValue !== null) onChange(nextValue);
       }}
-      disabled={disabled}
+      disabled={disabled ?? false}
     >
-      <SelectTrigger data-testid={testID} className={className} title={title}>
+      <SelectTrigger data-testid={testID} className={className ?? ""} title={title}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="start" alignItemWithTrigger={false}>

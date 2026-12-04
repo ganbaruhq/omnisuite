@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
+import * as SheetPrimitive from "@ui-sdk/react/dialog";
 import { cn } from "cn";
 import {
   sheetOverlayClasses,
@@ -15,25 +15,24 @@ import { textVariants } from "@omnisuite/ui/components/text";
 import { Button } from "@omnisuite/ui/components/button";
 import { IconX } from "@tabler/icons-react";
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
+  return <SheetPrimitive.Dialog data-slot="sheet" {...props} />;
 }
 
-function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
+function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
+  return <SheetPrimitive.DialogTrigger data-slot="sheet-trigger" {...props} />;
 }
 
-function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
+function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.DialogClose>) {
+  return <SheetPrimitive.DialogClose data-slot="sheet-close" {...props} />;
 }
 
-function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
-}
-
-function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+function SheetOverlay({
+  className,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogBackdrop>) {
   return (
-    <SheetPrimitive.Backdrop
+    <SheetPrimitive.DialogBackdrop
       data-slot="sheet-overlay"
       className={cn(sheetOverlayClasses, className)}
       {...props}
@@ -47,14 +46,16 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   ...props
-}: SheetPrimitive.Popup.Props & {
+}: Omit<React.ComponentProps<typeof SheetPrimitive.DialogContent>, "children"> & {
+  children?: React.ReactNode;
+} & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
   return (
-    <SheetPortal>
+    <>
       <SheetOverlay />
-      <SheetPrimitive.Popup
+      <SheetPrimitive.DialogContent
         data-slot="sheet-content"
         data-side={side}
         className={cn(sheetContentClasses, sheetContentScrollClasses, className)}
@@ -62,16 +63,16 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close
+          <SheetPrimitive.DialogClose
             data-slot="sheet-close"
             render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
           >
             <IconX />
             <span className="sr-only">Close</span>
-          </SheetPrimitive.Close>
+          </SheetPrimitive.DialogClose>
         )}
-      </SheetPrimitive.Popup>
-    </SheetPortal>
+      </SheetPrimitive.DialogContent>
+    </>
   );
 }
 
@@ -83,9 +84,12 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn(sheetFooterClasses, className)} {...props} />;
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+function SheetTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogTitle>) {
   return (
-    <SheetPrimitive.Title
+    <SheetPrimitive.DialogTitle
       data-slot="sheet-title"
       className={cn(textVariants({ variant: "heading" }), className)}
       {...props}
@@ -93,9 +97,12 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   );
 }
 
-function SheetDescription({ className, ...props }: SheetPrimitive.Description.Props) {
+function SheetDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogDescription>) {
   return (
-    <SheetPrimitive.Description
+    <SheetPrimitive.DialogDescription
       data-slot="sheet-description"
       className={cn(textVariants({ variant: "secondary" }), className)}
       {...props}

@@ -13,16 +13,16 @@ import {
 } from "@omnisuite/ui/lib/recipes/tag";
 
 import * as React from "react";
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
-import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
+import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
+import { ToggleGroup as ToggleGroupPrimitive } from "@ui-sdk/react/toggle";
 import { IconCheck, IconUser, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import { Avatar, AvatarFallback, AvatarImage } from "@omnisuite/ui/components/avatar";
 
 // Adapted from Untitled UI tags (MIT) https://www.untitledui.com/react/components/tags
-// Untitled builds on React Aria's TagGroup; we build on Base UI instead:
+// Untitled builds on React Aria's TagGroup; we build on UI SDK instead:
 //   selectionMode "none"            → role="list" of static tags
-//   selectionMode "single"/"multiple" → Base UI ToggleGroup (roving focus, aria-pressed)
+//   selectionMode "single"/"multiple" → UI SDK ToggleGroup (roving focus, aria-pressed)
 // Leading content is composed, not configured: put a `TagAvatar` or `StatusDot`
 // before the label and a `TagCount` after it. Padding adapts via `has-*`.
 //
@@ -78,6 +78,7 @@ function TagGroup({
   disabled = false,
   className,
   children,
+  style = {},
   ...props
 }: TagGroupProps) {
   const [internalValue, setInternalValue] = React.useState<readonly string[]>(defaultValue ?? []);
@@ -99,10 +100,11 @@ function TagGroup({
         <ToggleGroupPrimitive
           data-slot="tag-group"
           multiple={selectionMode === "multiple"}
-          value={value ?? internalValue}
+          value={[...(value ?? internalValue)]}
           onValueChange={handleValueChange}
           disabled={disabled}
           className={groupClassName}
+          style={style}
           {...props}
         >
           {children}
@@ -154,7 +156,7 @@ function Tag({ value, size, disabled, onRemove, className, children, ...props }:
           <TogglePrimitive
             data-slot="tag-toggle"
             id={contentId}
-            value={value}
+            {...(value === undefined ? {} : { value })}
             disabled={isDisabled}
             onKeyDown={(event) => {
               if (event.key === "Backspace" || event.key === "Delete") {

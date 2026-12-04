@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
+import * as AvatarPrimitive from "@ui-sdk/react/avatar";
 import { cn } from "cn";
 import type { VariantProps } from "class-variance-authority";
 import {
@@ -16,11 +16,11 @@ function Avatar({
   className,
   size = "default",
   ...props
-}: AvatarPrimitive.Root.Props & {
+}: React.ComponentProps<typeof AvatarPrimitive.Avatar> & {
   size?: "default" | "sm" | "lg" | "20" | "24" | "32" | "40" | "48" | "56" | "64" | "72" | "80";
 }) {
   return (
-    <AvatarPrimitive.Root
+    <AvatarPrimitive.Avatar
       data-slot="avatar"
       data-size={size}
       className={cn(avatarClasses, className)}
@@ -29,9 +29,12 @@ function Avatar({
   );
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+function AvatarImage({
+  className,
+  ...props
+}: React.ComponentProps<typeof AvatarPrimitive.AvatarImage>) {
   return (
-    <AvatarPrimitive.Image
+    <AvatarPrimitive.AvatarImage
       data-slot="avatar-image"
       className={cn(avatarImageClasses, className)}
       {...props}
@@ -44,9 +47,11 @@ function AvatarFallback({
   className,
   color = "gray",
   ...props
-}: AvatarPrimitive.Fallback.Props & VariantProps<typeof avatarFallbackVariants>) {
+}: Omit<React.ComponentProps<typeof AvatarPrimitive.AvatarFallback>, "children"> & {
+  children?: React.ReactNode;
+} & VariantProps<typeof avatarFallbackVariants>) {
   return (
-    <AvatarPrimitive.Fallback
+    <AvatarPrimitive.AvatarFallback
       data-slot="avatar-fallback"
       data-color={color}
       className={cn(avatarFallbackVariants({ color }), className)}
@@ -70,7 +75,7 @@ function AvatarFallback({
           <circle cx="40" cy="32" r="16" fill="var(--color-avatar-placeholder)" fillOpacity="0.9" />
         </svg>
       )}
-    </AvatarPrimitive.Fallback>
+    </AvatarPrimitive.AvatarFallback>
   );
 }
 

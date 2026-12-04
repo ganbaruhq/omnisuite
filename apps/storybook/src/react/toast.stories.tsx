@@ -26,11 +26,11 @@ export const Default: Story = {
     <Button
       variant="outline"
       onClick={() =>
-        toast.add({
+        toast({
           title: "A new update is ready",
           description: "Explore the latest workspace tools and faster exports.",
           data: { variant: "icon", icon: <IconCube /> },
-          actionProps: { children: "View update" },
+          action: { label: "View update" },
         })
       }
     >
@@ -44,7 +44,7 @@ export const Avatar: Story = {
     <Button
       variant="outline"
       onClick={() =>
-        toast.add({
+        toast({
           title: "Alex Morgan",
           description: "The collection is ready for your review. Let me know what you think!",
           data: {
@@ -56,7 +56,7 @@ export const Avatar: Story = {
             },
             date: "2 mins ago",
           },
-          actionProps: { children: "View collection" },
+          action: { label: "View collection" },
         })
       }
     >
@@ -72,7 +72,7 @@ export const Types: Story = {
         <Button
           key={type}
           variant="outline"
-          onClick={() => toast.add({ type, title: `${type} toast`, description: "Sync finished." })}
+          onClick={() => toast({ type, title: `${type} toast`, description: "Sync finished." })}
         >
           {type}
         </Button>
@@ -86,9 +86,12 @@ export const WithAction: Story = {
     <Button
       variant="outline"
       onClick={() => {
-        const id = toast.add({
+        toast({
           title: "Collection archived",
-          actionProps: { children: "Undo", onClick: () => toast.close(id) },
+          action: {
+            label: "Undo",
+            onAction: () => {},
+          },
         });
       }}
     >

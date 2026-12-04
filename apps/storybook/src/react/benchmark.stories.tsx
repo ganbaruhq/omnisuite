@@ -146,7 +146,7 @@ function Workspace({
               if (nameErrors(name).length > 0 || descriptionErrors(description).length > 0) return;
               setCreated(created + 1);
               setOpen(false);
-              toast.add({
+              toast({
                 type: "success",
                 title: "Collection created",
                 description: `“${name}” is visible to ${visibilityLabel(visibility).toLowerCase()}.`,
@@ -217,7 +217,11 @@ function Workspace({
                 />
               </Field>
               <Field orientation="horizontal">
-                <Checkbox id="collection-notify" checked={notify} onCheckedChange={setNotify} />
+                <Checkbox
+                  id="collection-notify"
+                  checked={notify}
+                  onCheckedChange={(checked) => setNotify(checked === true)}
+                />
                 <FieldLabel htmlFor="collection-notify">Notify members</FieldLabel>
               </Field>
             </FieldGroup>

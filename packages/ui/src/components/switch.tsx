@@ -1,4 +1,5 @@
-import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
+import * as React from "react";
+import * as SwitchPrimitive from "@ui-sdk/react/switch";
 import { cn } from "cn";
 import { switchClasses, switchThumbClasses } from "@omnisuite/ui/lib/recipes/switch";
 
@@ -6,18 +7,18 @@ function Switch({
   className,
   size = "default",
   ...props
-}: SwitchPrimitive.Root.Props & {
+}: React.ComponentProps<typeof SwitchPrimitive.Switch> & {
   size?: "sm" | "default";
 }) {
   return (
-    <SwitchPrimitive.Root
+    <SwitchPrimitive.Switch
       data-slot="switch"
       data-size={size}
       className={cn(switchClasses, className)}
       {...props}
     >
-      <SwitchPrimitive.Thumb data-slot="switch-thumb" className={switchThumbClasses} />
-    </SwitchPrimitive.Root>
+      <SwitchPrimitive.SwitchThumb data-slot="switch-thumb" className={switchThumbClasses} />
+    </SwitchPrimitive.Switch>
   );
 }
 

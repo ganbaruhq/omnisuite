@@ -3,7 +3,7 @@ export const comboboxTriggerClasses = "[&_svg:not([class*='size-'])]:size-3.5";
 export const comboboxTriggerIconClasses = "pointer-events-none size-3.5 text-muted-foreground";
 
 export const comboboxTriggerButtonClasses =
-  "group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent";
+  "group-has-[:is([data-slot=combobox-clear],[data-omnisuite-slot=combobox-clear])]/input-group:hidden data-pressed:bg-transparent";
 
 export const comboboxPositionerClasses = "isolate z-50";
 
@@ -30,7 +30,7 @@ export const comboboxChipsClasses =
   "flex min-h-8 cursor-text flex-wrap content-start items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding p-1.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40";
 
 export const comboboxChipClasses =
-  "flex h-4.5 w-fit cursor-default items-center justify-center gap-1 rounded-[calc(var(--radius-sm)-2px)] bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground outline-none focus-visible:bg-muted-foreground/20 focus-visible:ring-2 focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0";
+  "flex h-4.5 w-fit cursor-default items-center justify-center gap-1 rounded-[calc(var(--radius-sm)-2px)] bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground outline-none focus-visible:bg-muted-foreground/20 focus-visible:ring-2 focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[:is([data-slot=combobox-chip-remove],[data-omnisuite-slot=combobox-chip-remove])]:pr-0";
 
 export const comboboxChipRemoveClasses = "-ml-1 size-4 opacity-50 hover:opacity-100";
 

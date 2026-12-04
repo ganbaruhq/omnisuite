@@ -2,6 +2,12 @@ packages:
   - apps/*
   - packages/*
 
+minimumReleaseAgeExclude:
+  - "@ui-sdk/core@0.1.0-beta.24"
+  - "@ui-sdk/react@0.1.0-beta.24"
+  - "@shadcn/registry@0.3.0"
+  - "shadcn@4.24.0"
+
 # Packages declare explicit ranges, not `catalog:`: the platform repo consumes this repo as a git
 # submodule inside its own workspace, where this repo's catalog does not exist.
 

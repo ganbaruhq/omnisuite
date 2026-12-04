@@ -41,7 +41,7 @@ export const Invalid: Story = {
 export const Indeterminate: Story = {
   render: () => (
     <label className="flex items-center gap-2 text-sm">
-      <Checkbox aria-label="Notify members" indeterminate />
+      <Checkbox aria-label="Notify members" checked="indeterminate" />
       Notify members
     </label>
   ),

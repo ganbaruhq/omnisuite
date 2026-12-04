@@ -11,7 +11,6 @@ import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
-  ComboboxItem,
   ComboboxList,
   ComboboxValue,
   useComboboxAnchor,
@@ -168,44 +167,45 @@ function KitchenSinkForm() {
             </Field>
             <Field>
               <FieldLabel htmlFor="form-tz">Timezone · Combobox</FieldLabel>
-              <Combobox items={TIMEZONES} defaultValue={TIMEZONES[0]}>
+              <Combobox items={TIMEZONES} defaultValue="Asia/Ho_Chi_Minh">
                 <ComboboxInput id="form-tz" name="timezone" placeholder="Search timezone" />
                 <ComboboxContent>
                   <ComboboxEmpty>No timezone found.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(tz: string) => (
-                      <ComboboxItem key={tz} value={tz}>
-                        {tz}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
+                  <ComboboxList />
                 </ComboboxContent>
               </Combobox>
             </Field>
             <Field>
               <FieldLabel htmlFor="form-teams">Teams · Combobox multiple</FieldLabel>
-              <Combobox multiple autoHighlight items={TEAMS} defaultValue={[TEAMS[0], TEAMS[1]]}>
+              <Combobox
+                multiple
+                autoHighlight
+                items={TEAMS}
+                defaultValue={["Design", "Engineering"]}
+              >
                 <ComboboxChips ref={teamsAnchor}>
                   <ComboboxValue>
-                    {(values: string[]) => (
-                      <>
-                        {values.map((value) => (
-                          <ComboboxChip key={value}>{value}</ComboboxChip>
-                        ))}
-                        <ComboboxChipsInput id="form-teams" placeholder="Add team" />
-                      </>
-                    )}
+                    {({ value }) =>
+                      (Array.isArray(value)
+                        ? value.filter((item): item is string => typeof item === "string")
+                        : []
+                      ).map((team) => (
+                        <ComboboxChip key={team} value={team}>
+                          {team}
+                        </ComboboxChip>
+                      ))
+                    }
                   </ComboboxValue>
+                  <ComboboxChipsInput id="form-teams" placeholder="Add team" />
                 </ComboboxChips>
-                <ComboboxContent anchor={teamsAnchor}>
+                <ComboboxContent
+                  anchor={{
+                    getBoundingClientRect: () =>
+                      teamsAnchor.current?.getBoundingClientRect() ?? new DOMRect(),
+                  }}
+                >
                   <ComboboxEmpty>No teams found.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(team: string) => (
-                      <ComboboxItem key={team} value={team}>
-                        {team}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
+                  <ComboboxList />
                 </ComboboxContent>
               </Combobox>
             </Field>
@@ -392,17 +392,11 @@ function ControlSizeRows() {
             <NativeSelectOption value="en">English</NativeSelectOption>
             <NativeSelectOption value="vi">Tiếng Việt</NativeSelectOption>
           </NativeSelect>
-          <Combobox items={TIMEZONES} defaultValue={TIMEZONES[0]}>
+          <Combobox items={TIMEZONES} defaultValue="Asia/Ho_Chi_Minh">
             <ComboboxInput size={size} aria-label={`Combobox ${size}`} className="w-44" />
             <ComboboxContent>
               <ComboboxEmpty>No timezone found.</ComboboxEmpty>
-              <ComboboxList>
-                {(zone: string) => (
-                  <ComboboxItem key={zone} value={zone}>
-                    {zone}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
+              <ComboboxList />
             </ComboboxContent>
           </Combobox>
           <Toggle size={size} variant="outline" aria-label={`Toggle ${size}`}>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import type { VariantProps } from "class-variance-authority";
 import { buttonVariants } from "@omnisuite/ui/lib/recipes/button";
 import { cn } from "cn";
@@ -19,8 +19,11 @@ const DEFAULT_LABELS: Record<ActionStatus, string> = {
   error: "Try again",
 };
 
-type ButtonProps = ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & {
+type ButtonProps = Omit<React.ComponentProps<typeof ButtonPrimitive>, "children" | "className"> & {
+  children?: React.ReactNode;
+  "data-slot"?: string;
+  className?: string | undefined;
+} & VariantProps<typeof buttonVariants> & {
     /** Shorthand for status="pending". */
     loading?: boolean;
     /** Async state: shows an icon slot and morphs the label. Needs string children. */
@@ -117,7 +120,7 @@ function StatusButtonContent({
   );
 }
 
-type ButtonBaseProps = Omit<ButtonProps, "variant"> & {
+type ButtonBaseProps = Omit<ButtonProps, "variant" | "className"> & {
   /** Resolved variant classes (from a cva recipe, className already merged). */
   styles: string;
 };
@@ -128,6 +131,7 @@ type ButtonBaseProps = Omit<ButtonProps, "variant"> & {
  */
 function ButtonBase({
   styles,
+  "data-slot": slot = "button",
   size = "default",
   loading,
   status,
@@ -139,7 +143,7 @@ function ButtonBase({
   ...props
 }: ButtonBaseProps) {
   const reduced = useInteractionReducedMotion();
-  const ref = React.useRef<HTMLElement | null>(null);
+  const ref = React.useRef<HTMLButtonElement | null>(null);
   const current: ActionStatus = status ?? (loading ? "pending" : "idle");
   const isAsync = status !== undefined || loading !== undefined;
 
@@ -168,9 +172,9 @@ function ButtonBase({
   return (
     <ButtonPrimitive
       ref={ref}
-      data-slot="button"
+      data-omnisuite-slot={slot}
       data-size={size}
-      disabled={disabled}
+      disabled={disabled ?? false}
       aria-busy={busy || undefined}
       className={cn(
         styles,

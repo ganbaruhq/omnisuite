@@ -20,12 +20,12 @@ export function ShadcnShiftActions({
   ruleOrGroup: _ruleOrGroup,
 }: ShiftActionsProps): React.JSX.Element {
   return (
-    <div data-testid={testID} className={className}>
+    <div data-testid={testID} className={className ?? ""}>
       <Button
         type="button"
         variant="ghost"
         size="icon-xs"
-        disabled={disabled || shiftUpDisabled}
+        disabled={Boolean(disabled || shiftUpDisabled)}
         onClick={shiftUp}
         title={titles?.shiftUp}
       >
@@ -35,7 +35,7 @@ export function ShadcnShiftActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        disabled={disabled || shiftDownDisabled}
+        disabled={Boolean(disabled || shiftDownDisabled)}
         onClick={shiftDown}
         title={titles?.shiftDown}
       >
@@ -44,3 +44,4 @@ export function ShadcnShiftActions({
     </div>
   );
 }
+import type * as React from "react";

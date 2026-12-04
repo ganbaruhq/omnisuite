@@ -1,6 +1,7 @@
 "use client";
+import * as React from "react";
 
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { toggleVariants } from "@omnisuite/ui/lib/recipes/toggle";
@@ -10,7 +11,7 @@ function Toggle({
   variant = "default",
   size = "default",
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<typeof TogglePrimitive> & VariantProps<typeof toggleVariants>) {
   return (
     <TogglePrimitive
       data-slot="toggle"

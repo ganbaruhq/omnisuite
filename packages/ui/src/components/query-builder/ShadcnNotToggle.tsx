@@ -39,7 +39,7 @@ export function ShadcnNotToggle({
         data-testid={testID}
         title={title}
         checked={Boolean(checked)}
-        disabled={disabled}
+        disabled={disabled ?? false}
         onCheckedChange={handleOnChange}
       />
       <FieldLabel htmlFor={id}>{label}</FieldLabel>

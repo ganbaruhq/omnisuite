@@ -6,8 +6,7 @@ import {
 } from "@omnisuite/ui/lib/recipes/badge";
 import type * as React from "react";
 import { IconX } from "@tabler/icons-react";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps, renderElement, type PartProps } from "@ui-sdk/react/primitive";
 import type { VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
@@ -29,8 +28,9 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 type BadgeColor = NonNullable<VariantProps<typeof badgeVariants>["color"]>;
 type BadgeSize = NonNullable<VariantProps<typeof badgeVariants>["size"]>;
 
-interface BadgeProps extends Omit<useRender.ComponentProps<"span">, "color"> {
+interface BadgeProps extends Omit<PartProps<"span">, "color"> {
   /** `pill-color` is fully rounded, `color` a rounded rectangle, `modern` white with a shadow. */
+  children?: React.ReactNode;
   variant?: BadgeVariant | undefined;
   color?: BadgeColor | undefined;
   size?: BadgeSize | undefined;
@@ -52,11 +52,7 @@ function Badge({
     className: cn(badgeVariants({ variant, color, size }), className),
   };
 
-  return useRender({
-    defaultTagName: "span",
-    render,
-    props: mergeProps<"span">(defaultProps, props),
-  });
+  return renderElement("span", mergeProps(mergeProps(defaultProps, props), {}), render);
 }
 
 /** Leading dot in the badge's colour (500 shade). Decorative: the label carries the meaning. */

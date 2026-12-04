@@ -7,8 +7,7 @@ import {
   breadcrumbEllipsisClasses,
 } from "@omnisuite/ui/lib/recipes/breadcrumb";
 import * as React from "react";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps, renderElement, type PartProps } from "@ui-sdk/react/primitive";
 import { cn } from "cn";
 import { IconChevronRight, IconDots } from "@tabler/icons-react";
 
@@ -38,20 +37,18 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
-function BreadcrumbLink({ className, render, ...props }: useRender.ComponentProps<"a">) {
-  return useRender({
-    defaultTagName: "a",
-    props: mergeProps<"a">(
+function BreadcrumbLink({ className, render, ...props }: PartProps<"a">) {
+  return renderElement(
+    "a",
+    mergeProps(
       {
         className: cn(...breadcrumbLinkClasses, className),
       },
       props,
+      { "data-slot": "breadcrumb-link" },
     ),
     render,
-    state: {
-      slot: "breadcrumb-link",
-    },
-  });
+  );
 }
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
