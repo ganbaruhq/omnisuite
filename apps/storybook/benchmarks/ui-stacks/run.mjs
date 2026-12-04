@@ -233,7 +233,9 @@ async function overlayActions(page, repetitions) {
 async function keyboardChecks(page) {
   await page.locator("#dialog-trigger").focus();
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => String(document.getElementById("dialog-state")?.textContent) === "open");
+  await page.waitForFunction(
+    () => String(document.getElementById("dialog-state")?.textContent) === "open",
+  );
   await page.keyboard.press("Escape");
   await page.waitForFunction(
     () =>
@@ -242,7 +244,9 @@ async function keyboardChecks(page) {
   );
   await page.getByRole("combobox", { name: "Workspace role" }).focus();
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => String(document.getElementById("select-state")?.textContent) === "open");
+  await page.waitForFunction(
+    () => String(document.getElementById("select-state")?.textContent) === "open",
+  );
   await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
   await page.waitForFunction(
