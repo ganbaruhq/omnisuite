@@ -357,6 +357,7 @@ async function profile(stack, count, scenario) {
               ? document.querySelector('[data-slot="select-trigger"][aria-label="Workspace role"]')
               : document.getElementById(id);
           if (!(element instanceof HTMLElement)) throw new Error("Missing " + id);
+          element.focus();
           element.dispatchEvent(
             new PointerEvent("pointerdown", {
               bubbles: true,
