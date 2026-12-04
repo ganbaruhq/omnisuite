@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { Button } from "@omnisuite/ui/components/button";
 import { Checkbox } from "@omnisuite/ui/components/checkbox";
 import { Input } from "@omnisuite/ui/components/input";
@@ -26,11 +26,42 @@ import {
   SelectGroup,
   SelectItem,
 } from "@omnisuite/ui/components/select";
-import { choices, seedRows, type MountOptions } from "./shared";
+import { choices, seedRows, type MountOptions, type Row } from "./shared";
+
+const FormRow = memo(function FormRow({
+  row,
+  rename,
+  check,
+}: {
+  row: Row;
+  rename: (id: number, name: string) => void;
+  check: (id: number, checked: boolean) => void;
+}) {
+  return (
+    <div data-row={row.id} className="flex items-center gap-3">
+      <Checkbox
+        aria-label={`Select ${row.id}`}
+        checked={row.checked}
+        onCheckedChange={(checked) => check(row.id, checked === true)}
+      />
+      <Input
+        aria-label={`Name ${row.id}`}
+        value={row.name}
+        onChange={(event) => rename(row.id, event.target.value)}
+      />
+    </div>
+  );
+});
 
 function Form({ count }: { count: number }) {
   const [revision, setRevision] = useState(0);
   const [rows, setRows] = useState(() => seedRows(count));
+  const rename = useCallback((id: number, name: string) => {
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, name } : row)));
+  }, []);
+  const check = useCallback((id: number, checked: boolean) => {
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, checked } : row)));
+  }, []);
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-3 p-6">
       <h1 className="text-xl font-semibold">Collections</h1>
@@ -59,27 +90,7 @@ function Form({ count }: { count: number }) {
       </output>
       <div className="flex flex-col gap-2">
         {rows.map((row) => (
-          <div key={row.id} data-row={row.id} className="flex items-center gap-3">
-            <Checkbox
-              aria-label={`Select ${row.id}`}
-              checked={row.checked}
-              onCheckedChange={(checked) => {
-                setRows(
-                  rows.map((item) =>
-                    item.id === row.id ? { ...item, checked: checked === true } : item,
-                  ),
-                );
-              }}
-            />
-            <Input
-              aria-label={`Name ${row.id}`}
-              value={row.name}
-              onChange={(event) => {
-                const name = event.target.value;
-                setRows(rows.map((item) => (item.id === row.id ? { ...item, name } : item)));
-              }}
-            />
-          </div>
+          <FormRow key={row.id} row={row} rename={rename} check={check} />
         ))}
       </div>
     </main>

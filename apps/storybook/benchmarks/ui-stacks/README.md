@@ -2,6 +2,8 @@
 
 Protocol v2 compares OmniSuite's styled React components backed by UI SDK with equivalent styled Effect UI components mounted through a React effect host. Both use production builds, identical controlled data/theme/layout, and matching checkbox indicator lifecycles.
 
+React form rows are memoized with stable rename/check callbacks and functional state updates. A single-field edit maps the same complete row array on both sides, but React skips unchanged row components instead of rerendering every UI SDK control. Bulk updates replace every row and still update all controls. Full-tree React rerendering is an untuned diagnostic baseline, not the final adoption comparison.
+
 ## Coverage
 
 | Surface                          | Workload                                                  | Checks                                                               |
@@ -64,7 +66,7 @@ Every input/checkbox is checked after single-row and bulk operations. Browser ex
 
 ## Memory and bundles
 
-Memory measures retained **JavaScript heap** after forced GC, with DOM/listener counters. Both samples are unmounted in the same page; baseline already includes a complete lifecycle. This excludes native/rendering/GPU/total-browser memory. A noisy positive delta alone does not prove a leak.
+Memory records a forced-GC **JavaScript heap** snapshot while the UI is mounted, plus DOM/listener counters. Cleanup observations compare an unmounted baseline with an unmounted final snapshot in the same page after repeated verified cycles; baseline already includes a complete lifecycle. Mounted heap includes loaded code and page/harness state. These observations exclude native/rendering/GPU/total-browser memory. A noisy positive cleanup delta alone does not prove a leak.
 
 Manifest traversal starts from each dedicated entry. `initialJavascript` follows static imports; `reachableJavascript` also follows optional dynamic feature imports. CSS and emitted assets are separate; shared chunks count once per entry. Gzip is a per-file compression estimate, not this server's wire encoding. Font subsets load lazily: emitted footprint is not actual transfer. Actual startup resource transfer/encoded sizes are separate. Both entries include representative form and overlay components, not intrinsic library package sizes.
 

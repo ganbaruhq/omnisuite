@@ -269,13 +269,14 @@ async function lifecycle(page, cycles) {
 }
 
 async function retainedMemory(page, client, cycles) {
-  await page.evaluate(() => window.uiStacksBenchmark.unmount());
   const collect = async () => {
     await client.send("HeapProfiler.collectGarbage");
     const heap = await client.send("Runtime.getHeapUsage");
     const dom = await client.send("Memory.getDOMCounters");
     return { usedJsHeapBytes: heap.usedSize, totalJsHeapBytes: heap.totalSize, ...dom };
   };
+  const mounted = await collect();
+  await page.evaluate(() => window.uiStacksBenchmark.unmount());
   const before = await collect();
   for (let index = 0; index < cycles; index++) {
     await page.evaluate(async () => {
@@ -286,6 +287,7 @@ async function retainedMemory(page, client, cycles) {
   const after = await collect();
   return {
     cycles,
+    mounted,
     before,
     after,
     retainedJsHeapDeltaBytes: after.usedJsHeapBytes - before.usedJsHeapBytes,
@@ -525,6 +527,7 @@ function summarize(items) {
         unmountDomMs: stats(
           group.map((item) => median(item.lifecycle.unmounts.map((sample) => sample.domMs))),
         ),
+        mountedJsHeapBytes: stats(group.map((item) => item.memory.mounted.usedJsHeapBytes)),
         retainedJsHeapDeltaBytes: stats(group.map((item) => item.memory.retainedJsHeapDeltaBytes)),
         domNodeDelta: stats(group.map((item) => item.memory.domNodeDelta)),
       };
@@ -580,6 +583,7 @@ try {
         reducedMotion: "reduce",
         coldBrowserCache: true,
         cpuThrottleRate: cpuRate,
+        reactRowMemoization: true,
         decisionThresholdPercent: 20,
         profilesExcludedFromTiming: true,
       },
