@@ -13,6 +13,8 @@ const output =
     ? "/tmp/omnisuite-ui-stacks-expanded-smoke.json"
     : "/tmp/omnisuite-ui-stacks-expanded.json");
 const counts = (process.env.BENCH_ROWS ?? "50,500").split(",").map(Number);
+const surfaces = (process.env.BENCH_SURFACES ?? "form,overlays").split(",");
+const cssMotionDisabled = process.env.BENCH_DISABLE_CSS_MOTION === "1";
 const runs = smoke ? 1 : Number(process.env.BENCH_RUNS ?? 7);
 const actions = smoke ? 2 : Number(process.env.BENCH_ACTIONS ?? 10);
 const lifecycleCycles = smoke ? 1 : Number(process.env.BENCH_LIFECYCLES ?? 3);
@@ -21,6 +23,9 @@ const profilesEnabled =
   (!smoke || process.env.BENCH_PROFILE_SMOKE === "1") && process.env.BENCH_PROFILES !== "0";
 const cpuRate = Number(process.env.BENCH_CPU_RATE ?? 1);
 if (
+  surfaces.length === 0 ||
+  surfaces.some((surface) => !["form", "overlays"].includes(surface)) ||
+  new Set(surfaces).size !== surfaces.length ||
   counts.some((count) => !Number.isSafeInteger(count) || count < 1 || count > 1000) ||
   [runs, actions, lifecycleCycles, memoryCycles].some(
     (value) => !Number.isSafeInteger(value) || value < 1,
@@ -149,6 +154,25 @@ async function openCase(stack, count, surface, cold = true) {
     viewport: { width: 1280, height: 900 },
     reducedMotion: "reduce",
   });
+  if (cssMotionDisabled) {
+    await context.addInitScript(() => {
+      const install = () => {
+        if (!document.documentElement) return false;
+        const style = document.createElement("style");
+        style.id = "benchmark-disable-css-motion";
+        style.textContent =
+          "*,*::before,*::after{animation:none!important;transition:none!important}";
+        document.documentElement.append(style);
+        return true;
+      };
+      if (!install()) {
+        const observer = new MutationObserver(() => {
+          if (install()) observer.disconnect();
+        });
+        observer.observe(document, { childList: true, subtree: true });
+      }
+    });
+  }
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
@@ -661,7 +685,7 @@ try {
   const cases = [
     ...counts.map((count) => ({ count, surface: "form" })),
     { count: 50, surface: "overlays" },
-  ];
+  ].filter((item) => surfaces.includes(item.surface));
   if (!smoke)
     for (const item of cases)
       for (const stack of stacks) await runCase(stack, item.count, item.surface, "warmup");
@@ -676,7 +700,10 @@ try {
       }
   }
   if (profilesEnabled)
-    for (const scenario of ["bulk", "typing", "overlays"])
+    for (const scenario of [
+      ...(surfaces.includes("form") ? ["bulk", "typing"] : []),
+      ...(surfaces.includes("overlays") ? ["overlays"] : []),
+    ])
       for (const stack of stacks) {
         const count = Math.max(...counts);
         profiles[`${stack}:${scenario}`] = await profile(stack, count, scenario);
@@ -696,6 +723,8 @@ try {
       hostAfter: machine(),
       config: {
         counts,
+        surfaces,
+        cssMotionDisabled,
         runs,
         actionsPerKind: actions,
         lifecycleCycles,
@@ -717,6 +746,7 @@ try {
         "Memory is forced-GC retained JS heap, not total/native memory; delta alone does not prove a leak",
         "CPU throttle is a browser simulation, not a mobile device measurement",
         "SSR and hydration unsupported for matched Effect-in-React path",
+        "CSS motion control disables CSS animations/transitions only, not Web Animations API or JavaScript lifecycle delays",
       ],
     },
     bundles,

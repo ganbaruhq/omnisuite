@@ -37,19 +37,23 @@ BENCH_OUTPUT=/tmp/omnisuite-ui-stacks-ubuntu-01.json node benchmarks/ui-stacks/r
 
 Requires existing Storybook Playwright and Chromium; no extra dependencies. Browse `/react.html` or `/effect.html` with `?count=500&surface=form` or `?surface=overlays`.
 
-| Variable              | Default                                  | Meaning                                                                                    |
-| --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `BENCH_URL`           | `http://127.0.0.1:4178`                  | Built preview origin                                                                       |
-| `BENCH_OUTPUT`        | `/tmp/omnisuite-ui-stacks-expanded.json` | Artifact; smoke uses a separate default                                                    |
-| `BENCH_ROWS`          | `50,500`                                 | Comma-separated form sizes                                                                 |
-| `BENCH_RUNS`          | `7`                                      | Trials/stack/surface; measured runs require at least five                                  |
-| `BENCH_ACTIONS`       | `10`                                     | Repetitions/kind/trial                                                                     |
-| `BENCH_LIFECYCLES`    | `3`                                      | Verified remount cycles/trial                                                              |
-| `BENCH_MEMORY_CYCLES` | `10`                                     | Verified cycles between forced-GC samples                                                  |
-| `BENCH_CPU_RATE`      | `1`                                      | CDP slowdown; `4` is simulation, not a mobile result                                       |
-| `BENCH_PROFILES`      | enabled                                  | Set `0` to omit separate profiles                                                          |
-| `BENCH_SMOKE`         | disabled                                 | Set `1`: one correctness trial, two actions/kind, reduced cycles; not performance evidence |
-| `BENCH_PROFILE_SMOKE` | disabled                                 | With smoke, validate profile paths using two repetitions                                   |
+| Variable                   | Default                                  | Meaning                                                                                    |
+| -------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `BENCH_URL`                | `http://127.0.0.1:4178`                  | Built preview origin                                                                       |
+| `BENCH_OUTPUT`             | `/tmp/omnisuite-ui-stacks-expanded.json` | Artifact; smoke uses a separate default                                                    |
+| `BENCH_SURFACES`           | `form,overlays`                          | Comma-separated surface filter; `overlays` runs overlay-only trials/profiles               |
+| `BENCH_DISABLE_CSS_MOTION` | disabled                                 | Set `1` to inject universal CSS animation/transition overrides before entry execution      |
+| `BENCH_ROWS`               | `50,500`                                 | Comma-separated form sizes                                                                 |
+| `BENCH_RUNS`               | `7`                                      | Trials/stack/surface; measured runs require at least five                                  |
+| `BENCH_ACTIONS`            | `10`                                     | Repetitions/kind/trial                                                                     |
+| `BENCH_LIFECYCLES`         | `3`                                      | Verified remount cycles/trial                                                              |
+| `BENCH_MEMORY_CYCLES`      | `10`                                     | Verified cycles between forced-GC samples                                                  |
+| `BENCH_CPU_RATE`           | `1`                                      | CDP slowdown; `4` is simulation, not a mobile result                                       |
+| `BENCH_PROFILES`           | enabled                                  | Set `0` to omit separate profiles                                                          |
+| `BENCH_SMOKE`              | disabled                                 | Set `1`: one correctness trial, two actions/kind, reduced cycles; not performance evidence |
+| `BENCH_PROFILE_SMOKE`      | disabled                                 | With smoke, validate profile paths using two repetitions                                   |
+
+For an overlay control that isolates CSS motion configuration, use `BENCH_SURFACES=overlays BENCH_DISABLE_CSS_MOTION=1 BENCH_PROFILES=0`. This disables CSS animations/transitions only; it does not disable Web Animations API effects or JavaScript lifecycle delays. Keep these results separate from default runs. Metadata records `surfaces` and `cssMotionDisabled`.
 
 One warmup per stack/surface is discarded; pair order alternates across seven trials. Every trial uses a fresh context. Keep the host quiet and record unavoidable background work. Metadata records CPU, OS, load, RAM, browser, Node and resolved package versions.
 
