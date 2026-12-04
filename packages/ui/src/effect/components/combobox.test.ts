@@ -185,7 +185,10 @@ const styledElements = (html: string) =>
       .replaceAll("&amp;", "&");
     if (className === undefined) return [];
     const data = ["data-slot", "data-align", "data-size", "data-chips"]
-      .map((name) => `${name}=${attr(name)}`)
+      .map(
+        (name) =>
+          `${name}=${name === "data-slot" ? (attr("data-omnisuite-slot") ?? attr(name)) : attr(name)}`,
+      )
       .join(" ");
     return [`${tag} ${data}: ${className.split(" ").toSorted().join(" ")}`];
   });
@@ -256,7 +259,7 @@ it("Combobox chips match React's and mark the popup with data-chips", async () =
     e(
       ReactCombobox,
       { items: ["Design"], multiple: true, defaultValue: ["Design"] },
-      e(ComboboxChips, null, e(ComboboxChip, null, "Design"), e(ComboboxChipsInput)),
+      e(ComboboxChips, null, e(ComboboxChip, { value: "Design" }, "Design"), e(ComboboxChipsInput)),
     ),
   );
   // React draws the popup in a portal, which a static render leaves out.

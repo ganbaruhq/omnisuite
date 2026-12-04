@@ -1,8 +1,6 @@
 import * as React from "react";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { Radio as RadioPrimitive } from "@base-ui/react/radio";
-import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
-import { useRender } from "@base-ui/react/use-render";
+import { Radio as RadioPrimitive, RadioGroup as RadioGroupPrimitive } from "@ui-sdk/react/radio";
+import { mergeProps, renderElement, type PartProps } from "@ui-sdk/react/primitive";
 import { cn } from "cn";
 import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import {
@@ -17,7 +15,7 @@ import {
  *
  * - one value out of a few: a radio group ({@link SegmentedRadioGroup} is that, ready-made)
  * - another URL or route: `render={<nav />}` around links, the current one `aria-current="page"`
- * - a filter or mode that can be cleared: Base UI's `ToggleGroup` and `Toggle`
+ * - a filter or mode that can be cleared: UI SDK's `ToggleGroup` and `Toggle`
  * - content panels: use `Tabs` instead
  */
 function SegmentedControl({
@@ -26,11 +24,12 @@ function SegmentedControl({
   render,
   size = "default",
   ...props
-}: useRender.ComponentProps<"div"> & { size?: ControlSize }) {
-  return useRender({
-    defaultTagName: "div",
-    render,
-    props: mergeProps<"div">(
+}: Omit<PartProps<"div">, "children"> & { children?: React.ReactNode } & {
+  size?: ControlSize;
+}) {
+  return renderElement(
+    "div",
+    mergeProps(
       {
         "data-slot": "segmented-control",
         "data-size": size,
@@ -44,14 +43,20 @@ function SegmentedControl({
       } as React.ComponentProps<"div">,
       props,
     ),
-  });
+    render,
+  );
 }
 
-function SegmentedControlItem({ className, render, ...props }: useRender.ComponentProps<"button">) {
-  return useRender({
-    defaultTagName: "button",
-    render,
-    props: mergeProps<"button">(
+function SegmentedControlItem({
+  className,
+  render,
+  ...props
+}: Omit<PartProps<"button">, "children"> & {
+  children?: React.ReactNode;
+}) {
+  return renderElement(
+    "button",
+    mergeProps(
       {
         "data-slot": "segmented-control-item",
         className: cn(segmentedControlItemClasses, className),
@@ -59,7 +64,8 @@ function SegmentedControlItem({ className, render, ...props }: useRender.Compone
       } as React.ComponentProps<"button">,
       props,
     ),
-  });
+    render,
+  );
 }
 
 /** A segmented control that picks one value: a radio group, arrow keys and form value included. */
@@ -68,11 +74,13 @@ function SegmentedRadioGroup({
   className,
   children,
   ...props
-}: RadioGroupPrimitive.Props & { size?: ControlSize }) {
+}: Omit<React.ComponentProps<typeof RadioGroupPrimitive>, "children"> & {
+  children?: React.ReactNode;
+} & { size?: ControlSize }) {
   return (
     <SegmentedControl
       size={size}
-      className={typeof className === "string" ? className : undefined}
+      className={typeof className === "string" ? className : ""}
       render={<RadioGroupPrimitive {...props} />}
     >
       {children}
@@ -80,11 +88,17 @@ function SegmentedRadioGroup({
   );
 }
 
-function SegmentedRadio({ className, children, ...props }: RadioPrimitive.Root.Props) {
+function SegmentedRadio({
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof RadioPrimitive>, "children"> & {
+  children?: React.ReactNode;
+}) {
   return (
     <SegmentedControlItem
-      className={typeof className === "string" ? className : undefined}
-      render={<RadioPrimitive.Root {...props} />}
+      className={typeof className === "string" ? className : ""}
+      render={<RadioPrimitive {...props} />}
     >
       {children}
     </SegmentedControlItem>

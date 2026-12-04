@@ -4,7 +4,7 @@ Shared packages published to npm under the `@omnisuite` scope.
 
 | Package                    | What it is                                                        |
 | -------------------------- | ----------------------------------------------------------------- |
-| `@omnisuite/ui`            | shadcn-based React components and theme (Base UI, Tabler icons).  |
+| `@omnisuite/ui`            | shadcn-based React components and theme (UI SDK, Tabler icons).   |
 | `@omnisuite/calendar-core` | Headless calendar and resource timeline model (Effect, Temporal). |
 
 `packages/` holds these published packages and two private workspace packages, which are never
@@ -59,3 +59,5 @@ the same file; available rules: https://github.com/shadcn-ui/lint#rules.
 - Inside a workspace, the package resolves to TypeScript source in `src/`.
 - When published, it resolves to the built `dist/`.
 - Import `@omnisuite/ui/globals.css` once. It declares `@source` for its own components.
+
+The React components use Vercel UI SDK. See [the migration guide](docs/react-ui-sdk.md) for API changes from Base UI.

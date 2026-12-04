@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ToggleGroup, ToggleGroupItem } from "@omnisuite/ui/components/toggle-group";
+
 const items = [
   { value: "list", label: "List" },
   { value: "grid", label: "Grid" },
@@ -20,7 +21,7 @@ export const Default: Story = {
       aria-label="View"
     >
       {items.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
           {item.label}
         </ToggleGroupItem>
       ))}
@@ -39,7 +40,7 @@ export const Multiple: Story = {
       aria-label="View"
     >
       {items.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
           {item.label}
         </ToggleGroupItem>
       ))}
@@ -58,7 +59,7 @@ export const Disabled: Story = {
       aria-label="View"
     >
       {items.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
           {item.label}
         </ToggleGroupItem>
       ))}
@@ -77,7 +78,7 @@ export const Vertical: Story = {
       aria-label="View"
     >
       {items.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
           {item.label}
         </ToggleGroupItem>
       ))}
@@ -96,7 +97,7 @@ export const Outline: Story = {
       aria-label="View"
     >
       {items.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
           {item.label}
         </ToggleGroupItem>
       ))}
@@ -115,7 +116,7 @@ export const Joined: Story = {
       aria-label="View"
     >
       {items.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
           {item.label}
         </ToggleGroupItem>
       ))}
@@ -128,7 +129,7 @@ export const Sizes: Story = {
       {(["xs", "sm", "default", "md", "lg"] as const).map((size) => (
         <ToggleGroup key={size} size={size} defaultValue={["list"]} aria-label={size}>
           {items.map((item) => (
-            <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled}>
+            <ToggleGroupItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
               {item.label}
             </ToggleGroupItem>
           ))}

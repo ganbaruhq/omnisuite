@@ -1,0 +1,943 @@
+{
+  "date": "2026-12-04T09:17:15.247Z",
+  "profileDate": "2026-12-04T09:17:59.591Z",
+  "browser": "156.0.8078.4",
+  "node": "v25.5.0",
+  "machine": {
+    "uptime": "16:17  up 5 days, 18:41, 13 users, load averages: 9.87 8.97 8.35",
+    "cores": "10"
+  },
+  "count": 50,
+  "runs": 7,
+  "actionsPerRun": 10,
+  "errors": [],
+  "summaries": {
+    "react": {
+      "mountDomMs": {
+        "median": 12.899999976158142,
+        "min": 6.300000011920929,
+        "max": 27.400000035762787
+      },
+      "mountPaintMs": {
+        "median": 30.5,
+        "min": 27.600000023841858,
+        "max": 37.5
+      },
+      "actionDomMs": {
+        "median": 7.8499999940395355,
+        "min": 6.500000029802322,
+        "max": 10.099999994039536
+      },
+      "actionPaintMs": {
+        "median": 30.5,
+        "min": 29.700000017881393,
+        "max": 31.600000023841858
+      }
+    },
+    "effect": {
+      "mountDomMs": {
+        "median": 6.399999976158142,
+        "min": 3.900000035762787,
+        "max": 11.5
+      },
+      "mountPaintMs": {
+        "median": 26.899999976158142,
+        "min": 23.100000023841858,
+        "max": 31
+      },
+      "actionDomMs": {
+        "median": 2.1500000059604645,
+        "min": 1.5000000298023224,
+        "max": 2.4500000178813934
+      },
+      "actionPaintMs": {
+        "median": 31.400000005960464,
+        "min": 30.700000017881393,
+        "max": 31.849999964237213
+      }
+    }
+  },
+  "profiles": {
+    "react": {
+      "busyMs": 273.406,
+      "animationCallers": [
+        "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/motion/presence.js:5",
+        "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/motion/presence.js:85"
+      ],
+      "topSources": [
+        {
+          "source": "getAnimations",
+          "selfMs": 77.038,
+          "busyPercent": 28.177143149747998
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@ui-sdk+react@0.1.0-beta.24_@types+react@19.3.0_@ui-sdk+core@0.1.0-beta.24_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@ui-sdk/react/dist/use-primitive.js",
+          "selfMs": 51.365,
+          "busyPercent": 18.787078557164072
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.production.js",
+          "selfMs": 41.343,
+          "busyPercent": 15.121467707365602
+        },
+        {
+          "source": "(garbage collector)",
+          "selfMs": 30.412,
+          "busyPercent": 11.123384271010877
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/kernel/part.js",
+          "selfMs": 6.095,
+          "busyPercent": 2.2292853851049355
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/kernel/store.js",
+          "selfMs": 5.173,
+          "busyPercent": 1.892057965077577
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/kernel/primitive.js",
+          "selfMs": 4.538,
+          "busyPercent": 1.6598026378353072
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/motion/presence.js",
+          "selfMs": 4.273,
+          "busyPercent": 1.5628771863090059
+        },
+        {
+          "source": "removeAttribute",
+          "selfMs": 3.989,
+          "busyPercent": 1.4590023627864788
+        },
+        {
+          "source": "setAttribute",
+          "selfMs": 3.879,
+          "busyPercent": 1.4187691564925422
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@tabler+icons-react@3.52.0_react@19.3.1/node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs",
+          "selfMs": 3.513,
+          "busyPercent": 1.28490230645999
+        },
+        {
+          "source": "../../main.ts",
+          "selfMs": 2.606,
+          "busyPercent": 0.953161232745441
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.24/node_modules/@ui-sdk/core/dist/foundation/kernel/modality.js",
+          "selfMs": 2.456,
+          "busyPercent": 0.8982977696173458
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/react@19.3.1/node_modules/react/cjs/react.production.js",
+          "selfMs": 2.345,
+          "busyPercent": 0.8576988069025552
+        },
+        {
+          "source": "set value",
+          "selfMs": 2.125,
+          "busyPercent": 0.7772323943146822
+        }
+      ]
+    },
+    "effect": {
+      "busyMs": 78.901,
+      "animationCallers": [],
+      "topSources": [
+        {
+          "source": "(garbage collector)",
+          "selfMs": 19.359,
+          "busyPercent": 24.535810699484166
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@dec1ca9f98b9ab7687cd962bf70e48860_b49f2d7135b997fe87a252972efd2262/node_modules/@effect/ui/dist/View.js",
+          "selfMs": 18.996,
+          "busyPercent": 24.07574048491147
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@dec1ca9f98b9ab7687cd962bf70e48860_b49f2d7135b997fe87a252972efd2262/node_modules/@effect/ui/dist/internal/kernel.js",
+          "selfMs": 10.128,
+          "busyPercent": 12.836339209895945
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@dec1ca9f98b9ab7687cd962bf70e48860_b49f2d7135b997fe87a252972efd2262/node_modules/@effect/ui/dist/html/internal/dom.js",
+          "selfMs": 2.98,
+          "busyPercent": 3.7768849570981358
+        },
+        {
+          "source": "setAttribute",
+          "selfMs": 2.909,
+          "busyPercent": 3.6868987718786834
+        },
+        {
+          "source": "set value",
+          "selfMs": 2.675,
+          "busyPercent": 3.39032458397232
+        },
+        {
+          "source": "../../main.ts",
+          "selfMs": 2.215,
+          "busyPercent": 2.8073154966350233
+        },
+        {
+          "source": "removeAttribute",
+          "selfMs": 2.07,
+          "busyPercent": 2.6235408930178323
+        },
+        {
+          "source": "",
+          "selfMs": 1.812,
+          "busyPercent": 2.296548839685175
+        },
+        {
+          "source": "../../../../../../packages/ui/src/effect/components/checkbox.ts",
+          "selfMs": 1.679,
+          "busyPercent": 2.127983168781131
+        },
+        {
+          "source": "get value",
+          "selfMs": 1.234,
+          "busyPercent": 1.5639852473352682
+        },
+        {
+          "source": "requestAnimationFrame",
+          "selfMs": 1.206,
+          "busyPercent": 1.528497737671259
+        },
+        {
+          "source": "click",
+          "selfMs": 1.192,
+          "busyPercent": 1.5107539828392542
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@dec1ca9f98b9ab7687cd962bf70e48860_b49f2d7135b997fe87a252972efd2262/node_modules/@effect/ui/dist/internal/partsRun.js",
+          "selfMs": 1.001,
+          "busyPercent": 1.2686784704883336
+        },
+        {
+          "source": "../../../../../../node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@dec1ca9f98b9ab7687cd962bf70e48860_b49f2d7135b997fe87a252972efd2262/node_modules/@effect/ui/dist/Component.js",
+          "selfMs": 0.914,
+          "busyPercent": 1.1584137083180188
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 21.099999964237213,
+        "paintMs": 32.89999997615814
+      },
+      "samples": [
+        {
+          "domMs": 10.199999988079071,
+          "paintMs": 26.599999964237213
+        },
+        {
+          "domMs": 8.400000035762787,
+          "paintMs": 32.60000002384186
+        },
+        {
+          "domMs": 5.400000035762787,
+          "paintMs": 32.60000002384186
+        },
+        {
+          "domMs": 8,
+          "paintMs": 23.5
+        },
+        {
+          "domMs": 6.699999988079071,
+          "paintMs": 32.39999997615814
+        },
+        {
+          "domMs": 8.399999976158142,
+          "paintMs": 29.399999976158142
+        },
+        {
+          "domMs": 4.300000011920929,
+          "paintMs": 29.5
+        },
+        {
+          "domMs": 8,
+          "paintMs": 32.60000002384186
+        },
+        {
+          "domMs": 5.600000023841858,
+          "paintMs": 31.5
+        },
+        {
+          "domMs": 7.699999988079071,
+          "paintMs": 28.5
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 11.5,
+        "paintMs": 28.69999998807907
+      },
+      "samples": [
+        {
+          "domMs": 2.599999964237213,
+          "paintMs": 30.19999998807907
+        },
+        {
+          "domMs": 3.099999964237213,
+          "paintMs": 31.80000001192093
+        },
+        {
+          "domMs": 1.300000011920929,
+          "paintMs": 27.5
+        },
+        {
+          "domMs": 1.4000000357627869,
+          "paintMs": 30.900000035762787
+        },
+        {
+          "domMs": 1.5,
+          "paintMs": 34.5
+        },
+        {
+          "domMs": 1.0999999642372131,
+          "paintMs": 28.299999952316284
+        },
+        {
+          "domMs": 1.199999988079071,
+          "paintMs": 32
+        },
+        {
+          "domMs": 4,
+          "paintMs": 32.30000001192093
+        },
+        {
+          "domMs": 2.5,
+          "paintMs": 26.600000023841858
+        },
+        {
+          "domMs": 3,
+          "paintMs": 30.80000001192093
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 4.5,
+        "paintMs": 23.100000023841858
+      },
+      "samples": [
+        {
+          "domMs": 6.799999952316284,
+          "paintMs": 27.599999964237213
+        },
+        {
+          "domMs": 3.100000023841858,
+          "paintMs": 31.900000035762787
+        },
+        {
+          "domMs": 1.300000011920929,
+          "paintMs": 29.69999998807907
+        },
+        {
+          "domMs": 1.199999988079071,
+          "paintMs": 31.899999976158142
+        },
+        {
+          "domMs": 1.7999999523162842,
+          "paintMs": 31.799999952316284
+        },
+        {
+          "domMs": 1.100000023841858,
+          "paintMs": 32.5
+        },
+        {
+          "domMs": 1,
+          "paintMs": 32.39999997615814
+        },
+        {
+          "domMs": 1.7000000476837158,
+          "paintMs": 31.900000035762787
+        },
+        {
+          "domMs": 1.300000011920929,
+          "paintMs": 31.5
+        },
+        {
+          "domMs": 1.899999976158142,
+          "paintMs": 31
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 12.399999976158142,
+        "paintMs": 30.5
+      },
+      "samples": [
+        {
+          "domMs": 12,
+          "paintMs": 25.600000023841858
+        },
+        {
+          "domMs": 7.100000023841858,
+          "paintMs": 32
+        },
+        {
+          "domMs": 9.699999988079071,
+          "paintMs": 29.5
+        },
+        {
+          "domMs": 13.200000047683716,
+          "paintMs": 26.200000047683716
+        },
+        {
+          "domMs": 7,
+          "paintMs": 31.899999976158142
+        },
+        {
+          "domMs": 7.600000023841858,
+          "paintMs": 30
+        },
+        {
+          "domMs": 5.5,
+          "paintMs": 30.30000001192093
+        },
+        {
+          "domMs": 6.600000023841858,
+          "paintMs": 33
+        },
+        {
+          "domMs": 5.600000023841858,
+          "paintMs": 30.900000035762787
+        },
+        {
+          "domMs": 11,
+          "paintMs": 29
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 27.400000035762787,
+        "paintMs": 37.5
+      },
+      "samples": [
+        {
+          "domMs": 8.5,
+          "paintMs": 27.399999976158142
+        },
+        {
+          "domMs": 8,
+          "paintMs": 30.400000035762787
+        },
+        {
+          "domMs": 5.299999952316284,
+          "paintMs": 30.5
+        },
+        {
+          "domMs": 4.199999988079071,
+          "paintMs": 33.59999996423721
+        },
+        {
+          "domMs": 9.600000023841858,
+          "paintMs": 32
+        },
+        {
+          "domMs": 10,
+          "paintMs": 31.19999998807907
+        },
+        {
+          "domMs": 12.200000047683716,
+          "paintMs": 29
+        },
+        {
+          "domMs": 16.80000001192093,
+          "paintMs": 25.19999998807907
+        },
+        {
+          "domMs": 14,
+          "paintMs": 26.899999976158142
+        },
+        {
+          "domMs": 12.5,
+          "paintMs": 25.5
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 9.100000023841858,
+        "paintMs": 27.19999998807907
+      },
+      "samples": [
+        {
+          "domMs": 1.5,
+          "paintMs": 33
+        },
+        {
+          "domMs": 1.0999999642372131,
+          "paintMs": 32.799999952316284
+        },
+        {
+          "domMs": 1,
+          "paintMs": 31.400000035762787
+        },
+        {
+          "domMs": 1,
+          "paintMs": 31.899999976158142
+        },
+        {
+          "domMs": 2.400000035762787,
+          "paintMs": 30.900000035762787
+        },
+        {
+          "domMs": 2.400000035762787,
+          "paintMs": 30.700000047683716
+        },
+        {
+          "domMs": 2.300000011920929,
+          "paintMs": 31.80000001192093
+        },
+        {
+          "domMs": 2,
+          "paintMs": 31.600000023841858
+        },
+        {
+          "domMs": 2.5,
+          "paintMs": 27.80000001192093
+        },
+        {
+          "domMs": 2.300000011920929,
+          "paintMs": 31.80000001192093
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 6.399999976158142,
+        "paintMs": 23.69999998807907
+      },
+      "samples": [
+        {
+          "domMs": 2.400000035762787,
+          "paintMs": 28.600000023841858
+        },
+        {
+          "domMs": 1.0999999642372131,
+          "paintMs": 29.30000001192093
+        },
+        {
+          "domMs": 2.400000035762787,
+          "paintMs": 30.900000035762787
+        },
+        {
+          "domMs": 3,
+          "paintMs": 31.69999998807907
+        },
+        {
+          "domMs": 3.100000023841858,
+          "paintMs": 30.5
+        },
+        {
+          "domMs": 4.800000011920929,
+          "paintMs": 31.5
+        },
+        {
+          "domMs": 2.100000023841858,
+          "paintMs": 33.5
+        },
+        {
+          "domMs": 3,
+          "paintMs": 29
+        },
+        {
+          "domMs": 2.399999976158142,
+          "paintMs": 32.30000001192093
+        },
+        {
+          "domMs": 2.5,
+          "paintMs": 30.5
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 9.600000023841858,
+        "paintMs": 28.5
+      },
+      "samples": [
+        {
+          "domMs": 13.100000023841858,
+          "paintMs": 29.100000023841858
+        },
+        {
+          "domMs": 5.899999976158142,
+          "paintMs": 32.89999997615814
+        },
+        {
+          "domMs": 6.399999976158142,
+          "paintMs": 27.69999998807907
+        },
+        {
+          "domMs": 5.5,
+          "paintMs": 32.200000047683716
+        },
+        {
+          "domMs": 7.400000035762787,
+          "paintMs": 31.30000001192093
+        },
+        {
+          "domMs": 7.699999988079071,
+          "paintMs": 30.80000001192093
+        },
+        {
+          "domMs": 10,
+          "paintMs": 30.80000001192093
+        },
+        {
+          "domMs": 12,
+          "paintMs": 28
+        },
+        {
+          "domMs": 10.699999988079071,
+          "paintMs": 30.299999952316284
+        },
+        {
+          "domMs": 7.399999976158142,
+          "paintMs": 33.10000002384186
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 12.899999976158142,
+        "paintMs": 27.600000023841858
+      },
+      "samples": [
+        {
+          "domMs": 10.699999988079071,
+          "paintMs": 30.80000001192093
+        },
+        {
+          "domMs": 4.5,
+          "paintMs": 33.89999997615814
+        },
+        {
+          "domMs": 4.5,
+          "paintMs": 34.19999998807907
+        },
+        {
+          "domMs": 4.600000023841858,
+          "paintMs": 32.30000001192093
+        },
+        {
+          "domMs": 7.900000035762787,
+          "paintMs": 31.900000035762787
+        },
+        {
+          "domMs": 11.5,
+          "paintMs": 28.5
+        },
+        {
+          "domMs": 13,
+          "paintMs": 26.900000035762787
+        },
+        {
+          "domMs": 12.400000035762787,
+          "paintMs": 29.69999998807907
+        },
+        {
+          "domMs": 5.100000023841858,
+          "paintMs": 31.30000001192093
+        },
+        {
+          "domMs": 4.400000035762787,
+          "paintMs": 32.60000002384186
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 7.300000011920929,
+        "paintMs": 31
+      },
+      "samples": [
+        {
+          "domMs": 1.399999976158142,
+          "paintMs": 30.899999976158142
+        },
+        {
+          "domMs": 2.400000035762787,
+          "paintMs": 27.200000047683716
+        },
+        {
+          "domMs": 1,
+          "paintMs": 31.5
+        },
+        {
+          "domMs": 3.199999988079071,
+          "paintMs": 31.5
+        },
+        {
+          "domMs": 3.300000011920929,
+          "paintMs": 26.900000035762787
+        },
+        {
+          "domMs": 1.100000023841858,
+          "paintMs": 33.80000001192093
+        },
+        {
+          "domMs": 2.699999988079071,
+          "paintMs": 32
+        },
+        {
+          "domMs": 2.300000011920929,
+          "paintMs": 27.5
+        },
+        {
+          "domMs": 2.800000011920929,
+          "paintMs": 32.60000002384186
+        },
+        {
+          "domMs": 2.5,
+          "paintMs": 32
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 6.199999988079071,
+        "paintMs": 26.899999976158142
+      },
+      "samples": [
+        {
+          "domMs": 17.399999976158142,
+          "paintMs": 37.39999997615814
+        },
+        {
+          "domMs": 5.300000011920929,
+          "paintMs": 23.899999976158142
+        },
+        {
+          "domMs": 1.5,
+          "paintMs": 31
+        },
+        {
+          "domMs": 1.0999999642372131,
+          "paintMs": 33
+        },
+        {
+          "domMs": 1,
+          "paintMs": 28.69999998807907
+        },
+        {
+          "domMs": 1.7000000476837158,
+          "paintMs": 29.100000023841858
+        },
+        {
+          "domMs": 1,
+          "paintMs": 33.39999997615814
+        },
+        {
+          "domMs": 1.100000023841858,
+          "paintMs": 26.30000001192093
+        },
+        {
+          "domMs": 2.600000023841858,
+          "paintMs": 31.80000001192093
+        },
+        {
+          "domMs": 2.5,
+          "paintMs": 32.30000001192093
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 6.300000011920929,
+        "paintMs": 33.69999998807907
+      },
+      "samples": [
+        {
+          "domMs": 11.700000047683716,
+          "paintMs": 27.900000035762787
+        },
+        {
+          "domMs": 8.699999988079071,
+          "paintMs": 28.899999976158142
+        },
+        {
+          "domMs": 9.399999976158142,
+          "paintMs": 31
+        },
+        {
+          "domMs": 13.899999976158142,
+          "paintMs": 30.599999964237213
+        },
+        {
+          "domMs": 5.5,
+          "paintMs": 31.30000001192093
+        },
+        {
+          "domMs": 4.899999976158142,
+          "paintMs": 33.5
+        },
+        {
+          "domMs": 5.400000035762787,
+          "paintMs": 32.30000001192093
+        },
+        {
+          "domMs": 8.699999988079071,
+          "paintMs": 30.80000001192093
+        },
+        {
+          "domMs": 3.5,
+          "paintMs": 31.5
+        },
+        {
+          "domMs": 9.700000047683716,
+          "paintMs": 31.200000047683716
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "react",
+      "count": 50,
+      "mount": {
+        "domMs": 13,
+        "paintMs": 30.30000001192093
+      },
+      "samples": [
+        {
+          "domMs": 5.5,
+          "paintMs": 31
+        },
+        {
+          "domMs": 4.5,
+          "paintMs": 28.099999964237213
+        },
+        {
+          "domMs": 10.300000011920929,
+          "paintMs": 31.30000001192093
+        },
+        {
+          "domMs": 10.599999964237213,
+          "paintMs": 30.80000001192093
+        },
+        {
+          "domMs": 10.299999952316284,
+          "paintMs": 29.5
+        },
+        {
+          "domMs": 10.400000035762787,
+          "paintMs": 31.600000023841858
+        },
+        {
+          "domMs": 11.100000023841858,
+          "paintMs": 29.80000001192093
+        },
+        {
+          "domMs": 6.800000011920929,
+          "paintMs": 29.30000001192093
+        },
+        {
+          "domMs": 9.900000035762787,
+          "paintMs": 31.900000035762787
+        },
+        {
+          "domMs": 6.199999988079071,
+          "paintMs": 29.19999998807907
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stack": "effect",
+      "count": 50,
+      "mount": {
+        "domMs": 3.900000035762787,
+        "paintMs": 25.30000001192093
+      },
+      "samples": [
+        {
+          "domMs": 1.600000023841858,
+          "paintMs": 31
+        },
+        {
+          "domMs": 1.199999988079071,
+          "paintMs": 33.19999998807907
+        },
+        {
+          "domMs": 1.100000023841858,
+          "paintMs": 28.30000001192093
+        },
+        {
+          "domMs": 2.899999976158142,
+          "paintMs": 31.100000023841858
+        },
+        {
+          "domMs": 3.600000023841858,
+          "paintMs": 31.600000023841858
+        },
+        {
+          "domMs": 2.100000023841858,
+          "paintMs": 28
+        },
+        {
+          "domMs": 2.800000011920929,
+          "paintMs": 29.80000001192093
+        },
+        {
+          "domMs": 3.300000011920929,
+          "paintMs": 32.5
+        },
+        {
+          "domMs": 4.300000011920929,
+          "paintMs": 27.600000023841858
+        },
+        {
+          "domMs": 2.099999964237213,
+          "paintMs": 32.39999997615814
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

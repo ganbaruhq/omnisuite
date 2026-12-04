@@ -7,6 +7,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@omnisuite/ui/components/select";
+
 const items = [
   { value: "design", label: "Design" },
   { value: "engineering", label: "Engineering" },
@@ -27,7 +28,7 @@ export const Default: Story = {
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+          <SelectItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
             {item.label}
           </SelectItem>
         ))}
@@ -43,7 +44,7 @@ export const Placeholder: Story = {
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+          <SelectItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
             {item.label}
           </SelectItem>
         ))}
@@ -59,7 +60,7 @@ export const Open: Story = {
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+          <SelectItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
             {item.label}
           </SelectItem>
         ))}
@@ -75,7 +76,7 @@ export const Disabled: Story = {
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+          <SelectItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
             {item.label}
           </SelectItem>
         ))}
@@ -91,7 +92,7 @@ export const Invalid: Story = {
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+          <SelectItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
             {item.label}
           </SelectItem>
         ))}
@@ -109,7 +110,7 @@ export const Sizes: Story = {
           </SelectTrigger>
           <SelectContent>
             {items.map((item) => (
-              <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+              <SelectItem key={item.value} value={item.value} disabled={item.disabled ?? false}>
                 {item.label}
               </SelectItem>
             ))}

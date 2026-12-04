@@ -1,7 +1,8 @@
 "use client";
+import * as React from "react";
 
-import { Radio as RadioPrimitive } from "@base-ui/react/radio";
-import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
+import * as RadioPrimitive from "@ui-sdk/react/radio";
+
 import { cn } from "cn";
 import {
   radioGroupClasses,
@@ -10,9 +11,12 @@ import {
   radioGroupDotClasses,
 } from "@omnisuite/ui/lib/recipes/radio-group";
 
-function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
+function RadioGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof RadioPrimitive.RadioGroup>) {
   return (
-    <RadioGroupPrimitive
+    <RadioPrimitive.RadioGroup
       data-slot="radio-group"
       className={cn(radioGroupClasses, className)}
       {...props}
@@ -20,20 +24,23 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   );
 }
 
-function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
+function RadioGroupItem({
+  className,
+  ...props
+}: React.ComponentProps<typeof RadioPrimitive.Radio>) {
   return (
-    <RadioPrimitive.Root
+    <RadioPrimitive.Radio
       data-slot="radio-group-item"
       className={cn(radioGroupItemClasses, className)}
       {...props}
     >
-      <RadioPrimitive.Indicator
+      <RadioPrimitive.RadioIndicator
         data-slot="radio-group-indicator"
         className={radioGroupIndicatorClasses}
       >
         <span className={radioGroupDotClasses} />
-      </RadioPrimitive.Indicator>
-    </RadioPrimitive.Root>
+      </RadioPrimitive.RadioIndicator>
+    </RadioPrimitive.Radio>
   );
 }
 

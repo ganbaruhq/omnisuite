@@ -41,10 +41,10 @@ export function ShadcnActionElement({
       type="button"
       variant={iconOnly ? "ghost" : "outline"}
       size={iconOnly ? "icon" : "default"}
-      className={className}
+      className={className ?? ""}
       title={currentTitle}
       aria-label={iconOnly ? currentTitle : undefined}
-      disabled={disabled && !disabledTranslation}
+      disabled={Boolean(disabled && !disabledTranslation)}
       onClick={(event: React.MouseEvent) => handleOnClick(event)}
     >
       {currentLabel}

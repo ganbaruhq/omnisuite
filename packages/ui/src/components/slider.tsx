@@ -1,4 +1,5 @@
-import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import * as React from "react";
+import * as SliderPrimitive from "@ui-sdk/react/slider";
 import { cn } from "cn";
 import {
   sliderClasses,
@@ -15,7 +16,7 @@ function Slider({
   min = 0,
   max = 100,
   ...props
-}: SliderPrimitive.Root.Props) {
+}: React.ComponentProps<typeof SliderPrimitive.Slider>) {
   const _values = Array.isArray(value)
     ? value
     : Array.isArray(defaultValue)
@@ -23,29 +24,33 @@ function Slider({
       : [min, max];
 
   return (
-    <SliderPrimitive.Root
+    <SliderPrimitive.Slider
       className={cn(sliderClasses, className)}
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
+      {...(defaultValue === undefined ? {} : { defaultValue })}
+      {...(value === undefined ? {} : { value })}
       min={min}
       max={max}
       thumbAlignment="edge"
       {...props}
     >
-      <SliderPrimitive.Control className={sliderControlClasses}>
-        <SliderPrimitive.Track data-slot="slider-track" className={sliderTrackClasses}>
-          <SliderPrimitive.Indicator data-slot="slider-range" className={sliderRangeClasses} />
-        </SliderPrimitive.Track>
+      <SliderPrimitive.SliderControl className={sliderControlClasses}>
+        <SliderPrimitive.SliderTrack data-slot="slider-track" className={sliderTrackClasses}>
+          <SliderPrimitive.SliderIndicator
+            data-slot="slider-range"
+            className={sliderRangeClasses}
+          />
+        </SliderPrimitive.SliderTrack>
         {Array.from({ length: _values.length }, (_, index) => (
-          <SliderPrimitive.Thumb
+          <SliderPrimitive.SliderThumb
             data-slot="slider-thumb"
             key={index}
+            index={index}
             className={sliderThumbClasses}
           />
         ))}
-      </SliderPrimitive.Control>
-    </SliderPrimitive.Root>
+      </SliderPrimitive.SliderControl>
+    </SliderPrimitive.Slider>
   );
 }
 

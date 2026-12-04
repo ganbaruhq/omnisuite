@@ -105,7 +105,7 @@ export const WithSnapPoints: Story = {
 export const Right: Story = {
   render: () => (
     <div className="p-10">
-      <Drawer defaultOpen={true} showSwipeHandle swipeDirection="right">
+      <Drawer defaultOpen={true} showSwipeHandle side="right">
         <DrawerTrigger disabled={false} render={<Button variant="outline" />}>
           Release notes
         </DrawerTrigger>

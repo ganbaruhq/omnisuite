@@ -1,6 +1,7 @@
 import { chooseGrid } from "./story-interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RadioGroup, RadioGroupItem } from "@omnisuite/ui/components/radio-group";
+
 const items = [
   { value: "list", label: "List" },
   { value: "grid", label: "Grid" },
@@ -21,7 +22,11 @@ export const Default: Story = {
     >
       {items.map((item) => (
         <label key={item.value} className="flex items-center gap-2 text-sm">
-          <RadioGroupItem value={item.value} disabled={item.disabled} aria-label={item.label} />
+          <RadioGroupItem
+            value={item.value}
+            disabled={item.disabled ?? false}
+            aria-label={item.label}
+          />
           {item.label}
         </label>
       ))}
@@ -39,7 +44,11 @@ export const Disabled: Story = {
     >
       {items.map((item) => (
         <label key={item.value} className="flex items-center gap-2 text-sm">
-          <RadioGroupItem value={item.value} disabled={item.disabled} aria-label={item.label} />
+          <RadioGroupItem
+            value={item.value}
+            disabled={item.disabled ?? false}
+            aria-label={item.label}
+          />
           {item.label}
         </label>
       ))}
@@ -57,7 +66,11 @@ export const Invalid: Story = {
     >
       {items.map((item) => (
         <label key={item.value} className="flex items-center gap-2 text-sm">
-          <RadioGroupItem value={item.value} disabled={item.disabled} aria-label={item.label} />
+          <RadioGroupItem
+            value={item.value}
+            disabled={item.disabled ?? false}
+            aria-label={item.label}
+          />
           {item.label}
         </label>
       ))}
@@ -75,7 +88,11 @@ export const Horizontal: Story = {
     >
       {items.map((item) => (
         <label key={item.value} className="flex items-center gap-2 text-sm">
-          <RadioGroupItem value={item.value} disabled={item.disabled} aria-label={item.label} />
+          <RadioGroupItem
+            value={item.value}
+            disabled={item.disabled ?? false}
+            aria-label={item.label}
+          />
           {item.label}
         </label>
       ))}

@@ -1,4 +1,5 @@
-import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import * as React from "react";
+import * as TabsPrimitive from "@ui-sdk/react/tabs";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
@@ -9,9 +10,13 @@ import {
   tabsTriggerClasses,
 } from "@omnisuite/ui/lib/recipes/tabs";
 
-function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive.Root.Props) {
+function Tabs({
+  className,
+  orientation = "horizontal",
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Tabs>) {
   return (
-    <TabsPrimitive.Root
+    <TabsPrimitive.Tabs
       data-slot="tabs"
       data-orientation={orientation}
       orientation={orientation}
@@ -26,9 +31,10 @@ function TabsList({
   variant = "default",
   size = "default",
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants> & { size?: ControlSize }) {
+}: React.ComponentProps<typeof TabsPrimitive.TabsList> &
+  VariantProps<typeof tabsListVariants> & { size?: ControlSize }) {
   return (
-    <TabsPrimitive.List
+    <TabsPrimitive.TabsList
       data-slot="tabs-list"
       data-variant={variant}
       data-size={size}
@@ -38,9 +44,9 @@ function TabsList({
   );
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.TabsTab>) {
   return (
-    <TabsPrimitive.Tab
+    <TabsPrimitive.TabsTab
       data-slot="tabs-trigger"
       className={cn(tabsTriggerClasses, className)}
       {...props}
@@ -48,9 +54,12 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   );
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({
+  className,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.TabsPanel>) {
   return (
-    <TabsPrimitive.Panel
+    <TabsPrimitive.TabsPanel
       data-slot="tabs-content"
       className={cn(tabsContentClasses, className)}
       {...props}

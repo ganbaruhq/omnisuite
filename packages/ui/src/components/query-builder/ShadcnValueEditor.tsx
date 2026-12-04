@@ -70,7 +70,7 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
           placeholder={placeholder}
           value={valueAsArray[index] ?? ""}
           className={cn("w-32", valueListItemClassName)}
-          disabled={disabled}
+          disabled={disabled ?? false}
           onChange={(event) => multiValueHandler(event.target.value, index)}
           {...extraProps}
         />
@@ -89,7 +89,7 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
     );
 
     return (
-      <span data-testid={testID} className={className} title={title}>
+      <span data-testid={testID} className={className ?? ""} title={title}>
         {editors[0]}
         {separator}
         {editors[1]}
@@ -120,11 +120,11 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
       return (
         <Textarea
           data-testid={testID}
-          className={className}
+          className={className ?? ""}
           value={value}
           title={title}
           placeholder={placeholder}
-          disabled={disabled}
+          disabled={disabled ?? false}
           onChange={(event) => handleOnChange(event.target.value)}
           {...extraProps}
         />
@@ -134,10 +134,10 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
       return (
         <Switch
           data-testid={testID}
-          className={className}
+          className={className ?? ""}
           title={title}
           checked={Boolean(value)}
-          disabled={disabled}
+          disabled={disabled ?? false}
           onCheckedChange={handleOnChange}
           {...extraProps}
         />
@@ -147,10 +147,10 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
       return (
         <Checkbox
           data-testid={testID}
-          className={className}
+          className={className ?? ""}
           title={title}
           checked={Boolean(value)}
-          disabled={disabled}
+          disabled={disabled ?? false}
           onCheckedChange={handleOnChange}
           {...extraProps}
         />
@@ -158,7 +158,7 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
 
     case "radio":
       return (
-        <FieldSet data-testid={testID} className={className} title={title}>
+        <FieldSet data-testid={testID} className={className ?? ""} title={title}>
           <FieldLegend className="sr-only">{title ?? fieldData?.label}</FieldLegend>
           <FieldGroup className="gap-2">
             <RadioGroup value={value} onValueChange={handleOnChange} {...extraProps}>
@@ -185,7 +185,7 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
         value={`${value}`}
         title={title}
         className={cn("w-48", className)}
-        disabled={disabled}
+        disabled={disabled ?? false}
         onChange={(event) => bigIntValueHandler(event.target.value)}
         {...extraProps}
       />
@@ -200,7 +200,7 @@ export function ShadcnValueEditor(allProps: ShadcnValueEditorProps): React.JSX.E
       value={value ?? ""}
       title={title}
       className={cn("w-48", className)}
-      disabled={disabled}
+      disabled={disabled ?? false}
       onChange={(event) =>
         handleOnChange(parseNumber(event.target.value, { parseNumbers: parseNumberMethod }))
       }
@@ -222,7 +222,7 @@ function RadioItem({
 
   return (
     <Field orientation="horizontal" data-disabled={disabled || undefined}>
-      <RadioGroupItem id={id} value={value} disabled={disabled} />
+      <RadioGroupItem id={id} value={value} disabled={disabled ?? false} />
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
     </Field>
   );

@@ -45,7 +45,10 @@ import { ToggleGroup, ToggleGroupItem } from "@omnisuite/ui/components/toggle-gr
 const classes = (html: string) =>
   [...html.matchAll(/<([a-z]+)\s[^>]*>/g)].flatMap(([element, tag]) => {
     const className = /class="([^"]*)"/.exec(element)?.[1];
-    const slot = /data-slot="([^"]*)"/.exec(element)?.[1] ?? "";
+    const slot =
+      /data-omnisuite-slot="([^"]*)"/.exec(element)?.[1] ??
+      /data-slot="([^"]*)"/.exec(element)?.[1] ??
+      "";
     return className === undefined ? [] : [`${tag}[${slot}]: ${className}`];
   });
 
@@ -64,7 +67,12 @@ it("preserves React class output for the control recipes", () => {
           e(
             Combobox,
             { items: ["Design"], multiple: true, defaultValue: ["Design"] },
-            e(ComboboxChips, null, e(ComboboxChip, null, "Design"), e(ComboboxChipsInput)),
+            e(
+              ComboboxChips,
+              null,
+              e(ComboboxChip, { value: "Design" }, "Design"),
+              e(ComboboxChipsInput),
+            ),
           ),
         ),
       ),
@@ -156,8 +164,7 @@ it("preserves React class output for the control recipes", () => {
           e(Sheet, null, e(SheetTrigger, null, "Open")),
           e(SheetHeader),
           e(SheetFooter),
-          e(Drawer, null, e(DrawerTrigger, null, "Open")),
-          e(DrawerSwipeHandle),
+          e(Drawer, null, e(DrawerTrigger, null, "Open"), e(DrawerSwipeHandle)),
           e(DrawerHeader),
           e(DrawerBody),
           e(DrawerFooter),

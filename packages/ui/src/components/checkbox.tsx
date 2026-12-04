@@ -1,22 +1,27 @@
-import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
+import * as React from "react";
+import * as CheckboxPrimitive from "@ui-sdk/react/checkbox";
 import { cn } from "cn";
 import { IconCheck } from "@tabler/icons-react";
 import { checkboxClasses, checkboxIndicatorClasses } from "@omnisuite/ui/lib/recipes/checkbox";
 
-function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+function Checkbox({
+  className,
+  ...props
+}: React.ComponentProps<typeof CheckboxPrimitive.Checkbox>) {
   return (
-    <CheckboxPrimitive.Root
+    <CheckboxPrimitive.Checkbox
       data-slot="checkbox"
       className={cn(checkboxClasses, className)}
       {...props}
     >
-      <CheckboxPrimitive.Indicator
+      <CheckboxPrimitive.CheckboxIndicator
         data-slot="checkbox-indicator"
-        className={checkboxIndicatorClasses}
+        keepMounted
+        className={cn(checkboxIndicatorClasses, "data-unchecked:hidden")}
       >
         <IconCheck />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
+      </CheckboxPrimitive.CheckboxIndicator>
+    </CheckboxPrimitive.Checkbox>
   );
 }
 
