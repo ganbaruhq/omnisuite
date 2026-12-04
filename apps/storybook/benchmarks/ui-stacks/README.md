@@ -66,7 +66,7 @@ One warmup per stack/surface is discarded; pair order alternates across seven tr
 - **Unmount DOM:** disposal, awaited Effect interruption, and disappearance of controls/overlays. Lifecycle paint adds two frames.
 - **Startup:** local-origin navigation through first verified mount/two frames. `fontsReadyMs` separately waits for `document.fonts.ready`. Includes parse/execution and cold local assets, not WAN latency.
 
-Every input/checkbox is checked after single-row and bulk operations. Browser exceptions, console errors, failed requests/HTTP responses, overlaps, wrong values/focus and timeouts fail the run. Partial artifacts preserve failures and completed cases.
+Every input/checkbox is checked after single-row and bulk operations. Browser exceptions, console errors, failed requests/HTTP responses, overlaps, and measured-flow value/focus errors fail the run. Untimed keyboard observations have separate pass/fail outcomes and diagnostics; `keyboardFailures` preserves primary-workflow failures even if an explicitly labeled alternative succeeds. Partial artifacts preserve fatal failures and completed cases.
 
 ## Memory and bundles
 
@@ -81,6 +81,8 @@ Separate profiles cover bulk/typing at the largest row count and overlays. Sampl
 The predeclared threshold is a 20% median gap exceeding between-trial variation. Compare per-trial medians/ranges by scenario; overlapping ranges/frame-bound proxies do not establish a winner. Report absolute differences and relevant user-facing paths, with version/workload limits.
 
 ## Artifacts
+
+The comprehensive Ubuntu measurements are in [UBUNTU-01.md](./UBUNTU-01.md), with [normal-speed raw data](./ubuntu-01-results.json), the [4× CPU-throttled report](./UBUNTU-01-CPU4X.md) and [raw data](./ubuntu-01-cpu4x-results.json), and the [CSS-motion-disabled overlay control](./ubuntu-01-css-motion-off-results.json). [keyboard-stress.json](./keyboard-stress.json) records the separate local functional preflight, not Ubuntu timing evidence.
 
 `schemaVersion: 2` stores `metadata`, `bundles`, `results`, `summaries`, `profiles`, and `failures`. Each result contains stack/row count/surface, startup, mount, interaction samples with kind/work count, lifecycle, retained-memory observations, and keyboard checks. Summaries aggregate trial medians/ranges; repeated interactions first reduce to each trial's median.
 

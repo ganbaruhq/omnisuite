@@ -1,5 +1,7 @@
 # UI stack benchmark — 2026-12-04
 
+> Historical Mac protocol-v1 microbenchmark. See [UBUNTU-01.md](./UBUNTU-01.md) for the comprehensive, tuned Ubuntu comparison. Reproduce this older harness by checking out commit `cb92a74`; these absolute times cannot be combined with protocol v2.
+
 Effect UI updated the controlled form's DOM faster in this workload. Mount results are inconclusive, and the paint proxy shows no measurable advantage.
 
 | Metric                              |         React + UI SDK | Effect UI inside React |

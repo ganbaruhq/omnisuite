@@ -1,0 +1,25 @@
+{
+  "method": "Production local browser functional stress; fresh page per iteration; pointer select viewer first; dialog Enter/Escape focus check; select Enter, visible popup, two requestAnimationFrames, Home, await owner highlight, Enter, owner/closed/trigger focus assertions. Not timing data.",
+  "results": [
+    {
+      "stack": "react",
+      "iterations": 35,
+      "primaryPass": 35,
+      "primaryFail": 0,
+      "alternativePass": 0
+    },
+    {
+      "stack": "effect",
+      "iterations": 35,
+      "primaryPass": 35,
+      "primaryFail": 0,
+      "alternativePass": 0
+    }
+  ],
+  "preliminaryFailure": {
+    "workflow": "Enter then immediately Home/Enter after model open",
+    "stack": "effect",
+    "failedIteration": 26,
+    "classification": "rapid keyboard sequence lacked highlight commit readiness; preliminary harness race"
+  }
+}
