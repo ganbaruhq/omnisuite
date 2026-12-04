@@ -231,31 +231,152 @@ async function overlayActions(page, repetitions) {
 }
 
 async function keyboardChecks(page) {
-  await page.locator("#dialog-trigger").focus();
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(
-    () => String(document.getElementById("dialog-state")?.textContent) === "open",
-  );
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(
-    () =>
-      String(document.getElementById("dialog-state")?.textContent) === "closed" &&
-      document.activeElement?.id === "dialog-trigger",
-  );
-  await page.getByRole("combobox", { name: "Workspace role" }).focus();
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(
-    () => String(document.getElementById("select-state")?.textContent) === "open",
-  );
-  await page.keyboard.press("Home");
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(
-    () =>
-      String(document.getElementById("selected-value")?.textContent) === "owner" &&
-      String(document.getElementById("select-state")?.textContent) === "closed" &&
-      document.activeElement?.getAttribute("aria-label") === "Workspace role",
-  );
-  return { dialogEnterEscapeAndFocus: true, selectKeyboardSelectionAndFocus: true };
+  try {
+    await page.locator("#dialog-trigger").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => {
+        const panel = document.getElementById("dialog-panel");
+        return (
+          String(document.getElementById("dialog-state")?.textContent) === "open" &&
+          panel instanceof HTMLElement &&
+          panel.getClientRects().length > 0 &&
+          panel.contains(document.activeElement)
+        );
+      },
+      undefined,
+      { timeout: 2000 },
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () =>
+        String(document.getElementById("dialog-state")?.textContent) === "closed" &&
+        document.activeElement?.id === "dialog-trigger",
+      undefined,
+      { timeout: 2000 },
+    );
+    await page.getByRole("combobox", { name: "Workspace role" }).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => {
+        return (
+          String(document.getElementById("select-state")?.textContent) === "open" &&
+          document.getElementById("select-option-owner")?.getClientRects().length > 0
+        );
+      },
+      undefined,
+      { timeout: 2000 },
+    );
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await page.keyboard.press("Home");
+    await page.waitForFunction(
+      () => document.getElementById("select-option-owner")?.hasAttribute("data-highlighted"),
+      undefined,
+      { timeout: 2000 },
+    );
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () =>
+        String(document.getElementById("selected-value")?.textContent) === "owner" &&
+        String(document.getElementById("select-state")?.textContent) === "closed" &&
+        document.activeElement?.getAttribute("aria-label") === "Workspace role",
+      undefined,
+      { timeout: 2000 },
+    );
+    return {
+      workflow: "Enter → Home → Enter",
+      passed: true,
+      dialogEnterEscapeAndFocus: true,
+      selectKeyboardSelectionAndFocus: true,
+    };
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      selected: String(document.getElementById("selected-value")?.textContent),
+      selectState: String(document.getElementById("select-state")?.textContent),
+      dialogState: String(document.getElementById("dialog-state")?.textContent),
+      active: {
+        id: document.activeElement?.id,
+        role: document.activeElement?.getAttribute("role"),
+        label: document.activeElement?.getAttribute("aria-label"),
+        activeDescendant: document.activeElement?.getAttribute("aria-activedescendant"),
+        text: document.activeElement?.textContent,
+      },
+      options: Array.from(document.querySelectorAll('[role="option"]')).map((option) => ({
+        id: option.id,
+        text: option.textContent,
+        selected: option.getAttribute("aria-selected"),
+        highlighted: option.hasAttribute("data-highlighted"),
+        tabIndex: option.getAttribute("tabindex"),
+        focused: option === document.activeElement,
+        visible: option.getClientRects().length > 0,
+      })),
+      errors: window.uiStacksBenchmark.errors,
+    }));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => String(document.getElementById("select-state")?.textContent) === "closed",
+      undefined,
+      { timeout: 2000 },
+    );
+    const alternative = {
+      workflow: "Enter → Tab into selected option when popup owns focus → Home → Enter",
+      passed: false,
+      error: null,
+    };
+    try {
+      await page.getByRole("combobox", { name: "Workspace role" }).focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () =>
+          String(document.getElementById("select-state")?.textContent) === "open" &&
+          document.activeElement?.getAttribute("role") === "presentation",
+        undefined,
+        { timeout: 2000 },
+      );
+      await page.keyboard.press("Tab");
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("role") === "option",
+        undefined,
+        { timeout: 2000 },
+      );
+      await page.keyboard.press("Home");
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.id === "select-option-owner" &&
+          document.activeElement.hasAttribute("data-highlighted"),
+        undefined,
+        { timeout: 2000 },
+      );
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () =>
+          String(document.getElementById("selected-value")?.textContent) === "owner" &&
+          String(document.getElementById("select-state")?.textContent) === "closed" &&
+          document.activeElement?.getAttribute("aria-label") === "Workspace role",
+        undefined,
+        { timeout: 2000 },
+      );
+      alternative.passed = true;
+    } catch (alternativeError) {
+      alternative.error = String(alternativeError);
+    } finally {
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(
+        () => String(document.getElementById("select-state")?.textContent) === "closed",
+        undefined,
+        { timeout: 2000 },
+      );
+    }
+    return {
+      workflow: "Enter → Home → Enter",
+      passed: false,
+      error: String(error),
+      diagnostics,
+      alternative,
+    };
+  }
 }
 
 async function lifecycle(page, cycles) {
@@ -602,6 +723,9 @@ try {
     summaries: summarize(results),
     profiles,
     results,
+    keyboardFailures: results
+      .filter((item) => item.keyboard?.passed === false)
+      .map((item) => ({ stack: item.stack, trial: item.trial, ...item.keyboard })),
     failures,
   };
   await writeFile(output, JSON.stringify(artifact, null, 2) + "\n");
