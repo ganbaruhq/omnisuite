@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
-import { flatTimeline } from "@omnisuite/calendar-sample-data/sample-timeline";
-import { createWindowQueries } from "@omnisuite/calendar-sample-data/window-queries";
+import { flatTimeline } from "@omnisuite/calendar-sample/sample-timeline";
+import { createWindowQueries } from "@omnisuite/calendar-sample/window-queries";
 import type { SampleEvent } from "./front-desk";
 import { mountBoard } from "./mount";
 import "./logged-failures";
