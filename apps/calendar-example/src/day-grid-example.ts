@@ -6,7 +6,7 @@ import {
   sampleCalendarEvents,
   sampleCalendarNow,
   sampleCalendarTimeZone,
-} from "@omnisuite/calendar-sample-data/sample-calendar";
+} from "@omnisuite/calendar-sample/sample-calendar";
 import { Cause, Effect, Fiber, Layer, Schema } from "effect";
 
 const Events = Schema.declare((input): input is readonly CalendarEventInput[] =>

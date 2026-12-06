@@ -6,17 +6,14 @@ import type { BoardProps } from "./props";
 import {
   createResourceQueries,
   createSampleResourceFetch,
-} from "@omnisuite/calendar-sample-data/resource-queries";
+} from "@omnisuite/calendar-sample/resource-queries";
 import {
   flatTimeline,
   lazyServerEvents,
   lazyServerResources,
   sampleEditing,
-} from "@omnisuite/calendar-sample-data/sample-timeline";
-import {
-  createSampleFetch,
-  createWindowQueries,
-} from "@omnisuite/calendar-sample-data/window-queries";
+} from "@omnisuite/calendar-sample/sample-timeline";
+import { createSampleFetch, createWindowQueries } from "@omnisuite/calendar-sample/window-queries";
 import "./styles.css";
 import "./logged-failures";
 

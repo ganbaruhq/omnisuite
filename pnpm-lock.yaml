@@ -217,9 +217,9 @@ importers:
       '@omnisuite/calendar-effect':
         specifier: workspace:*
         version: link:../../packages/calendar-effect
-      '@omnisuite/calendar-sample-data':
+      '@omnisuite/calendar-sample':
         specifier: workspace:*
-        version: link:../../packages/calendar-sample-data
+        version: link:../../packages/calendar-sample
       '@omnisuite/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -375,7 +375,7 @@ importers:
         specifier: 1.7.0
         version: 1.7.0(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(playwright@1.64.1)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(typescript@7.0.2)(yaml@2.9.1)
 
-  packages/calendar-sample-data:
+  packages/calendar-sample:
     dependencies:
       '@omnisuite/calendar-core':
         specifier: workspace:^

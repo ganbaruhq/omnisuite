@@ -25,9 +25,9 @@ import {
 } from "@omnisuite/calendar-effect/gantt";
 import { Effect, Schema } from "effect";
 import { isWeekend, slotLabel, slotWidth, stayText, timeOf, timeZones, words } from "./board";
-import type { SampleBoard, StayKind } from "@omnisuite/calendar-sample-data/sample-timeline";
-import type { ResourceQueries } from "@omnisuite/calendar-sample-data/resource-queries";
-import type { WindowQueries } from "@omnisuite/calendar-sample-data/window-queries";
+import type { SampleBoard, StayKind } from "@omnisuite/calendar-sample/sample-timeline";
+import type { ResourceQueries } from "@omnisuite/calendar-sample/resource-queries";
+import type { WindowQueries } from "@omnisuite/calendar-sample/window-queries";
 
 // A hostel's rooms as a Gantt board, drawn by `GanttBoard` from `@omnisuite/calendar-effect`.
 // The page keeps where the board is in time and decides on each proposal; the board draws the

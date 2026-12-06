@@ -4,7 +4,7 @@ import {
   sampleCalendarEvents,
   sampleCalendarNow,
   sampleCalendarTimeZone,
-} from "@omnisuite/calendar-sample-data/sample-calendar";
+} from "@omnisuite/calendar-sample/sample-calendar";
 import { Effect, Fiber, Layer } from "effect";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

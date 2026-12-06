@@ -1,5 +1,5 @@
 {
-  "name": "@omnisuite/calendar-sample-data",
+  "name": "@omnisuite/calendar-sample",
   "version": "0.0.0",
   "private": true,
   "description": "The hostel board and the query clients the calendar example shows (workspace only).",

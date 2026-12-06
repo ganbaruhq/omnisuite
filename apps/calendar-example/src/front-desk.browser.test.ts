@@ -7,11 +7,8 @@ import {
   flatTimeline,
   sampleTimeline,
   type SampleBoard,
-} from "@omnisuite/calendar-sample-data/sample-timeline";
-import {
-  createWindowQueries,
-  type FetchWindow,
-} from "@omnisuite/calendar-sample-data/window-queries";
+} from "@omnisuite/calendar-sample/sample-timeline";
+import { createWindowQueries, type FetchWindow } from "@omnisuite/calendar-sample/window-queries";
 import "./styles.css";
 import "./logged-failures";
 
