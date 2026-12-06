@@ -7,7 +7,7 @@ import {
   steppedWeek,
   weekRangeOf,
 } from "@omnisuite/calendar-effect/resource-week";
-import { sampleTimeline } from "@omnisuite/calendar-sample-data/sample-timeline";
+import { sampleTimeline } from "@omnisuite/calendar-sample/sample-timeline";
 import { Cause, Effect, Fiber, Layer, Schema } from "effect";
 import { timeOf } from "./board";
 

@@ -15,7 +15,7 @@ published (`"private": true`):
   through time, and `@omnisuite/calendar-effect/gantt`, the same timeline drawn as a Gantt
   board. Like the Effect UI components under `@omnisuite/ui/effect/*`, it is workspace-only
   until Effect UI is released.
-- `packages/calendar-sample-data` (`@omnisuite/calendar-sample-data`): the sample hostel board and
+- `packages/calendar-sample` (`@omnisuite/calendar-sample`): the sample hostel board and
   the window and resource query clients that the calendar example shows.
 
 `apps/` holds private tooling:

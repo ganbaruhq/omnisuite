@@ -3,11 +3,8 @@ import { dragStart } from "@omnisuite/calendar-effect";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { SampleProposal } from "./front-desk";
-import { flatTimeline, sampleEditing } from "@omnisuite/calendar-sample-data/sample-timeline";
-import {
-  createSampleFetch,
-  createWindowQueries,
-} from "@omnisuite/calendar-sample-data/window-queries";
+import { flatTimeline, sampleEditing } from "@omnisuite/calendar-sample/sample-timeline";
+import { createSampleFetch, createWindowQueries } from "@omnisuite/calendar-sample/window-queries";
 import "./styles.css";
 import "./logged-failures";
 
