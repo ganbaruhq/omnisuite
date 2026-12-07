@@ -17,7 +17,7 @@ export const fieldTitleClasses =
 export const fieldErrorClasses = "text-xs/relaxed font-normal text-destructive";
 
 export const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  "group/field flex w-full gap-(--field-gap) data-[invalid=true]:text-destructive",
   {
     variants: {
       orientation: {

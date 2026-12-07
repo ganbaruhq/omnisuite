@@ -4,6 +4,14 @@
  */
 
 @layer components {
+  :root {
+    --typeset-measure: 65ch;
+  }
+
+  .typeset-prose {
+    max-inline-size: var(--typeset-measure);
+  }
+
   .typeset {
     --typeset-font-body: inherit;
     --typeset-font-heading: var(--font-heading);

@@ -1,4 +1,10 @@
 import { cva } from "class-variance-authority";
+import {
+  controlBoxClasses,
+  controlShapeClasses,
+  controlTextClasses,
+  controlTextXsClasses,
+} from "@omnisuite/ui/lib/recipes/control";
 
 // Based on Hairline UI button (MIT) https://hairlineui.com/ui/button
 // Visual style from AlignUI v1.2 buttons: flat fills, inset 1px rings, a
@@ -16,7 +22,8 @@ import { cva } from "class-variance-authority";
 
 const buttonVariants = cva(
   [
-    "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding font-medium whitespace-nowrap select-none",
+    "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap select-none",
+    controlShapeClasses,
     "outline-none transition duration-200 ease-out",
     "disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground/60 disabled:border-transparent disabled:shadow-none",
     "aria-invalid:border-destructive",
@@ -39,18 +46,16 @@ const buttonVariants = cva(
           "bg-destructive text-white hover:bg-[color-mix(in_oklab,var(--destructive),black_15%)] focus-visible:shadow-button-error-focus",
         link: "h-auto rounded-sm bg-transparent p-0 text-primary hover:underline focus-visible:underline",
       },
-      // AlignUI heights: lg = medium (40), md = small (36), default = xsmall (32),
-      // sm = xxsmall (28); xs (24) is ours.
       size: {
-        default: "h-8 gap-2 px-2.5 text-sm",
-        xs: "h-6 gap-1.5 px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-7 gap-2 px-2 text-sm",
-        md: "h-9 gap-2 px-3 text-sm [&_svg:not([class*='size-'])]:size-4.5",
-        lg: "h-10 gap-2 rounded-lg px-3.5 text-sm [&_svg:not([class*='size-'])]:size-5",
-        icon: "size-8",
-        "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-7",
-        "icon-lg": "size-10 rounded-lg [&_svg:not([class*='size-'])]:size-5",
+        default: `control-default ${controlBoxClasses} gap-2 ${controlTextClasses}`,
+        xs: `control-xs ${controlBoxClasses} gap-1.5 ${controlTextXsClasses} [&_svg:not([class*='size-'])]:size-3.5`,
+        sm: `control-sm ${controlBoxClasses} gap-2 ${controlTextClasses}`,
+        md: `control-md ${controlBoxClasses} gap-2 ${controlTextClasses} [&_svg:not([class*='size-'])]:size-4.5`,
+        lg: `control-lg ${controlBoxClasses} gap-2 ${controlTextClasses} [&_svg:not([class*='size-'])]:size-5`,
+        icon: "control-default size-(--ui-control-height)",
+        "icon-xs": "control-xs size-(--ui-control-height) [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "control-sm size-(--ui-control-height)",
+        "icon-lg": "control-lg size-(--ui-control-height) [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

@@ -81,7 +81,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 // Height and side padding come from the group (`h-full`, inherited
-// `--control-px`), so `size` goes on `InputGroup`.
+// `--ui-control-px`), so `size` goes on `InputGroup`.
 function InputGroupInput({ className, ...props }: Omit<InputProps, "size">) {
   return (
     <Input

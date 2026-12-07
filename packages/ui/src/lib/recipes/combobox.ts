@@ -27,7 +27,7 @@ export const comboboxEmptyClasses =
 export const comboboxSeparatorClasses = "-mx-1 my-1 h-px bg-border/50";
 
 export const comboboxChipsClasses =
-  "flex min-h-8 cursor-text flex-wrap content-start items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding p-1.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40";
+  "flex min-h-(--control-height) cursor-text flex-wrap content-start items-center gap-1 rounded-(--control-radius) border border-input bg-input/20 bg-clip-padding p-1.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40";
 
 export const comboboxChipClasses =
   "flex h-4.5 w-fit cursor-default items-center justify-center gap-1 rounded-[calc(var(--radius-sm)-2px)] bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground outline-none focus-visible:bg-muted-foreground/20 focus-visible:ring-2 focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[:is([data-slot=combobox-chip-remove],[data-omnisuite-slot=combobox-chip-remove])]:pr-0";
