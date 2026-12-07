@@ -83,7 +83,7 @@ exports[`preserves React class output during recipe extraction > ButtonGroupText
 
 exports[`preserves React class output during recipe extraction > Card 1`] = `
 [
-  "class="group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-lg bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-[&gt;img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg"",
+  "class="group/card flex flex-col gap-(--ui-card-spacing) overflow-hidden rounded-(--card-radius) bg-card py-(--ui-card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--ui-card-spacing:var(--card-spacing)] has-[&gt;img:first-child]:pt-0 data-[size=sm]:[--ui-card-spacing:var(--card-spacing-sm)] *:[img:first-child]:rounded-t-(--card-radius) *:[img:last-child]:rounded-b-(--card-radius)"",
 ]
 `;
 
@@ -95,7 +95,7 @@ exports[`preserves React class output during recipe extraction > CardAction 1`] 
 
 exports[`preserves React class output during recipe extraction > CardContent 1`] = `
 [
-  "class="px-(--card-spacing)"",
+  "class="px-[var(--ui-card-spacing,var(--card-spacing))]"",
 ]
 `;
 
@@ -107,13 +107,13 @@ exports[`preserves React class output during recipe extraction > CardDescription
 
 exports[`preserves React class output during recipe extraction > CardFooter 1`] = `
 [
-  "class="flex items-center rounded-b-lg px-(--card-spacing) [.border-t]:pt-(--card-spacing)"",
+  "class="flex items-center rounded-b-(--card-radius) px-[var(--ui-card-spacing,var(--card-spacing))] [.border-t]:pt-[var(--ui-card-spacing,var(--card-spacing))]"",
 ]
 `;
 
 exports[`preserves React class output during recipe extraction > CardHeader 1`] = `
 [
-  "class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-lg px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)"",
+  "class="group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-(--card-radius) px-[var(--ui-card-spacing,var(--card-spacing))] has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-[var(--ui-card-spacing,var(--card-spacing))]"",
 ]
 `;
 
@@ -161,25 +161,25 @@ exports[`preserves React class output during recipe extraction > EmptyTitle 1`] 
 
 exports[`preserves React class output during recipe extraction > InputGroup 1`] = `
 [
-  "class="[--control-height:calc(var(--spacing)*8)] [--control-px:calc(var(--spacing)*2.5)] data-[size=xs]:[--control-height:calc(var(--spacing)*6)] data-[size=xs]:[--control-px:calc(var(--spacing)*2)] data-[size=sm]:[--control-height:calc(var(--spacing)*7)] data-[size=sm]:[--control-px:calc(var(--spacing)*2)] data-[size=md]:[--control-height:calc(var(--spacing)*9)] data-[size=md]:[--control-px:calc(var(--spacing)*3)] data-[size=lg]:[--control-height:calc(var(--spacing)*10)] data-[size=lg]:[--control-px:calc(var(--spacing)*3.5)] h-(--control-height) data-[size=lg]:rounded-lg group/input-group relative flex w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:border-ring has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-2 has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[textarea]:rounded-md has-[&gt;[data-align=block-end]]:h-auto has-[&gt;[data-align=block-end]]:flex-col has-[&gt;[data-align=block-start]]:h-auto has-[&gt;[data-align=block-start]]:flex-col has-[&gt;textarea]:h-auto dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[&gt;[data-align=block-end]]:[&amp;&gt;input]:pt-3 has-[&gt;[data-align=block-start]]:[&amp;&gt;input]:pb-3 has-[&gt;[data-align=inline-end]]:[&amp;&gt;input]:pr-1.5 has-[&gt;[data-align=inline-start]]:[&amp;&gt;input]:pl-1.5"",
+  "class="control-default data-[size=xs]:control-xs data-[size=sm]:control-sm data-[size=md]:control-md data-[size=lg]:control-lg h-(--ui-control-height) rounded-[var(--ui-control-radius,var(--control-radius))] group/input-group relative flex w-full min-w-0 items-center border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:border-ring has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-2 has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[textarea]:rounded-md has-[&gt;[data-align=block-end]]:h-auto has-[&gt;[data-align=block-end]]:flex-col has-[&gt;[data-align=block-start]]:h-auto has-[&gt;[data-align=block-start]]:flex-col has-[&gt;textarea]:h-auto dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[&gt;[data-align=block-end]]:[&amp;&gt;input]:pt-3 has-[&gt;[data-align=block-start]]:[&amp;&gt;input]:pb-3 has-[&gt;[data-align=inline-end]]:[&amp;&gt;input]:pr-1.5 has-[&gt;[data-align=inline-start]]:[&amp;&gt;input]:pl-1.5"",
 ]
 `;
 
 exports[`preserves React class output during recipe extraction > InputGroupAddon 1`] = `
 [
-  "class="flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&amp;&gt;svg:not([class*=&#x27;size-&#x27;])]:size-3.5 order-first pl-(--control-px) has-[&gt;button]:ml-[-0.275rem] has-[&gt;kbd]:ml-[-0.275rem]"",
+  "class="flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&amp;&gt;svg:not([class*=&#x27;size-&#x27;])]:size-3.5 order-first pl-(--ui-control-px) has-[&gt;button]:ml-[-0.275rem] has-[&gt;kbd]:ml-[-0.275rem]"",
 ]
 `;
 
 exports[`preserves React class output during recipe extraction > InputGroupButton 1`] = `
 [
-  "class="group/button relative shrink-0 cursor-pointer justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap select-none outline-none transition duration-200 ease-out disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground/60 disabled:border-transparent disabled:shadow-none aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 [&amp;&gt;[data-icon=inline-start]]:-ml-0.5 [&amp;&gt;[data-icon=inline-end]]:-mr-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:border-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-muted aria-expanded:text-foreground flex items-center text-xs/relaxed shadow-none h-5 gap-1 rounded-[calc(var(--radius-sm)-2px)] px-1 [&amp;&gt;svg:not([class*=&#x27;size-&#x27;])]:size-3"",
+  "class="group/button relative shrink-0 cursor-pointer justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap select-none outline-none transition duration-200 ease-out disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground/60 disabled:border-transparent disabled:shadow-none aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 [&amp;&gt;[data-icon=inline-start]]:-ml-0.5 [&amp;&gt;[data-icon=inline-end]]:-mr-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:border-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-muted aria-expanded:text-foreground control-default flex items-center text-xs/relaxed shadow-none h-5 gap-1 rounded-[calc(var(--radius-sm)-2px)] px-1 [&amp;&gt;svg:not([class*=&#x27;size-&#x27;])]:size-3"",
 ]
 `;
 
 exports[`preserves React class output during recipe extraction > InputGroupInput 1`] = `
 [
-  "class="[--control-height:calc(var(--spacing)*8)] data-[size=xs]:[--control-height:calc(var(--spacing)*6)] data-[size=xs]:[--control-px:calc(var(--spacing)*2)] data-[size=sm]:[--control-height:calc(var(--spacing)*7)] data-[size=sm]:[--control-px:calc(var(--spacing)*2)] data-[size=md]:[--control-height:calc(var(--spacing)*9)] data-[size=md]:[--control-px:calc(var(--spacing)*3)] data-[size=lg]:[--control-height:calc(var(--spacing)*10)] data-[size=lg]:[--control-px:calc(var(--spacing)*3.5)] data-[size=lg]:rounded-lg w-full min-w-0 border-input px-(--control-px) py-0.5 text-sm tracking-normal transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs/relaxed file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-full flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 [--control-px:inherit] focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent"",
+  "class="control-default data-[size=xs]:control-xs data-[size=sm]:control-sm data-[size=md]:control-md data-[size=lg]:control-lg w-full min-w-0 border-input px-(--ui-control-px) py-0.5 text-(length:--control-text)/(--control-leading) tracking-normal transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs/relaxed file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-(length:--control-field-text)/(--control-field-leading) dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-full flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 [--ui-control-px:inherit] focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent"",
 ]
 `;
 
@@ -191,7 +191,7 @@ exports[`preserves React class output during recipe extraction > InputGroupText 
 
 exports[`preserves React class output during recipe extraction > InputGroupTextarea 1`] = `
 [
-  "class="flex field-sizing-content min-h-16 w-full border-input text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 flex-1 resize-none rounded-none border-0 bg-transparent px-(--control-px) py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent"",
+  "class="flex field-sizing-content min-h-16 w-full border-input text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 flex-1 resize-none rounded-none border-0 bg-transparent px-(--ui-control-px) py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent"",
 ]
 `;
 

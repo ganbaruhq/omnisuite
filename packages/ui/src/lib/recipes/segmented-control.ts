@@ -2,7 +2,7 @@ import { controlSizeVars } from "@omnisuite/ui/lib/recipes/control";
 
 // Spaced like shadcn's `base-mira` tabs list: a 3px inset, and items with `px-1.5` and
 // `text-xs`. The surface is as tall as the other controls of its `size` (see `recipes/control`).
-export const segmentedControlClasses = `${controlSizeVars} group/segmented-control relative z-0 flex h-(--control-height) w-fit items-center justify-center rounded-lg bg-muted p-[3px]`;
+export const segmentedControlClasses = `${controlSizeVars} group/segmented-control relative z-0 flex h-(--ui-control-height) w-fit items-center justify-center rounded-lg bg-muted p-[3px]`;
 
 // An item is active when the primitive it is drawn through marks it: `data-checked` (a radio),
 // `aria-current="page"` (a link) or `data-pressed` (a toggle). It paints its own pill until the

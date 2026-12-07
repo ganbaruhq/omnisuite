@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 import { controlSizeClasses } from "@omnisuite/ui/lib/recipes/control";
 export const inputGroupClasses = [
   controlSizeClasses,
-  "group/input-group relative flex w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:border-ring has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-2 has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+  "group/input-group relative flex w-full min-w-0 items-center border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:border-ring has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-2 has-[:is([data-slot=input-group-control],[data-omnisuite-slot=input-group-control]):focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
 ];
 
 export const inputGroupAddonVariants = cva(
@@ -11,13 +11,13 @@ export const inputGroupAddonVariants = cva(
     variants: {
       align: {
         "inline-start":
-          "order-first pl-(--control-px) has-[>button]:ml-[-0.275rem] has-[>kbd]:ml-[-0.275rem]",
+          "order-first pl-(--ui-control-px) has-[>button]:ml-[-0.275rem] has-[>kbd]:ml-[-0.275rem]",
         "inline-end":
-          "order-last pr-(--control-px) has-[>button]:mr-[-0.275rem] has-[>kbd]:mr-[-0.275rem]",
+          "order-last pr-(--ui-control-px) has-[>button]:mr-[-0.275rem] has-[>kbd]:mr-[-0.275rem]",
         "block-start":
-          "order-first w-full justify-start px-(--control-px) pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
+          "order-first w-full justify-start px-(--ui-control-px) pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
         "block-end":
-          "order-last w-full justify-start px-(--control-px) pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
+          "order-last w-full justify-start px-(--ui-control-px) pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
       },
     },
     defaultVariants: {
@@ -48,9 +48,9 @@ export const inputGroupTextClasses = [
 ];
 
 export const inputGroupInputClasses = [
-  "h-full flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 [--control-px:inherit] focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+  "h-full flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 [--ui-control-px:inherit] focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
 ];
 
 export const inputGroupTextareaClasses = [
-  "flex-1 resize-none rounded-none border-0 bg-transparent px-(--control-px) py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+  "flex-1 resize-none rounded-none border-0 bg-transparent px-(--ui-control-px) py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
 ];

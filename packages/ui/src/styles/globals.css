@@ -133,6 +133,28 @@
   --chart-4: oklch(0.5 0.134 242.749);
   --chart-5: oklch(0.443 0.11 240.79);
   --radius: 0.625rem;
+  --card-spacing: --spacing(4);
+  --card-spacing-sm: --spacing(3);
+  --card-radius: var(--radius);
+  --field-gap: --spacing(2);
+  --control-height-xs: --spacing(6);
+  --control-px-xs: --spacing(2);
+  --control-height-sm: --spacing(7);
+  --control-px-sm: --spacing(2);
+  --control-height: --spacing(8);
+  --control-px: --spacing(2.5);
+  --control-height-md: --spacing(9);
+  --control-px-md: --spacing(3);
+  --control-height-lg: --spacing(10);
+  --control-px-lg: --spacing(3.5);
+  --control-radius: calc(var(--radius) * 0.8);
+  --control-radius-lg: var(--radius);
+  --control-text: var(--text-sm);
+  --control-leading: var(--text-sm--line-height);
+  --control-text-xs: var(--text-xs);
+  --control-leading-xs: var(--text-xs--line-height);
+  --control-field-text: var(--text-xs);
+  --control-field-leading: var(--leading-relaxed);
   --shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -210,6 +232,10 @@
    element, usually <html>, and everything under it follows. Only the tokens change. */
 [data-theme="flat"] {
   --radius: 0;
+  --card-radius: var(--radius);
+  --control-radius: var(--radius);
+  --control-radius-lg: var(--radius);
+  --toggle-radius-xs: var(--control-radius);
   --shadow-2xs: 0 0 #0000;
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
@@ -217,6 +243,52 @@
   --shadow-lg: 0 0 #0000;
   --shadow-xl: 0 0 #0000;
   --shadow-2xl: 0 0 #0000;
+}
+
+[data-theme="maia"] {
+  --card-spacing: 1.5rem;
+  --card-spacing-sm: 1.25rem;
+  --card-radius: 1.5rem;
+  --field-gap: 0.75rem;
+  --control-height: 2.25rem;
+  --control-height-md: 2.5rem;
+  --control-height-lg: 2.75rem;
+  --control-radius: 9999px;
+  --control-radius-lg: var(--control-radius);
+  --control-field-text: var(--text-sm);
+  --control-field-leading: var(--text-sm--line-height);
+  --fancy-control-px-offset: 0px;
+  --toggle-radius-xs: var(--control-radius);
+}
+
+@utility control-xs {
+  --ui-control-height: var(--control-height-xs);
+  --ui-control-px: var(--control-px-xs);
+  --ui-control-radius: var(--control-radius);
+}
+
+@utility control-sm {
+  --ui-control-height: var(--control-height-sm);
+  --ui-control-px: var(--control-px-sm);
+  --ui-control-radius: var(--control-radius);
+}
+
+@utility control-default {
+  --ui-control-height: var(--control-height);
+  --ui-control-px: var(--control-px);
+  --ui-control-radius: var(--control-radius);
+}
+
+@utility control-md {
+  --ui-control-height: var(--control-height-md);
+  --ui-control-px: var(--control-px-md);
+  --ui-control-radius: var(--control-radius);
+}
+
+@utility control-lg {
+  --ui-control-height: var(--control-height-lg);
+  --ui-control-px: var(--control-px-lg);
+  --ui-control-radius: var(--control-radius-lg);
 }
 
 @layer base {

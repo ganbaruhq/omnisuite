@@ -5,7 +5,7 @@ export const tabsClasses = "group/tabs flex gap-2 data-[orientation=horizontal]:
 
 // shadcn's `base-mira` tabs, except that a horizontal list is as tall as the other controls of
 // its `size` (see `recipes/control`) where shadcn fixes `h-8`.
-export const tabsListClasses = `${controlSizeVars} group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-(--control-height) group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none`;
+export const tabsListClasses = `${controlSizeVars} group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-(--ui-control-height) group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none`;
 
 export const tabsListVariantClasses = {
   default: "bg-muted",
