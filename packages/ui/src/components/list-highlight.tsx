@@ -29,8 +29,24 @@ export interface ListHighlightAttributeTarget extends ListHighlightAttribute {
  */
 export type ListHighlightMarks = "highlight" | "selection";
 
+/**
+ * The row under the pointer, among those matching `selector`, or else the one with keyboard
+ * focus (`:focus-visible`), for lists whose rows carry no highlighted state of their own, such
+ * as a calendar's days. Over anything else in the list it fades out.
+ */
+export interface ListHighlightPointerTarget {
+  readonly mode: "pointer";
+  readonly selector: string;
+}
+
 /** How a ListHighlight finds its row. */
-export type ListHighlightTarget = ListHighlightAttributeTarget;
+export type ListHighlightTarget = ListHighlightAttributeTarget | ListHighlightPointerTarget;
+
+/** Lets the list hide its highlight, e.g. when its rows turn over (a calendar's months). */
+export interface ListHighlightHandle {
+  /** Fades out; the next row it shows it jumps to instead of gliding. */
+  hide(): void;
+}
 
 /** The row UI SDK lists highlight, by pointer and by keyboard alike. */
 export const highlightedItem: ListHighlightAttributeTarget = {
@@ -43,6 +59,9 @@ const ownListSelector = `:has(> [data-slot="${slot}"])`;
 // Which disabled markers a row can carry: UI SDK writes `data-disabled` with no value, cmdk
 // writes "true" or "false", and both set `aria-disabled`.
 const disabledAttributes = ["data-disabled", "aria-disabled"];
+
+// A nested list (a submenu rendered inside its parent menu) has its own highlight.
+const inOwnList = (item: Element, root: HTMLElement) => item.closest(ownListSelector) === root;
 
 const isDisabled = (item: Element) => {
   const data = item.getAttribute("data-disabled");
@@ -134,10 +153,9 @@ function trackAttribute(root: HTMLElement, target: ListHighlightAttributeTarget,
       value === undefined ? `[${attribute}]` : `[${attribute}="${CSS.escape(value)}"]`,
     )
     .join(", ");
-  // A nested list (a submenu rendered inside its parent menu) has its own highlight.
   const find = () => {
     for (const item of root.querySelectorAll<HTMLElement>(selector)) {
-      if (item.closest(ownListSelector) === root) return item;
+      if (inOwnList(item, root)) return item;
     }
     return null;
   };
@@ -164,10 +182,70 @@ function trackAttribute(root: HTMLElement, target: ListHighlightAttributeTarget,
   update();
   return {
     update,
+    hide: () => paint(null),
     stop: () => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       root.removeEventListener("scroll", update, { capture: true });
+    },
+  };
+}
+
+/**
+ * Follows the row under the pointer, then the row with keyboard focus once the pointer leaves
+ * the list; returns a re-check, a hide and a teardown. Moving the pointer renders nothing.
+ */
+function trackPointer(root: HTMLElement, target: ListHighlightPointerTarget, paint: Paint) {
+  const rowOf = (node: EventTarget | null) => {
+    const item = node instanceof Element ? node.closest<HTMLElement>(target.selector) : null;
+    return item && root.contains(item) && inOwnList(item, root) ? item : null;
+  };
+  const focusedRow = () => {
+    const focused = root.ownerDocument.activeElement;
+    return focused?.matches(":focus-visible") ? rowOf(focused) : null;
+  };
+  let hovered = false;
+  let shown: HTMLElement | null = null;
+  const show = (item: HTMLElement | null) => {
+    shown = item;
+    paint(item);
+  };
+  const onPointerOver = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    hovered = true;
+    // Over a caption or a header there is no row, and nothing shows.
+    show(rowOf(event.target));
+  };
+  const onPointerLeave = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    hovered = false;
+    show(focusedRow());
+  };
+  const onFocusIn = (event: FocusEvent) => {
+    const item = rowOf(event.target);
+    if (item?.matches(":focus-visible")) show(item);
+    // Focus on a list's other controls leaves the rows, unless the pointer is on one.
+    else if (!item && !hovered) show(null);
+  };
+  const onFocusOut = (event: FocusEvent) => {
+    if (!hovered && !root.contains(event.relatedTarget as Node | null)) show(null);
+  };
+  const listeners = [
+    ["pointerover", onPointerOver],
+    ["pointerleave", onPointerLeave],
+    ["focusin", onFocusIn],
+    ["focusout", onFocusOut],
+  ] as const;
+  for (const [type, listener] of listeners) {
+    root.addEventListener(type, listener as EventListener, { passive: true });
+  }
+  return {
+    update: () => show(shown?.isConnected ? shown : null),
+    hide: () => show(null),
+    stop: () => {
+      for (const [type, listener] of listeners) {
+        root.removeEventListener(type, listener as EventListener);
+      }
     },
   };
 }
@@ -177,6 +255,8 @@ function track(root: HTMLElement, target: ListHighlightTarget, paint: Paint) {
   switch (target.mode) {
     case "attribute":
       return trackAttribute(root, target, paint);
+    case "pointer":
+      return trackPointer(root, target, paint);
   }
 }
 
@@ -186,18 +266,22 @@ function track(root: HTMLElement, target: ListHighlightTarget, paint: Paint) {
  * positioned (popups are) and should carry `listHighlightRootClasses`; rows keep their own text
  * colour. It snaps into place when it appears, hides on disabled rows and after a touch, and
  * only fades under reduced motion. With `marks="selection"` it marks a state instead, such as the
- * checked segment, and shows on disabled rows and after a touch too.
+ * checked segment, and shows on disabled rows and after a touch too. `ref` gets a handle to hide it.
  */
 function ListHighlight({
   target = highlightedItem,
   marks = "highlight",
   className,
+  ref: handleRef,
 }: {
   target?: ListHighlightTarget;
   marks?: ListHighlightMarks;
   className?: string;
+  ref?: React.Ref<ListHighlightHandle>;
 }) {
   const ref = React.useRef<HTMLSpanElement>(null);
+  const trackerRef = React.useRef<ReturnType<typeof track> | null>(null);
+  React.useImperativeHandle(handleRef, () => ({ hide: () => trackerRef.current?.hide() }), []);
   // Targets are plain data, so an equal target written inline does not re-wire the observers.
   const targetKey = JSON.stringify(target);
 
@@ -207,10 +291,12 @@ function ListHighlight({
     if (!highlight || !root) return;
     const tracked = JSON.parse(targetKey) as ListHighlightTarget;
     const tracker = track(root, tracked, createPainter(root, highlight, marks));
+    trackerRef.current = tracker;
     const unsubscribe = marks === "highlight" ? onPointerTypeChange(tracker.update) : undefined;
     return () => {
       unsubscribe?.();
       tracker.stop();
+      trackerRef.current = null;
     };
   }, [targetKey, marks]);
 

@@ -21,6 +21,7 @@ export default defineConfig({
       "@omnisuite/ui > @ui-sdk/react/combobox",
       "@omnisuite/ui > @ui-sdk/react/avatar",
       "@omnisuite/ui > @ui-sdk/react/button",
+      "@omnisuite/ui > @ui-sdk/react/calendar",
       "@omnisuite/ui > @ui-sdk/react/checkbox",
       "@omnisuite/ui > @ui-sdk/react/collapsible",
       "@omnisuite/ui > @ui-sdk/react/dialog",
