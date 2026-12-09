@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { Button } from "@omnisuite/ui/components/button";
 import {
   Command,
+  CommandDialog,
   CommandInput,
   CommandList,
   CommandGroup,
@@ -38,4 +41,33 @@ export const Empty: Story = {
       </CommandList>
     </Command>
   ),
+};
+
+function PaletteDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="p-10">
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Open command palette
+      </Button>
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <Command>
+          <CommandInput placeholder="Search commands" aria-label="Search commands" />
+          <CommandList>
+            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandGroup heading="Collections">
+              <CommandItem>
+                New collection<CommandShortcut>⌘N</CommandShortcut>
+              </CommandItem>
+              <CommandItem>Open collection</CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </CommandDialog>
+    </div>
+  );
+}
+export const Palette: Story = {
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "420px" } } },
+  render: () => <PaletteDemo />,
 };

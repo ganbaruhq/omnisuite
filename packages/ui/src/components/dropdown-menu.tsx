@@ -14,6 +14,7 @@ import {
   dropdownMenuSeparatorClasses,
   dropdownMenuShortcutClasses,
 } from "@omnisuite/ui/lib/recipes/dropdown-menu";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
 import { IconChevronRight, IconCheck } from "@tabler/icons-react";
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
@@ -39,7 +40,7 @@ function DropdownMenuContent({
       side={side}
       sideOffset={sideOffset}
       data-slot="dropdown-menu-content"
-      className={cn(dropdownMenuContentClasses, className)}
+      className={cn(dropdownMenuContentClasses, listPopupMotionClasses, className)}
       {...props}
     />
   );
@@ -124,7 +125,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn(dropdownMenuSubContentClasses, className)}
+      className={cn(dropdownMenuSubContentClasses, listPopupMotionClasses, className)}
       align={align}
       alignOffset={alignOffset}
       side={side}

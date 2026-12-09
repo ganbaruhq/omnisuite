@@ -17,6 +17,7 @@ import {
   comboboxChipRemoveClasses,
   comboboxChipInputClasses,
 } from "@omnisuite/ui/lib/recipes/combobox";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
 
 import { Button } from "@omnisuite/ui/components/button";
 import {
@@ -129,7 +130,12 @@ function ComboboxContent({
       {...(anchor === undefined ? {} : { anchor })}
       data-slot="combobox-content"
       data-chips={!!anchor}
-      className={cn(comboboxContentClasses, "[--list-height:var(--available-height)]", className)}
+      className={cn(
+        comboboxContentClasses,
+        listPopupMotionClasses,
+        "[--list-height:var(--available-height)]",
+        className,
+      )}
       {...props}
     />
   );

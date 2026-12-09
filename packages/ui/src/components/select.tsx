@@ -18,6 +18,7 @@ import {
   selectScrollUpClasses,
   selectScrollDownClasses,
 } from "@omnisuite/ui/lib/recipes/select";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
 import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
 
 const Select = SelectPrimitive.Select;
@@ -94,7 +95,7 @@ function SelectContent({
       alignItemWithTrigger={alignItemWithTrigger}
       data-slot="select-content"
       data-align-trigger={alignItemWithTrigger}
-      className={cn(selectContentClasses, className)}
+      className={cn(selectContentClasses, listPopupMotionClasses, className)}
       {...props}
     >
       <SelectScrollUpButton />
