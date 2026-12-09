@@ -250,6 +250,20 @@ const colorOf = (className: string) => {
   return value;
 };
 
+it("keeps the calendar's timing: 200ms on the fluid ease-out, fading out as fast as in", async () => {
+  const { highlight, before } = await show(Range);
+  await userEvent.hover(day("2026-10-26"));
+  await expectSettledOn(highlight, day("2026-10-26"));
+  const timing = () => {
+    const style = getComputedStyle(highlight);
+    return [style.transitionDuration, style.transitionTimingFunction];
+  };
+  expect(timing()).toEqual(["0.2s", "cubic-bezier(0.16, 1, 0.3, 1)"]);
+  await userEvent.hover(before);
+  await expectHidden(highlight);
+  expect(timing()).toEqual(["0.2s", "cubic-bezier(0.16, 1, 0.3, 1)"]);
+});
+
 it("keeps the calendar's tint, under the day's number and over the range band", async () => {
   const { highlight } = await show(Range);
   await userEvent.hover(day("2026-10-26"));

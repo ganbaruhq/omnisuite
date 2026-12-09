@@ -63,4 +63,6 @@ export const calendarDayDetailClasses =
 
 // The calendar's ListHighlight: one for every month on screen, gliding between days and jumping
 // when the months turn. A faint foreground tint over the range band and under the day's number.
-export const calendarHighlightClasses = "z-1 bg-foreground/6";
+// It keeps the timing it always had: 200ms on the fluid ease-out, fading out as fast as in. The
+// highlight's tier utilities are unknown to `cn`, so the duration needs `!` to win over them.
+export const calendarHighlightClasses = "z-1 bg-foreground/6 duration-200!";
