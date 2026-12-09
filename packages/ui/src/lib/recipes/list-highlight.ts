@@ -1,8 +1,8 @@
 // The shared highlight that glides under the targeted row of a list (see `ListHighlight`). It
 // sits under the row's content (`-z-1` inside the list root's stacking context), takes the
 // row's size and offset from CSS variables, and fades in with `data-visible` and out, one tier
-// faster, with `data-closed`. A destructive row
-// passes its `data-variant` on, so the highlight takes the destructive tint.
+// faster, with `data-closed`. A destructive row passes its `data-variant` on, so the highlight
+// takes the destructive tint.
 export const listHighlightClasses =
   "pointer-events-none absolute top-0 left-0 -z-1 h-(--list-highlight-height) w-(--list-highlight-width) translate-x-(--list-highlight-x) translate-y-(--list-highlight-y) rounded-md bg-accent opacity-0 transition-[translate,width,height,opacity] duration-moderate ease-out-fluid data-visible:opacity-100 data-[variant=destructive]:bg-destructive/10 motion-reduce:transition-[opacity] dark:data-[variant=destructive]:bg-destructive/20";
 

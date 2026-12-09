@@ -296,8 +296,8 @@ function track(root: HTMLElement, target: ListHighlightTarget, paint: Paint) {
 /**
  * One decorative highlight that glides under the targeted row of a list, instead of each row
  * painting its own background. Render it as a direct child of the list root, which must be
- * positioned (popups are) and should carry `listHighlightRootClasses`; rows keep their own text
- * colour. It snaps into place when it appears, hides on disabled rows and after a touch, and
+ * positioned and a stacking context, as `listHighlightRootClasses` makes it; rows keep their own
+ * text colour. It snaps into place when it appears, hides on disabled rows and after a touch, and
  * only fades under reduced motion. With `marks="selection"` it marks a state instead, such as the
  * checked segment, and shows on disabled rows and after a touch too. `ref` gets a handle to hide it.
  * Its `data-slot` is `list-highlight` unless the list names it otherwise, as a segmented control
