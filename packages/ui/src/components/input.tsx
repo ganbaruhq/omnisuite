@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Input as InputPrimitive } from "@ui-sdk/react/input";
 import { cn } from "cn";
-import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
+import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import { inputClasses } from "@omnisuite/ui/lib/recipes/input";
 
 // `size` is the control height (see `recipes/control`), not the native
@@ -16,7 +16,7 @@ function Input({ className, type, size = "default", ...props }: InputProps) {
       type={type}
       data-slot="input"
       data-size={size}
-      className={cn(inputClasses, className)}
+      className={cn(inputClasses, controlTouchTextClasses, className)}
       {...props}
     />
   );

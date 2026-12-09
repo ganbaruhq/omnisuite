@@ -25,7 +25,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@omnisuite/ui/components/input-group";
-import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
+import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react";
 
 const Combobox = ComboboxPrimitive.Combobox;
@@ -318,7 +318,7 @@ function ComboboxChipsInput({
     <ComboboxPrimitive.ComboboxInput
       data-slot="combobox-chip-input"
       data-omnisuite-slot="combobox-chip-input"
-      className={cn(comboboxChipInputClasses, className)}
+      className={cn(comboboxChipInputClasses, controlTouchTextClasses, className)}
       {...props}
     />
   );
