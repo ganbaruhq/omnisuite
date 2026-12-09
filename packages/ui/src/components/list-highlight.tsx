@@ -32,7 +32,8 @@ export type ListHighlightMarks = "highlight" | "selection";
 /**
  * The row under the pointer, among those matching `selector`, or else the one with keyboard
  * focus (`:focus-visible`), for lists whose rows carry no highlighted state of their own, such
- * as a calendar's days. Over anything else in the list it fades out.
+ * as a calendar's days. With the pointer over anything else in the list it fades out; focus on
+ * the list's other controls leaves it where it is.
  */
 export interface ListHighlightPointerTarget {
   readonly mode: "pointer";
@@ -242,11 +243,11 @@ function trackPointer(root: HTMLElement, target: ListHighlightPointerTarget, pai
     hovered = false;
     show(focusedRow());
   };
+  // Focus on the list's other controls (a calendar's month buttons) leaves the highlight where
+  // it is; it hides once focus leaves the list.
   const onFocusIn = (event: FocusEvent) => {
     const item = rowOf(event.target);
     if (item?.matches(":focus-visible")) show(item);
-    // Focus on a list's other controls leaves the rows, unless the pointer is on one.
-    else if (!item && !hovered) show(null);
   };
   const onFocusOut = (event: FocusEvent) => {
     if (!hovered && !root.contains(event.relatedTarget as Node | null)) show(null);

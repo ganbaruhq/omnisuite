@@ -125,6 +125,20 @@ it("falls back to the focused day when the pointer leaves, and hides without one
   await expectHidden(highlight);
 });
 
+it("stays on the focused day while focus moves to the month buttons", async () => {
+  const { highlight, before, calendarRoot } = await show(Range);
+  await tabIntoGrid(before);
+  const start = focusedDate();
+  if (!start) throw new Error("No focused day");
+  await expectSettledOn(highlight, day(start));
+
+  // Shift+Tab goes back to Next, inside the calendar but not a day: the day stays marked.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(document.activeElement).toBe(calendarRoot.querySelector('[data-slot="calendar-next"]'));
+  await nextFrames();
+  expectOn(highlight, day(start));
+});
+
 it("jumps instead of gliding when the months turn with PageDown", async () => {
   const { highlight, before, calendarRoot } = await show(Default);
   await tabIntoGrid(before);
