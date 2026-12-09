@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@omnisuite/ui/components/dialog";
 import { InputGroup, InputGroupAddon } from "@omnisuite/ui/components/input-group";
+import { controlTouchTextClasses } from "@omnisuite/ui/lib/recipes/control";
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -63,6 +64,7 @@ function CommandInput({
           data-slot="command-input"
           className={cn(
             "w-full text-xs/relaxed outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            controlTouchTextClasses,
             className,
           )}
           {...props}
