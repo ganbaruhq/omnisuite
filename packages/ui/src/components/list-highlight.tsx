@@ -68,33 +68,38 @@ const isDisabled = (item: Element) => {
   return (data !== null && data !== "false") || item.getAttribute("aria-disabled") === "true";
 };
 
-// Offsets are in layout pixels, so a popup zooming in does not move the highlight off its row.
-// The chain usually ends at the root in one step; otherwise fall back to the rendered boxes.
-function offsetWithin(element: HTMLElement, root: HTMLElement) {
-  let left = 0;
-  let top = 0;
-  let node: Element | null = element;
-  while (node instanceof HTMLElement && node !== root) {
-    left += node.offsetLeft;
-    top += node.offsetTop;
-    node = node.offsetParent;
-  }
-  if (node === root) return { left, top };
+// The row's box in the root's layout pixels, fractions included (rows are often 31.5px tall,
+// which offsetTop and offsetHeight round). Rendered boxes are divided by the root's scale, so a
+// popup zooming in does not move the highlight off its row, and the root's scroll is added
+// back, since the highlight scrolls with the rows.
+function boxWithin(element: HTMLElement, root: HTMLElement) {
   const item = element.getBoundingClientRect();
   const box = root.getBoundingClientRect();
-  return { left: item.left - box.left, top: item.top - box.top };
+  const width = layoutWidth(root);
+  const scale = width > 0 && box.width > 0 ? box.width / width : 1;
+  // Hundredths of a pixel, so subpixel noise does not count as the row moving.
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return {
+    left: round((item.left - box.left) / scale - root.clientLeft + root.scrollLeft),
+    top: round((item.top - box.top) / scale - root.clientTop + root.scrollTop),
+    width: round(item.width / scale),
+    height: round(item.height / scale),
+  };
 }
 
-// The row's layout size, unrounded: offsetWidth rounds, and a list as wide as its anchor often
-// has fractional rows. Like offsets, computed sizes ignore a popup's zoom transform. They are
-// the border box only under border-box sizing, and not numbers for a row without a box.
-function sizeOf(element: HTMLElement) {
+// The border-box width before transforms, unrounded (offsetWidth rounds).
+function layoutWidth(element: HTMLElement) {
   const style = getComputedStyle(element);
-  const width = parseFloat(style.width);
-  const height = parseFloat(style.height);
-  return style.boxSizing === "border-box" && Number.isFinite(width) && Number.isFinite(height)
-    ? { width, height }
-    : { width: element.offsetWidth, height: element.offsetHeight };
+  const width = Number.parseFloat(style.width);
+  if (Number.isNaN(width)) return element.offsetWidth;
+  if (style.boxSizing === "border-box") return width;
+  const sides = [
+    style.paddingLeft,
+    style.paddingRight,
+    style.borderLeftWidth,
+    style.borderRightWidth,
+  ].reduce((sum, value) => sum + (Number.parseFloat(value) || 0), 0);
+  return width + sides;
 }
 
 // The most recent pointer, across the document: a list shows no highlight after a touch,
@@ -132,8 +137,7 @@ function createPainter(root: HTMLElement, highlight: HTMLElement, marks: ListHig
     }
     // Appearing, or its row went away: jump there instead of gliding from old geometry.
     const snap = !current?.isConnected;
-    const { left, top } = offsetWithin(item, root);
-    const { width, height } = sizeOf(item);
+    const { left, top, width, height } = boxWithin(item, root);
     const geometry = `${left} ${top} ${width} ${height}`;
     // Scrolls and resizes that leave the row where it was write nothing.
     if (snap || geometry !== written) {
