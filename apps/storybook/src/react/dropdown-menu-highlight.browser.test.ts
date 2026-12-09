@@ -151,13 +151,15 @@ it("leaves disabled items, which still carry data-highlighted", async () => {
   await expectSettledOn(highlight, item("Delete"));
 });
 
-it("fades out when the pointer leaves the menu", async () => {
+it("fades out when the pointer leaves the menu, one motion tier faster than it moves", async () => {
   const menu = await openByPointer(Default);
   const highlight = highlightOf(menu);
   await userEvent.hover(item("Rename"));
   await expectSettledOn(highlight, item("Rename"));
+  expect(getComputedStyle(highlight).transitionDuration).toBe("0.16s");
   await userEvent.hover(trigger());
   await expectHidden(highlight);
+  expect(getComputedStyle(highlight).transitionDuration).toBe("0.12s");
 });
 
 it("shows nothing once the latest pointer is a touch", async () => {

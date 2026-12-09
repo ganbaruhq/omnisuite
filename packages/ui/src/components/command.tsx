@@ -13,6 +13,7 @@ import {
 import { InputGroup, InputGroupAddon } from "@omnisuite/ui/components/input-group";
 import { ListHighlight, type ListHighlightTarget } from "@omnisuite/ui/components/list-highlight";
 import { controlTouchTextClasses } from "@omnisuite/ui/lib/recipes/control";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
 
 // cmdk marks every item `data-selected="true"` or `"false"`, so only the value says which.
 const selectedItem: ListHighlightTarget = {
@@ -54,7 +55,8 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0 duration-(--transition-duration-fast) data-ending-style:duration-(--transition-duration-fast-exit)",
+          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          listPopupMotionClasses,
           className,
         )}
       >

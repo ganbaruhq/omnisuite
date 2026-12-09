@@ -133,6 +133,8 @@ function createPainter(root: HTMLElement, highlight: HTMLElement, marks: ListHig
   return (item: HTMLElement | null) => {
     if (!item || (marks === "highlight" && (isDisabled(item) || lastPointerWasTouch))) {
       highlight.removeAttribute("data-visible");
+      // Closing: the fade-out runs on the exit time of the highlight's motion tier.
+      highlight.setAttribute("data-closed", "");
       current = null;
       return;
     }
@@ -156,6 +158,7 @@ function createPainter(root: HTMLElement, highlight: HTMLElement, marks: ListHig
     const variant = item.getAttribute("data-variant");
     if (variant === null) highlight.removeAttribute("data-variant");
     else highlight.setAttribute("data-variant", variant);
+    highlight.removeAttribute("data-closed");
     highlight.setAttribute("data-visible", "");
     current = item;
   };

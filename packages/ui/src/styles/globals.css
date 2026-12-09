@@ -247,6 +247,15 @@
     position: relative;
     @apply bg-background tracking-[-0.01em] text-foreground antialiased;
   }
+
+  /* Whatever closes on a motion tier runs that tier's exit time, with no class of its own for
+     it: UI SDK marks a closing part `data-closed`, a dialog `data-ending-style`, and a
+     ListHighlight that fades out `data-closed`. */
+  :where([data-closed], [data-ending-style]) {
+    --transition-duration-fast: var(--transition-duration-fast-exit);
+    --transition-duration-moderate: var(--transition-duration-moderate-exit);
+    --transition-duration-slow: var(--transition-duration-slow-exit);
+  }
 }
 
 @layer utilities {
