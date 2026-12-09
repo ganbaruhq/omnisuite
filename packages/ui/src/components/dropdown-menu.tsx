@@ -6,15 +6,20 @@ import { cn } from "cn";
 import {
   dropdownMenuContentClasses,
   dropdownMenuLabelClasses,
-  dropdownMenuItemClasses,
-  dropdownMenuSubTriggerClasses,
   dropdownMenuSubContentClasses,
-  dropdownMenuChoiceItemClasses,
   dropdownMenuItemIndicatorClasses,
   dropdownMenuSeparatorClasses,
   dropdownMenuShortcutClasses,
+  dropdownMenuListItemClasses,
+  dropdownMenuListSubTriggerClasses,
+  dropdownMenuListChoiceItemClasses,
 } from "@omnisuite/ui/lib/recipes/dropdown-menu";
 import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
+import {
+  listHighlightGroupClasses,
+  listHighlightRootClasses,
+} from "@omnisuite/ui/lib/recipes/list-highlight";
+import { withListHighlight } from "@omnisuite/ui/components/list-highlight";
 import { IconChevronRight, IconCheck } from "@tabler/icons-react";
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
@@ -31,8 +36,10 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
+  // Each menu, submenus included, has its own highlight under its highlighted row.
   return (
     <MenuPrimitive.MenuContent
       align={align}
@@ -40,14 +47,30 @@ function DropdownMenuContent({
       side={side}
       sideOffset={sideOffset}
       data-slot="dropdown-menu-content"
-      className={cn(dropdownMenuContentClasses, listPopupMotionClasses, className)}
+      className={cn(
+        dropdownMenuContentClasses,
+        listPopupMotionClasses,
+        listHighlightRootClasses,
+        className,
+      )}
       {...props}
-    />
+    >
+      {withListHighlight(children)}
+    </MenuPrimitive.MenuContent>
   );
 }
 
-function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
-  return <MenuPrimitive.MenuGroup data-slot="dropdown-menu-group" {...props} />;
+function DropdownMenuGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
+  return (
+    <MenuPrimitive.MenuGroup
+      data-slot="dropdown-menu-group"
+      className={cn(listHighlightGroupClasses, className)}
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuLabel({
@@ -81,7 +104,7 @@ function DropdownMenuItem({
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn(dropdownMenuItemClasses, className)}
+      className={cn(dropdownMenuListItemClasses, className)}
       {...props}
     />
   );
@@ -105,7 +128,7 @@ function DropdownMenuSubTrigger({
     <MenuPrimitive.MenuSubTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
-      className={cn(dropdownMenuSubTriggerClasses, className)}
+      className={cn(dropdownMenuListSubTriggerClasses, className)}
       {...props}
     >
       {children}
@@ -150,7 +173,7 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.MenuCheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
-      className={cn(dropdownMenuChoiceItemClasses, className)}
+      className={cn(dropdownMenuListChoiceItemClasses, className)}
       {...(checked === undefined ? {} : { checked })}
       {...props}
     >
@@ -168,9 +191,16 @@ function DropdownMenuCheckboxItem({
 }
 
 function DropdownMenuRadioGroup({
+  className,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
-  return <MenuPrimitive.MenuRadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
+  return (
+    <MenuPrimitive.MenuRadioGroup
+      data-slot="dropdown-menu-radio-group"
+      className={cn(listHighlightGroupClasses, className)}
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuRadioItem({
@@ -187,7 +217,7 @@ function DropdownMenuRadioItem({
     <MenuPrimitive.MenuRadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
-      className={cn(dropdownMenuChoiceItemClasses, className)}
+      className={cn(dropdownMenuListChoiceItemClasses, className)}
       {...props}
     >
       <span
