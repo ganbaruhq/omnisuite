@@ -34,7 +34,13 @@ import {
 import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react";
 
-const Combobox = ComboboxPrimitive.Combobox;
+// Typing highlights the first match, so the list's highlight follows the filter; pass
+// `autoHighlight={false}` to keep the primitive's default.
+function Combobox<T = string, Multiple extends boolean | undefined = false>(
+  props: ComboboxPrimitive.ComboboxProps<T, Multiple>,
+) {
+  return <ComboboxPrimitive.Combobox<T, Multiple> autoHighlight {...props} />;
+}
 
 function ComboboxValue({ ...props }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxValue>) {
   return <ComboboxPrimitive.ComboboxValue data-slot="combobox-value" {...props} />;

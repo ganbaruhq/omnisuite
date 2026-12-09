@@ -32,12 +32,32 @@ const teams = Array.from({ length: 30 }, (_, index) => {
   const label = `Team ${String(index + 1).padStart(2, "0")}`;
   return { value: label.toLowerCase().replace(" ", "-"), label };
 });
-// A list taller than its popup that highlights the first match as you type.
+// A list taller than its popup, left to the combobox's defaults.
 const LongList = () =>
   createElement(
     Combobox,
-    { items: teams, autoHighlight: true },
+    { items: teams },
     createElement(ComboboxInput, { "aria-label": "Team", className: "w-64" }),
+    createElement(
+      ComboboxContent,
+      null,
+      createElement(ComboboxEmpty, null, "No results found."),
+      createElement(ComboboxList),
+    ),
+  );
+
+// The Default story's owners, with the first-match highlight turned off.
+const NoAutoHighlight = () =>
+  createElement(
+    Combobox,
+    {
+      items: [
+        { value: "design", label: "Design" },
+        { value: "engineering", label: "Engineering" },
+      ],
+      autoHighlight: false,
+    },
+    createElement(ComboboxInput, { "aria-label": "Owner", className: "w-64" }),
     createElement(
       ComboboxContent,
       null,
@@ -117,7 +137,7 @@ it("opens already on the highlighted option, without gliding there", async () =>
   expect(movingProperties(transitions.properties)).toEqual([]);
 });
 
-it("moves to the first match as typing filters the list", async () => {
+it("moves to the first match as typing filters the list, without being asked to", async () => {
   root?.render(createElement(LongList));
   await userEvent.click(input(LongList));
   await userEvent.keyboard("Team 2");
@@ -140,8 +160,19 @@ it("moves to the first match as typing filters the list", async () => {
   await expectSettledOn(highlight, option("Team 20"));
 });
 
-it("hides when filtering removes its option", async () => {
+it("moves to the first match when filtering removes its option", async () => {
   const list = await open(Default);
+  const highlight = highlightOf(list);
+  await userEvent.hover(option("Engineering"));
+  await expectSettledOn(highlight, option("Engineering"));
+
+  await userEvent.keyboard("{Control>}a{/Control}Des");
+  await expect.poll(() => highlighted("Design")).toBe(true);
+  await expectSettledOn(highlight, option("Design"));
+});
+
+it("hides when filtering removes its option, with autoHighlight turned off", async () => {
+  const list = await open(NoAutoHighlight);
   const highlight = highlightOf(list);
   await userEvent.hover(option("Engineering"));
   await expectSettledOn(highlight, option("Engineering"));
