@@ -68,7 +68,7 @@ export const sidebarFooterClasses =
   "flex flex-col gap-2 overflow-hidden p-2 transition-[padding,gap,height,opacity] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none empty:hidden group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-1.5";
 
 export const sidebarContentClasses =
-  "sidebar-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto overflow-x-hidden whitespace-nowrap group-data-[collapsible=icon]:overflow-hidden";
+  "sidebar-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto overflow-x-hidden whitespace-nowrap group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:[scrollbar-gutter:auto]";
 
 export const sidebarGroupClasses =
   "relative flex w-full min-w-0 flex-col px-2 py-1 transition-[padding] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none";
