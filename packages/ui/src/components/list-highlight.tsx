@@ -4,19 +4,49 @@ import * as React from "react";
 import { cn } from "cn";
 import { listHighlightClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
 
-/**
- * The row the highlight sits under: the one carrying an attribute, such as `data-highlighted`
- * (UI SDK menus, selects, comboboxes and listboxes) or `data-selected="true"` (cmdk). Give
- * `value` when the attribute is always present and only its value says which row it is.
- */
-export interface ListHighlightAttributeTarget {
-  readonly mode: "attribute";
+/** An attribute a row carries, and the value it must have when presence alone does not say. */
+export interface ListHighlightAttribute {
   readonly attribute: string;
   readonly value?: string;
 }
 
+/**
+ * The row the highlight sits under: the one carrying an attribute, such as `data-highlighted`
+ * (UI SDK menus, selects, comboboxes and listboxes) or `data-selected="true"` (cmdk). Give
+ * `value` when the attribute is always present and only its value says which row it is, and
+ * `alternatives` when rows drawn through different primitives mark it differently (a radio's
+ * `data-checked`, a link's `aria-current="page"`).
+ */
+export interface ListHighlightAttributeTarget extends ListHighlightAttribute {
+  readonly mode: "attribute";
+  readonly alternatives?: readonly ListHighlightAttribute[];
+}
+
+/**
+ * What the highlight marks. A `highlight` is where the pointer or keyboard is: it hides on
+ * disabled rows and after a touch. A `selection` is a state, such as the checked segment: it
+ * shows on whichever row holds it, whatever the last pointer was.
+ */
+export type ListHighlightMarks = "highlight" | "selection";
+
+/**
+ * The row under the pointer, among those matching `selector`, or else the one with keyboard
+ * focus (`:focus-visible`), for lists whose rows carry no highlighted state of their own, such
+ * as a calendar's days. Over anything else in the list it fades out.
+ */
+export interface ListHighlightPointerTarget {
+  readonly mode: "pointer";
+  readonly selector: string;
+}
+
 /** How a ListHighlight finds its row. */
-export type ListHighlightTarget = ListHighlightAttributeTarget;
+export type ListHighlightTarget = ListHighlightAttributeTarget | ListHighlightPointerTarget;
+
+/** Lets the list hide its highlight, e.g. when its rows turn over (a calendar's months). */
+export interface ListHighlightHandle {
+  /** Fades out; the next row it shows it jumps to instead of gliding. */
+  hide(): void;
+}
 
 /** The row UI SDK lists highlight, by pointer and by keyboard alike. */
 export const highlightedItem: ListHighlightAttributeTarget = {
@@ -29,6 +59,9 @@ const ownListSelector = `:has(> [data-slot="${slot}"])`;
 // Which disabled markers a row can carry: UI SDK writes `data-disabled` with no value, cmdk
 // writes "true" or "false", and both set `aria-disabled`.
 const disabledAttributes = ["data-disabled", "aria-disabled"];
+
+// A nested list (a submenu rendered inside its parent menu) has its own highlight.
+const inOwnList = (item: Element, root: HTMLElement) => item.closest(ownListSelector) === root;
 
 const isDisabled = (item: Element) => {
   const data = item.getAttribute("data-disabled");
@@ -88,11 +121,11 @@ function onPointerTypeChange(listener: () => void) {
 }
 
 /** Places the highlight under a row, or fades it out. Writes go straight to the DOM. */
-function createPainter(root: HTMLElement, highlight: HTMLElement) {
+function createPainter(root: HTMLElement, highlight: HTMLElement, marks: ListHighlightMarks) {
   let current: HTMLElement | null = null;
   let written = "";
   return (item: HTMLElement | null) => {
-    if (!item || isDisabled(item) || lastPointerWasTouch) {
+    if (!item || (marks === "highlight" && (isDisabled(item) || lastPointerWasTouch))) {
       highlight.removeAttribute("data-visible");
       current = null;
       return;
@@ -127,14 +160,15 @@ type Paint = ReturnType<typeof createPainter>;
 
 /** Follows the row carrying the attribute; returns a re-check and a teardown. */
 function trackAttribute(root: HTMLElement, target: ListHighlightAttributeTarget, paint: Paint) {
-  const selector =
-    target.value === undefined
-      ? `[${target.attribute}]`
-      : `[${target.attribute}="${CSS.escape(target.value)}"]`;
-  // A nested list (a submenu rendered inside its parent menu) has its own highlight.
+  const attributes = [target, ...(target.alternatives ?? [])];
+  const selector = attributes
+    .map(({ attribute, value }) =>
+      value === undefined ? `[${attribute}]` : `[${attribute}="${CSS.escape(value)}"]`,
+    )
+    .join(", ");
   const find = () => {
     for (const item of root.querySelectorAll<HTMLElement>(selector)) {
-      if (item.closest(ownListSelector) === root) return item;
+      if (inOwnList(item, root)) return item;
     }
     return null;
   };
@@ -155,16 +189,76 @@ function trackAttribute(root: HTMLElement, target: ListHighlightAttributeTarget,
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: [target.attribute, ...disabledAttributes],
+    attributeFilter: [...attributes.map(({ attribute }) => attribute), ...disabledAttributes],
   });
   root.addEventListener("scroll", update, { capture: true, passive: true });
   update();
   return {
     update,
+    hide: () => paint(null),
     stop: () => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       root.removeEventListener("scroll", update, { capture: true });
+    },
+  };
+}
+
+/**
+ * Follows the row under the pointer, then the row with keyboard focus once the pointer leaves
+ * the list; returns a re-check, a hide and a teardown. Moving the pointer renders nothing.
+ */
+function trackPointer(root: HTMLElement, target: ListHighlightPointerTarget, paint: Paint) {
+  const rowOf = (node: EventTarget | null) => {
+    const item = node instanceof Element ? node.closest<HTMLElement>(target.selector) : null;
+    return item && root.contains(item) && inOwnList(item, root) ? item : null;
+  };
+  const focusedRow = () => {
+    const focused = root.ownerDocument.activeElement;
+    return focused?.matches(":focus-visible") ? rowOf(focused) : null;
+  };
+  let hovered = false;
+  let shown: HTMLElement | null = null;
+  const show = (item: HTMLElement | null) => {
+    shown = item;
+    paint(item);
+  };
+  const onPointerOver = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    hovered = true;
+    // Over a caption or a header there is no row, and nothing shows.
+    show(rowOf(event.target));
+  };
+  const onPointerLeave = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    hovered = false;
+    show(focusedRow());
+  };
+  const onFocusIn = (event: FocusEvent) => {
+    const item = rowOf(event.target);
+    if (item?.matches(":focus-visible")) show(item);
+    // Focus on a list's other controls leaves the rows, unless the pointer is on one.
+    else if (!item && !hovered) show(null);
+  };
+  const onFocusOut = (event: FocusEvent) => {
+    if (!hovered && !root.contains(event.relatedTarget as Node | null)) show(null);
+  };
+  const listeners = [
+    ["pointerover", onPointerOver],
+    ["pointerleave", onPointerLeave],
+    ["focusin", onFocusIn],
+    ["focusout", onFocusOut],
+  ] as const;
+  for (const [type, listener] of listeners) {
+    root.addEventListener(type, listener as EventListener, { passive: true });
+  }
+  return {
+    update: () => show(shown?.isConnected ? shown : null),
+    hide: () => show(null),
+    stop: () => {
+      for (const [type, listener] of listeners) {
+        root.removeEventListener(type, listener as EventListener);
+      }
     },
   };
 }
@@ -174,6 +268,8 @@ function track(root: HTMLElement, target: ListHighlightTarget, paint: Paint) {
   switch (target.mode) {
     case "attribute":
       return trackAttribute(root, target, paint);
+    case "pointer":
+      return trackPointer(root, target, paint);
   }
 }
 
@@ -182,16 +278,23 @@ function track(root: HTMLElement, target: ListHighlightTarget, paint: Paint) {
  * painting its own background. Render it as a direct child of the list root, which must be
  * positioned (popups are) and should carry `listHighlightRootClasses`; rows keep their own text
  * colour. It snaps into place when it appears, hides on disabled rows and after a touch, and
- * only fades under reduced motion.
+ * only fades under reduced motion. With `marks="selection"` it marks a state instead, such as the
+ * checked segment, and shows on disabled rows and after a touch too. `ref` gets a handle to hide it.
  */
 function ListHighlight({
   target = highlightedItem,
+  marks = "highlight",
   className,
+  ref: handleRef,
 }: {
   target?: ListHighlightTarget;
+  marks?: ListHighlightMarks;
   className?: string;
+  ref?: React.Ref<ListHighlightHandle>;
 }) {
   const ref = React.useRef<HTMLSpanElement>(null);
+  const trackerRef = React.useRef<ReturnType<typeof track> | null>(null);
+  React.useImperativeHandle(handleRef, () => ({ hide: () => trackerRef.current?.hide() }), []);
   // Targets are plain data, so an equal target written inline does not re-wire the observers.
   const targetKey = JSON.stringify(target);
 
@@ -200,13 +303,15 @@ function ListHighlight({
     const root = highlight?.parentElement;
     if (!highlight || !root) return;
     const tracked = JSON.parse(targetKey) as ListHighlightTarget;
-    const tracker = track(root, tracked, createPainter(root, highlight));
-    const unsubscribe = onPointerTypeChange(tracker.update);
+    const tracker = track(root, tracked, createPainter(root, highlight, marks));
+    trackerRef.current = tracker;
+    const unsubscribe = marks === "highlight" ? onPointerTypeChange(tracker.update) : undefined;
     return () => {
-      unsubscribe();
+      unsubscribe?.();
       tracker.stop();
+      trackerRef.current = null;
     };
-  }, [targetKey]);
+  }, [targetKey, marks]);
 
   return (
     <span

@@ -2,10 +2,13 @@
 
 import * as React from "react";
 import * as CalendarPrimitive from "@ui-sdk/react/calendar";
-import { mergeProps } from "@ui-sdk/react/primitive";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
-import { useCalendarHighlight } from "@omnisuite/ui/hooks/use-calendar-highlight";
+import {
+  ListHighlight,
+  type ListHighlightHandle,
+  type ListHighlightPointerTarget,
+} from "@omnisuite/ui/components/list-highlight";
 import {
   calendarClasses,
   calendarDayClasses,
@@ -21,6 +24,12 @@ import {
   calendarWeekdayClasses,
   type CalendarSize,
 } from "@omnisuite/ui/lib/recipes/calendar";
+
+// One highlight for every month on screen: it follows the pointer, then keyboard focus.
+const calendarDayTarget: ListHighlightPointerTarget = {
+  mode: "pointer",
+  selector: '[data-slot="calendar-day"]',
+};
 
 type ClassName<State> = string | ((state: State) => string | undefined) | undefined;
 
@@ -72,19 +81,16 @@ function Calendar({
   ...props
 }: CalendarProps) {
   const idBase = React.useId();
-  const { rootRef, highlightRef, handlers, hide } = useCalendarHighlight();
+  const highlightRef = React.useRef<ListHighlightHandle>(null);
   const display = React.useMemo(
     () => ({ detail: detail ?? null, showWeekNumber, idBase }),
     [detail, showWeekNumber, idBase],
   );
   const handleMonthChange: NonNullable<CalendarProps["onMonthChange"]> = (month, details) => {
-    hide();
+    // The months turn under the highlight: the next day it shows, it jumps to.
+    highlightRef.current?.hide();
     onMonthChange?.(month, details);
   };
-  const merged = mergeProps({ ref: rootRef, ...handlers }, props) as Omit<
-    CalendarProps,
-    "children" | "className"
-  >;
 
   return (
     <CalendarDisplayContext.Provider value={display}>
@@ -95,7 +101,7 @@ function Calendar({
         months={months}
         onMonthChange={handleMonthChange}
         className={withClasses(calendarClasses, className)}
-        {...merged}
+        {...props}
       >
         {children ?? (
           <>
@@ -107,10 +113,9 @@ function Calendar({
             </CalendarMonths>
           </>
         )}
-        <span
+        <ListHighlight
           ref={highlightRef}
-          aria-hidden="true"
-          data-omnisuite-slot="calendar-highlight"
+          target={calendarDayTarget}
           className={calendarHighlightClasses}
         />
       </CalendarPrimitive.Calendar>
