@@ -286,8 +286,8 @@ it("spaces only options 2px apart, leaving separators and group labels as they w
   const [product, operations] = list.querySelectorAll('[data-slot="combobox-group-label"]');
   const separator = list.querySelector('[data-slot="combobox-separator"]');
   if (!product || !operations || !separator) throw new Error("Not grouped");
-  expect(
-    gapsBetween(product, option("Team 01"), option("Team 02"), separator, operations),
-  ).toEqual([0, 2, 4, 4]);
+  expect(gapsBetween(product, option("Team 01"), option("Team 02"), separator, operations)).toEqual(
+    [0, 2, 4, 4],
+  );
   expect(gapsBetween(operations, option("Team 03"))).toEqual([0]);
 });

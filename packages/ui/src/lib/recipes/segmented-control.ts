@@ -1,5 +1,5 @@
 import { controlSizeVars } from "@omnisuite/ui/lib/recipes/control";
-import { omitClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { omitClasses } from "@omnisuite/ui/lib/utils";
 
 // Spaced like shadcn's `base-mira` tabs list: a 3px inset, and items with `px-1.5` and
 // `text-xs`. The surface is as tall as the other controls of its `size` (see `recipes/control`).

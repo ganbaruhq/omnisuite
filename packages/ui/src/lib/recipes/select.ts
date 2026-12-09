@@ -1,5 +1,5 @@
 import { controlSizeClasses } from "@omnisuite/ui/lib/recipes/control";
-import { omitClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { omitClasses } from "@omnisuite/ui/lib/utils";
 
 // The list carries the popup's inner padding, so items are inset with or without a group.
 export const selectListClasses = "p-1";

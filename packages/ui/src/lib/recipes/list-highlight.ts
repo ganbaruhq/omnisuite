@@ -16,16 +16,3 @@ export const listHighlightRowClasses =
 // popup's own inline `position: fixed` still wins), a stacking context the highlight can sit
 // under the rows in, and rows spaced as above.
 export const listHighlightRootClasses = `relative isolate ${listHighlightRowClasses}`;
-
-/**
- * A recipe without some of its classes, for React parts that leave the highlight background
- * to ListHighlight while Effect UI keeps the shared recipe. Throws if a class is not there, so
- * a recipe edit can't silently bring the per-row background back.
- */
-export function omitClasses(classes: string, omitted: readonly string[]) {
-  const tokens = classes.split(" ");
-  for (const token of omitted) {
-    if (!tokens.includes(token)) throw new Error(`The recipe has no "${token}" to omit`);
-  }
-  return tokens.filter((token) => !omitted.includes(token)).join(" ");
-}

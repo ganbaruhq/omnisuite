@@ -119,16 +119,20 @@ let trackingPointerType = false;
 function onPointerTypeChange(listener: () => void) {
   if (!trackingPointerType) {
     trackingPointerType = true;
-    const note = (touch: boolean) => {
+    const setLastPointerWasTouch = (touch: boolean) => {
       if (touch === lastPointerWasTouch) return;
       lastPointerWasTouch = touch;
-      for (const each of pointerTypeListeners) each();
+      for (const notify of pointerTypeListeners) notify();
     };
     const options = { capture: true, passive: true };
     for (const type of ["pointerover", "pointerdown", "pointermove"] as const) {
-      document.addEventListener(type, (event) => note(event.pointerType === "touch"), options);
+      document.addEventListener(
+        type,
+        (event) => setLastPointerWasTouch(event.pointerType === "touch"),
+        options,
+      );
     }
-    document.addEventListener("keydown", () => note(false), options);
+    document.addEventListener("keydown", () => setLastPointerWasTouch(false), options);
   }
   pointerTypeListeners.add(listener);
   return () => void pointerTypeListeners.delete(listener);

@@ -1,4 +1,4 @@
-import { omitClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { omitClasses } from "@omnisuite/ui/lib/utils";
 
 export const comboboxTriggerClasses = "[&_svg:not([class*='size-'])]:size-3.5";
 

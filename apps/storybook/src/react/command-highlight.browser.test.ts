@@ -260,9 +260,9 @@ it("spaces only items 2px apart, leaving separators and group headings as they w
   const headings = [...document.querySelectorAll("[cmdk-group-heading]")];
   const separator = document.querySelector('[data-slot="command-separator"]');
   if (groups.length !== 2 || headings.length !== 2 || !separator) throw new Error("Not grouped");
-  expect(
-    gapsBetween(headings[0]!, item("New collection"), item("Open collection")),
-  ).toEqual([0, 2]);
+  expect(gapsBetween(headings[0]!, item("New collection"), item("Open collection"))).toEqual([
+    0, 2,
+  ]);
   expect(gapsBetween(groups[0]!, separator, groups[1]!)).toEqual([4, 4]);
   expect(gapsBetween(headings[1]!, item("Keyboard shortcuts"))).toEqual([0]);
 });
