@@ -1,3 +1,5 @@
+import { omitClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+
 export const dropdownMenuPositionerClasses = "isolate z-50 outline-none";
 
 export const dropdownMenuContentClasses =
@@ -25,3 +27,22 @@ export const dropdownMenuSeparatorClasses = "-mx-1 my-1 h-px bg-border/50";
 
 export const dropdownMenuShortcutClasses =
   "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground";
+
+// React menus draw the highlight with ListHighlight, so their rows drop the highlight background
+// and keep the text colour. Effect UI keeps the recipes above.
+export const dropdownMenuListItemClasses = omitClasses(dropdownMenuItemClasses, [
+  "focus:bg-accent",
+  "data-[variant=destructive]:focus:bg-destructive/10",
+  "dark:data-[variant=destructive]:focus:bg-destructive/20",
+]);
+
+// The parent row of an open submenu stays marked by its menu's highlight.
+export const dropdownMenuListSubTriggerClasses = omitClasses(dropdownMenuSubTriggerClasses, [
+  "focus:bg-accent",
+  "data-popup-open:bg-accent",
+  "data-open:bg-accent",
+]);
+
+export const dropdownMenuListChoiceItemClasses = omitClasses(dropdownMenuChoiceItemClasses, [
+  "focus:bg-accent",
+]);
