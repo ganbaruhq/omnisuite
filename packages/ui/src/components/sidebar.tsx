@@ -460,14 +460,20 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarFooter({ className, children, ...props }: React.ComponentProps<"div">) {
+  if (React.Children.toArray(children).length === 0) {
+    return null;
+  }
+
   return (
     <div
       data-slot="sidebar-footer"
       data-sidebar="footer"
       className={cn(sidebarFooterClasses, className)}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
 }
 
@@ -595,6 +601,7 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
+  const showTooltip = Boolean(tooltip) && state === "collapsed" && !isMobile;
   const comp = renderElement(
     "button",
     mergeProps(
@@ -613,28 +620,19 @@ function SidebarMenuButton({
       },
       props,
     ),
-    !tooltip ? render : <TooltipTrigger {...(render === undefined ? {} : { render })} />,
+    !showTooltip ? render : <TooltipTrigger {...(render === undefined ? {} : { render })} />,
   );
 
-  if (!tooltip) {
+  if (!showTooltip || !tooltip) {
     return comp;
   }
 
-  if (typeof tooltip === "string") {
-    tooltip = {
-      children: tooltip,
-    };
-  }
+  const tooltipProps = typeof tooltip === "string" ? { children: tooltip } : tooltip;
 
   return (
     <Tooltip>
       {comp}
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      <TooltipContent side="right" align="center" {...tooltipProps} />
     </Tooltip>
   );
 }
@@ -765,7 +763,7 @@ function SidebarMenuSubButton({
     mergeProps(
       {
         className: cn(
-          "flex h-7 min-w-0 cursor-default items-center gap-1.5 overflow-hidden rounded-md py-0 pr-2 pl-2 font-medium text-foreground ring-sidebar-ring outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-[13px] data-[size=sm]:text-xs data-active:bg-primary/10 data-active:font-medium data-active:text-primary data-active:hover:bg-primary/15 data-active:hover:text-primary [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+          "flex h-7.5 min-w-0 cursor-default items-center gap-1.5 overflow-hidden rounded-md py-0 pr-3 pl-3 font-medium text-foreground/65 ring-sidebar-ring outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-[13px] data-[size=sm]:text-xs data-active:bg-primary/10 data-active:font-medium data-active:text-primary data-active:hover:bg-primary/15 data-active:hover:text-primary [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
           className,
         ),
       },

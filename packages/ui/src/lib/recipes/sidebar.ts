@@ -64,7 +64,8 @@ export const sidebarInsetClasses =
 export const sidebarHeaderClasses =
   "flex flex-col gap-2 p-2 transition-[padding] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none";
 
-export const sidebarFooterClasses = sidebarHeaderClasses;
+export const sidebarFooterClasses =
+  "flex flex-col gap-2 overflow-hidden p-2 transition-[padding,gap,height,opacity] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none empty:hidden group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-1.5";
 
 export const sidebarContentClasses =
   "sidebar-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto overflow-x-hidden whitespace-nowrap group-data-[collapsible=icon]:overflow-hidden";
@@ -85,7 +86,7 @@ export const sidebarMenuClasses = "flex w-full min-w-0 flex-col gap-1";
 export const sidebarMenuItemClasses = "group/menu-item relative";
 
 export const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button flex w-full cursor-default items-center gap-1.5 overflow-hidden font-medium text-foreground [&>span]:transition-opacity [&>span]:duration-(--sidebar-animation-duration) [&>span]:ease-(--sidebar-easing) group-data-[collapsible=icon]:[&>span]:sr-only group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! rounded-[calc(var(--radius-sm)+2px)] px-2 py-0 text-left text-[13px] ring-sidebar-ring outline-hidden transition-[color] group-has-data-[sidebar=menu-action]/menu-item:pr-9 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-has-[[data-sidebar=menu-action]:hover,[data-sidebar=menu-action][aria-expanded=true]]/menu-item:bg-sidebar-accent group-has-[[data-sidebar=menu-action]:hover,[data-sidebar=menu-action][aria-expanded=true]]/menu-item:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-primary/10 data-active:font-medium data-active:text-primary data-active:hover:bg-primary/15 data-active:hover:text-primary [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  "peer/menu-button group/menu-button flex w-full cursor-default items-center gap-1.5 overflow-hidden font-medium text-foreground/65 [&>span]:transition-opacity [&>span]:duration-(--sidebar-animation-duration) [&>span]:ease-(--sidebar-easing) group-data-[collapsible=icon]:[&>span]:sr-only group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! rounded-[calc(var(--radius-sm)+2px)] px-3 py-0 text-left text-[13px] ring-sidebar-ring outline-hidden transition-[color] group-has-data-[sidebar=menu-action]/menu-item:pr-9 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-has-[[data-sidebar=menu-action]:hover,[data-sidebar=menu-action][aria-expanded=true]]/menu-item:bg-sidebar-accent group-has-[[data-sidebar=menu-action]:hover,[data-sidebar=menu-action][aria-expanded=true]]/menu-item:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-primary/10 data-active:font-medium data-active:text-primary data-active:hover:bg-primary/15 data-active:hover:text-primary [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
   {
     variants: {
       variant: {
@@ -94,8 +95,8 @@ export const sidebarMenuButtonVariants = cva(
           "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
       },
       size: {
-        default: "h-7 text-[13px]",
-        sm: "h-7 text-[13px]",
+        default: "h-8 text-[13px]",
+        sm: "h-7.5 text-[13px]",
         lg: "h-12 text-[13px] group-data-[collapsible=icon]:p-0!",
       },
     },
