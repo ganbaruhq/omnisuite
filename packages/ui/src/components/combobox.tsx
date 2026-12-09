@@ -7,7 +7,7 @@ import {
   comboboxTriggerButtonClasses,
   comboboxContentClasses,
   comboboxListClasses,
-  comboboxItemClasses,
+  comboboxListItemClasses,
   comboboxItemIndicatorClasses,
   comboboxLabelClasses,
   comboboxEmptyClasses,
@@ -18,6 +18,11 @@ import {
   comboboxChipInputClasses,
 } from "@omnisuite/ui/lib/recipes/combobox";
 import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
+import {
+  listHighlightGroupClasses,
+  listHighlightRootClasses,
+} from "@omnisuite/ui/lib/recipes/list-highlight";
+import { withListHighlight } from "@omnisuite/ui/components/list-highlight";
 
 import { Button } from "@omnisuite/ui/components/button";
 import {
@@ -151,11 +156,14 @@ function ComboboxList({
       className={cn(
         comboboxListClasses,
         "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]",
+        // The list scrolls, so it hosts the highlight, which then scrolls with the options.
+        "relative",
+        listHighlightRootClasses,
         className,
       )}
       {...props}
     >
-      {children}
+      {withListHighlight(children)}
     </ComboboxPrimitive.ComboboxList>
   );
 }
@@ -200,7 +208,7 @@ function ComboboxItem({
   return (
     <ComboboxPrimitive.ComboboxItem
       data-slot="combobox-item"
-      className={cn(comboboxItemClasses, className)}
+      className={cn(comboboxListItemClasses, className)}
       {...props}
     >
       {children}
@@ -220,7 +228,7 @@ function ComboboxGroup({
   return (
     <ComboboxPrimitive.ComboboxGroup
       data-slot="combobox-group"
-      className={cn(className)}
+      className={cn(listHighlightGroupClasses, className)}
       {...props}
     />
   );

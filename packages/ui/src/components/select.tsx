@@ -11,7 +11,7 @@ import {
   selectContentClasses,
   selectListClasses,
   selectLabelClasses,
-  selectItemClasses,
+  selectListItemClasses,
   selectItemTextClasses,
   selectItemIndicatorClasses,
   selectSeparatorClasses,
@@ -19,6 +19,11 @@ import {
   selectScrollDownClasses,
 } from "@omnisuite/ui/lib/recipes/select";
 import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
+import {
+  listHighlightGroupClasses,
+  listHighlightRootClasses,
+} from "@omnisuite/ui/lib/recipes/list-highlight";
+import { ListHighlight } from "@omnisuite/ui/components/list-highlight";
 import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 
 const Select = SelectPrimitive.Select;
@@ -30,7 +35,7 @@ function SelectGroup({
   return (
     <SelectPrimitive.SelectGroup
       data-slot="select-group"
-      className={cn(selectGroupClasses, className)}
+      className={cn(selectGroupClasses, listHighlightGroupClasses, className)}
       {...props}
     />
   );
@@ -99,8 +104,13 @@ function SelectContent({
       {...props}
     >
       <SelectScrollUpButton />
-      <SelectPrimitive.SelectList data-slot="select-list" className={selectListClasses}>
+      {/* The list hosts the highlight, so it scrolls with the options inside the popup. */}
+      <SelectPrimitive.SelectList
+        data-slot="select-list"
+        className={cn(selectListClasses, "relative", listHighlightRootClasses)}
+      >
         {children}
+        <ListHighlight />
       </SelectPrimitive.SelectList>
       <SelectScrollDownButton />
     </SelectPrimitive.SelectContent>
@@ -130,7 +140,7 @@ function SelectItem({
   return (
     <SelectPrimitive.SelectItem
       data-slot="select-item"
-      className={cn(selectItemClasses, className)}
+      className={cn(selectListItemClasses, className)}
       {...props}
     >
       <SelectPrimitive.SelectItemText className={selectItemTextClasses}>
