@@ -5,7 +5,13 @@ import { cn } from "cn";
 
 import { useIsMobile } from "@omnisuite/ui/hooks/use-mobile";
 import { Button } from "@omnisuite/ui/components/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@omnisuite/ui/components/collapsible";
 import { Input } from "@omnisuite/ui/components/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@omnisuite/ui/components/popover";
 import { Separator } from "@omnisuite/ui/components/separator";
 import {
   Sheet,
@@ -779,6 +785,194 @@ function SidebarMenuSubButton({
   );
 }
 
+type SidebarMenuCollapsibleContextValue = {
+  iconOnly: boolean;
+  active: boolean;
+  closeFlyout: () => void;
+};
+
+const SidebarMenuCollapsibleContext =
+  React.createContext<SidebarMenuCollapsibleContextValue | null>(null);
+
+function useSidebarMenuCollapsible(part: string) {
+  const context = React.useContext(SidebarMenuCollapsibleContext);
+  if (!context) {
+    throw new Error(`${part} must be used within a SidebarMenuCollapsible.`);
+  }
+  return context;
+}
+
+const currentSubItemSelector = '[aria-current="page"], [data-active]';
+
+// Brings the current sub-item into view as the list mounts: when the sidebar starts to
+// expand (not once it has finished) and when the flyout opens, which on hover moves no focus.
+function scrollCurrentSubItemIntoView(list: HTMLUListElement | null) {
+  if (!list) {
+    return;
+  }
+  const frame = requestAnimationFrame(() => {
+    const current = list.querySelector<HTMLElement>(currentSubItemSelector);
+    // `scrollIntoView` is missing in jsdom.
+    current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
+/**
+ * A menu item with a sub-menu. While the sidebar shows labels, the sub-menu folds under
+ * the item like a `Collapsible`, and `open`, `defaultOpen` and `onOpenChange` work as
+ * there. Collapsed to icons, the sub-menu opens in a flyout beside the rail on hover,
+ * click or keyboard, and the item is highlighted while `active`, which says one of its
+ * sub-items is the current page.
+ */
+function SidebarMenuCollapsible({
+  active = false,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof Collapsible>, "className" | "render" | "children"> & {
+  active?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const { state, isMobile } = useSidebar();
+  // The mobile sidebar is a sheet that always shows labels, whatever `state` says.
+  const iconOnly = state === "collapsed" && !isMobile;
+  // Owned here so the fold survives a trip to icon mode and back.
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const [flyoutOpen, setFlyoutOpen] = React.useState(false);
+  const closeFlyout = React.useCallback(() => setFlyoutOpen(false), []);
+  const context = React.useMemo(
+    () => ({ iconOnly, active, closeFlyout }),
+    [iconOnly, active, closeFlyout],
+  );
+
+  return (
+    <SidebarMenuCollapsibleContext.Provider value={context}>
+      {iconOnly ? (
+        <SidebarMenuItem className={className}>
+          <Popover
+            open={flyoutOpen}
+            onOpenChange={setFlyoutOpen}
+            openOnHover
+            delay={80}
+            closeDelay={150}
+          >
+            {children}
+          </Popover>
+        </SidebarMenuItem>
+      ) : (
+        <Collapsible
+          {...props}
+          open={openProp ?? uncontrolledOpen}
+          onOpenChange={(next, details) => {
+            setUncontrolledOpen(next);
+            onOpenChange?.(next, details);
+          }}
+          className={cn("group/collapsible", className)}
+          render={<SidebarMenuItem />}
+        >
+          {children}
+        </Collapsible>
+      )}
+    </SidebarMenuCollapsibleContext.Provider>
+  );
+}
+
+/**
+ * The `SidebarMenuButton` of a `SidebarMenuCollapsible`: folds the sub-menu, or opens
+ * the flyout in icon mode. The flyout names the item, so it takes no tooltip.
+ */
+function SidebarMenuCollapsibleTrigger({
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof SidebarMenuButton>, "isActive" | "tooltip" | "render">) {
+  const { iconOnly, active } = useSidebarMenuCollapsible("SidebarMenuCollapsibleTrigger");
+  if (iconOnly) {
+    return (
+      <PopoverTrigger render={<SidebarMenuButton {...props} isActive={active} />}>
+        {children}
+      </PopoverTrigger>
+    );
+  }
+  return (
+    <CollapsibleTrigger render={<SidebarMenuButton {...props} />}>{children}</CollapsibleTrigger>
+  );
+}
+
+/**
+ * The sub-items of a `SidebarMenuCollapsible`, as `SidebarMenuSubItem`s. `label` names
+ * the flyout and its navigation landmark in icon mode. Following a link closes the flyout.
+ */
+function SidebarMenuCollapsibleContent({
+  label,
+  className,
+  children,
+  onClick,
+  ...props
+}: React.ComponentProps<"ul"> & { label: string }) {
+  const { iconOnly, closeFlyout } = useSidebarMenuCollapsible("SidebarMenuCollapsibleContent");
+  const labelId = React.useId();
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const setList = React.useCallback((list: HTMLUListElement | null) => {
+    listRef.current = list;
+    return scrollCurrentSubItemIntoView(list);
+  }, []);
+
+  if (!iconOnly) {
+    return (
+      <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+        <SidebarMenuSub {...props} ref={setList} onClick={onClick} className={className}>
+          {children}
+        </SidebarMenuSub>
+      </CollapsibleContent>
+    );
+  }
+
+  return (
+    <PopoverContent
+      side="right"
+      align="start"
+      sideOffset={10}
+      initialFocus={() =>
+        listRef.current?.querySelector<HTMLElement>(currentSubItemSelector) ??
+        listRef.current?.querySelector<HTMLElement>("a, button")
+      }
+      className="max-h-(--available-height) w-auto min-w-48 gap-1 p-1"
+    >
+      <div
+        id={labelId}
+        className="shrink-0 px-2 pt-1 pb-0.5 text-xs font-medium text-muted-foreground"
+      >
+        {label}
+      </div>
+      <nav aria-labelledby={labelId} className="flex min-h-0 flex-col">
+        <ul
+          data-slot="sidebar-menu-sub"
+          data-sidebar="menu-sub"
+          {...props}
+          ref={setList}
+          onClick={(event) => {
+            onClick?.(event);
+            if (event.target instanceof Element && event.target.closest("a[href]")) {
+              closeFlyout();
+            }
+          }}
+          className={cn(
+            "flex min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto [&>li]:ml-0",
+            className,
+          )}
+        >
+          {children}
+        </ul>
+      </nav>
+    </PopoverContent>
+  );
+}
+
 export {
   Sidebar,
   SidebarContent,
@@ -794,6 +988,9 @@ export {
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuCollapsible,
+  SidebarMenuCollapsibleContent,
+  SidebarMenuCollapsibleTrigger,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,

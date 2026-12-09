@@ -10,13 +10,15 @@ import {
   SidebarMenuButton,
 } from "@omnisuite/ui/effect/components/sidebar";
 
-export const sidebarDemo = (example: "Navigation" | "Collapsed" | "Right") =>
+// Effect UI has no icon mode yet, so "IconRailSubMenu" shows its sub-menu expanded.
+export const sidebarDemo = (example: "Navigation" | "Collapsed" | "Right" | "IconRailSubMenu") =>
   Html.component({ name: "SidebarDemo", model: Schema.Struct({}), message: Schema.Never }).make({
     init: () => ({}),
     update: ($) => $.model,
     view: (h) => {
       const collapsed = example === "Collapsed",
-        right = example === "Right";
+        right = example === "Right",
+        current = example === "IconRailSubMenu" ? "#favorites" : "#all";
       return Sidebar(h, {
         props: { defaultOpen: !collapsed, side: right ? "right" : "left" },
         slots: {
@@ -31,11 +33,13 @@ export const sidebarDemo = (example: "Navigation" | "Collapsed" | "Right") =>
                       .children(
                         SidebarMenuItem(h).children(
                           SidebarMenuButton(h.a.attr("href", "#all"), {
-                            active: true,
+                            active: current === "#all",
                           }).children("All collections"),
                         ),
                         SidebarMenuItem(h).children(
-                          SidebarMenuButton(h.a.attr("href", "#favorites")).children("Favorites"),
+                          SidebarMenuButton(h.a.attr("href", "#favorites"), {
+                            active: current === "#favorites",
+                          }).children("Favorites"),
                         ),
                       ),
                   ),
