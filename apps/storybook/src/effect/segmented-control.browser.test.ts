@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import * as reactStories from "../react/segmented-control.stories";
+import { expectSettledOn } from "../react/list-highlight.helpers";
 import * as effectStories from "./segmented-control.stories";
 import "../styles.css";
 
@@ -67,10 +68,7 @@ it("React slides one indicator under the checked segment", async () => {
   await expect.poll(() => indicator()?.hasAttribute("data-visible")).toBe(true);
   const week = page.getByRole("radio", { name: "Week" });
   await userEvent.click(week);
-  // The highlight keeps subpixel offsets, which offsetLeft rounds.
-  await expect
-    .poll(() => parseFloat(indicator()?.style.getPropertyValue("--list-highlight-x") ?? ""))
-    .toBeCloseTo((week.element() as HTMLElement).offsetLeft, 0);
+  await expectSettledOn(indicator()!, week.element());
   expect(getComputedStyle(week.element()).backgroundColor).toBe("rgba(0, 0, 0, 0)");
 });
 
