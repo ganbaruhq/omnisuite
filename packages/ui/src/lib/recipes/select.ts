@@ -1,4 +1,5 @@
 import { controlSizeClasses } from "@omnisuite/ui/lib/recipes/control";
+import { omitClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
 
 // The list carries the popup's inner padding, so items are inset with or without a group.
 export const selectListClasses = "p-1";
@@ -30,3 +31,7 @@ export const selectScrollUpClasses =
 
 export const selectScrollDownClasses =
   "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-3.5";
+
+// React selects draw the highlight with ListHighlight, so their options drop the highlight
+// background and keep the text colour. Effect UI keeps the recipe above.
+export const selectListItemClasses = omitClasses(selectItemClasses, ["focus:bg-accent"]);

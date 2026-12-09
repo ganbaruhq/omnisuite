@@ -52,6 +52,18 @@ function offsetWithin(element: HTMLElement, root: HTMLElement) {
   return { left: item.left - box.left, top: item.top - box.top };
 }
 
+// The row's layout size, unrounded: offsetWidth rounds, and a list as wide as its anchor often
+// has fractional rows. Like offsets, computed sizes ignore a popup's zoom transform. They are
+// the border box only under border-box sizing, and not numbers for a row without a box.
+function sizeOf(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  const width = parseFloat(style.width);
+  const height = parseFloat(style.height);
+  return style.boxSizing === "border-box" && Number.isFinite(width) && Number.isFinite(height)
+    ? { width, height }
+    : { width: element.offsetWidth, height: element.offsetHeight };
+}
+
 // The most recent pointer, across the document: a list shows no highlight after a touch,
 // including one that opened it. Keys count as a mouse again.
 let lastPointerWasTouch = false;
@@ -88,15 +100,16 @@ function createPainter(root: HTMLElement, highlight: HTMLElement) {
     // Appearing, or its row went away: jump there instead of gliding from old geometry.
     const snap = !current?.isConnected;
     const { left, top } = offsetWithin(item, root);
-    const geometry = `${left} ${top} ${item.offsetWidth} ${item.offsetHeight}`;
+    const { width, height } = sizeOf(item);
+    const geometry = `${left} ${top} ${width} ${height}`;
     // Scrolls and resizes that leave the row where it was write nothing.
     if (snap || geometry !== written) {
       written = geometry;
       if (snap) highlight.style.transitionProperty = "opacity";
       highlight.style.setProperty("--list-highlight-x", `${left}px`);
       highlight.style.setProperty("--list-highlight-y", `${top}px`);
-      highlight.style.setProperty("--list-highlight-width", `${item.offsetWidth}px`);
-      highlight.style.setProperty("--list-highlight-height", `${item.offsetHeight}px`);
+      highlight.style.setProperty("--list-highlight-width", `${width}px`);
+      highlight.style.setProperty("--list-highlight-height", `${height}px`);
       if (snap) {
         void highlight.offsetWidth;
         highlight.style.transitionProperty = "";
