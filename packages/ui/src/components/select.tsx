@@ -19,7 +19,7 @@ import {
   selectScrollDownClasses,
 } from "@omnisuite/ui/lib/recipes/select";
 import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
-import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
+import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 
 const Select = SelectPrimitive.Select;
 
@@ -63,7 +63,7 @@ function SelectTrigger({
     <SelectPrimitive.SelectTrigger
       data-slot="select-trigger"
       data-size={size}
-      className={cn(selectTriggerClasses, className)}
+      className={cn(selectTriggerClasses, controlTouchTextClasses, className)}
       {...props}
     >
       {children}
