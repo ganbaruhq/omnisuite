@@ -55,6 +55,11 @@ async function renderDefault() {
   return highlightOf(group());
 }
 
+it("keeps its public slot: the indicator is still the segmented control's", async () => {
+  const highlight = await renderDefault();
+  expect(highlight.getAttribute("data-slot")).toBe("segmented-control-indicator");
+});
+
 it("sits under the checked segment from the first frame", async () => {
   const highlight = await renderDefault();
   expectOn(highlight, radio("Month").element());

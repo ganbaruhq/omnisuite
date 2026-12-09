@@ -48,3 +48,17 @@ _Avoid_: outside, invalid drop
 **Dragged original**
 The event's own rendering during a gesture on it. It keeps its place, greyed out like a disabled control (`draggedOriginal` in `host.ts`), under the preview, and lets the pointer through.
 _Avoid_: ghost, placeholder
+
+## UI motion and lists
+
+**Motion tier**
+One step of the UI's duration scale: `fast` (80ms), `moderate` (160ms) and `slow` (240ms), all on the `ease-out-fluid` curve. Whatever closes on a tier runs that tier's exit time, one step faster (60ms, 120ms, 160ms). The tiers exist as theme variables, Tailwind utilities (`duration-fast`, …) and JS constants (`MOTION_DURATION`, `MOTION_EXIT_DURATION`).
+_Avoid_: speed, timing preset
+
+**ListHighlight**
+The single decorative element that marks the targeted row of a list and glides between rows, instead of each row painting its own background. It finds its row by an attribute (`data-highlighted`, cmdk's `data-selected="true"`, a segment's `data-checked`) or by pointer and keyboard focus (a calendar's days), hides on disabled rows and after a touch, and jumps instead of gliding when it appears. React only; Effect UI rows keep their own background.
+_Avoid_: hover background, selection indicator (except a segmented control's)
+
+**List root**
+The element a ListHighlight sits in as a direct child, and measures rows against: a menu popup, a select's or combobox's list, cmdk's list sizer, a segmented control, a calendar. It is positioned and a stacking context, so the highlight can sit under the rows; rows inside it are 2px apart.
+_Avoid_: container, wrapper

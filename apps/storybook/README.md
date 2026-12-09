@@ -33,6 +33,12 @@ Effect stories live under `src/effect`, import `@omnisuite/ui/effect/components/
 | `Effect/Components/Drawer`            | Swipe handle and snap points                                                                                                 |
 | `Effect/Form/New collection vs React` | Interactive React and Effect forms side by side                                                                              |
 
-`test:browser` runs two Vitest browser projects with the same Playwright version as the calendar example: `effect-browser` runs the behavioural tests of the composed Effect pages using portable stories; `storybook` uses `@storybook/addon-vitest` to render the complete catalog and run story `play` functions. Both projects fail on Effect's logged “failed view” errors. The workspace `pnpm run check` includes both projects; no separate Storybook server is required.
+`test:browser` runs three Vitest browser projects with the same Playwright version as the calendar example:
+
+- `effect-browser` runs every `src/**/*.browser.test.ts` file, except the touch ones, against portable stories: the behavioural tests of the composed Effect pages under `src/effect`, React/Effect comparisons next to them, and React-only tests (such as the ListHighlight and motion-tier tests) under `src/react`.
+- `touch-browser` runs `src/**/*.touch.browser.test.ts` in a touch context (`pointer: coarse`, `hover: none`) from the first test on. Touch emulation can't be switched off again within a page, so coarse-pointer cases live in these files, not in the other projects.
+- `storybook` uses `@storybook/addon-vitest` to render the complete catalog and run story `play` functions.
+
+Put a test in `src/react` when it only covers React components, and in `src/effect` when it covers Effect UI or compares the two. All projects fail on Effect's logged “failed view” errors. The workspace `pnpm run check` includes all three; no separate Storybook server is required.
 
 Effect API differences visible in these demos: Button busy status is consumer-owned; Tag selection/removal is consumer composition; Toast avatar/date/actions and async completion are composed through provider parts and a scoped Command. Effect Sidebar supports offcanvas and left/right; React additionally has rail resizing and other collapse/visual variants. Effect Sheet supports swipe dismissal. No component implementation or React class output is changed by this catalog.

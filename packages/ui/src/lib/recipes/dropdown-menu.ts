@@ -1,4 +1,4 @@
-import { omitClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { omitClasses } from "@omnisuite/ui/lib/utils";
 
 export const dropdownMenuPositionerClasses = "isolate z-50 outline-none";
 

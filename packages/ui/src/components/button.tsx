@@ -5,7 +5,7 @@ import { buttonVariants } from "@omnisuite/ui/lib/recipes/button";
 import { cn } from "cn";
 import { TextMorph } from "@omnisuite/ui/components/text-morph";
 import {
-  EASE_OUT,
+  EASE_OUT_FLUID,
   interactionIcon,
   useInteractionReducedMotion,
 } from "@omnisuite/ui/lib/ui-interaction-motion";
@@ -47,7 +47,8 @@ function SelfDrawingCheck({ drawn, reduced }: { drawn: boolean; reduced: boolean
         strokeDasharray={1}
         style={{
           strokeDashoffset: drawn ? 0 : 1,
-          transition: drawn && !reduced ? `stroke-dashoffset 420ms ${EASE_OUT} 100ms` : "none",
+          transition:
+            drawn && !reduced ? `stroke-dashoffset 420ms ${EASE_OUT_FLUID} 100ms` : "none",
         }}
       />
     </svg>
@@ -99,7 +100,9 @@ function StatusButtonContent({
           width: open ? "1em" : 0,
           height: "1em",
           marginRight: open ? "0.4em" : 0,
-          transition: reduced ? "none" : `width 360ms ${EASE_OUT}, margin-right 360ms ${EASE_OUT}`,
+          transition: reduced
+            ? "none"
+            : `width 360ms ${EASE_OUT_FLUID}, margin-right 360ms ${EASE_OUT_FLUID}`,
         }}
       >
         {(Object.keys(icons) as ActionStatus[]).map((key) => (

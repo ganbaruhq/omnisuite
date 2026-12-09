@@ -16,6 +16,7 @@ import {
   expectHidden,
   expectOn,
   expectSettledOn,
+  gapsBetween,
   highlightOf,
   isShown,
   movingProperties,
@@ -32,11 +33,11 @@ const teams = Array.from({ length: 30 }, (_, index) => {
   const label = `Team ${String(index + 1).padStart(2, "0")}`;
   return { value: label.toLowerCase().replace(" ", "-"), label };
 });
-// A list taller than its popup that highlights the first match as you type.
+// A list taller than its popup, left to the combobox's defaults.
 const LongList = () =>
   createElement(
     Combobox,
-    { items: teams, autoHighlight: true },
+    { items: teams },
     createElement(ComboboxInput, { "aria-label": "Team", className: "w-64" }),
     createElement(
       ComboboxContent,
@@ -44,6 +45,41 @@ const LongList = () =>
       createElement(ComboboxEmpty, null, "No results found."),
       createElement(ComboboxList),
     ),
+  );
+
+// The Default story's owners, with the first-match highlight turned off.
+const NoAutoHighlight = () =>
+  createElement(
+    Combobox,
+    {
+      items: [
+        { value: "design", label: "Design" },
+        { value: "engineering", label: "Engineering" },
+      ],
+      autoHighlight: false,
+    },
+    createElement(ComboboxInput, { "aria-label": "Owner", className: "w-64" }),
+    createElement(
+      ComboboxContent,
+      null,
+      createElement(ComboboxEmpty, null, "No results found."),
+      createElement(ComboboxList),
+    ),
+  );
+
+// Two labelled groups with a separator between them.
+const GroupedList = () =>
+  createElement(
+    Combobox,
+    {
+      items: [
+        { type: "group" as const, label: "Product", items: teams.slice(0, 2) },
+        { type: "separator" as const },
+        { type: "group" as const, label: "Operations", items: teams.slice(2, 3) },
+      ],
+    },
+    createElement(ComboboxInput, { "aria-label": "Owner", className: "w-64" }),
+    createElement(ComboboxContent, null, createElement(ComboboxList)),
   );
 
 let root: Root | undefined;
@@ -117,7 +153,7 @@ it("opens already on the highlighted option, without gliding there", async () =>
   expect(movingProperties(transitions.properties)).toEqual([]);
 });
 
-it("moves to the first match as typing filters the list", async () => {
+it("moves to the first match as typing filters the list, without being asked to", async () => {
   root?.render(createElement(LongList));
   await userEvent.click(input(LongList));
   await userEvent.keyboard("Team 2");
@@ -140,8 +176,19 @@ it("moves to the first match as typing filters the list", async () => {
   await expectSettledOn(highlight, option("Team 20"));
 });
 
-it("hides when filtering removes its option", async () => {
+it("moves to the first match when filtering removes its option", async () => {
   const list = await open(Default);
+  const highlight = highlightOf(list);
+  await userEvent.hover(option("Engineering"));
+  await expectSettledOn(highlight, option("Engineering"));
+
+  await userEvent.keyboard("{Control>}a{/Control}Des");
+  await expect.poll(() => highlighted("Design")).toBe(true);
+  await expectSettledOn(highlight, option("Design"));
+});
+
+it("hides when filtering removes its option, with autoHighlight turned off", async () => {
+  const list = await open(NoAutoHighlight);
   const highlight = highlightOf(list);
   await userEvent.hover(option("Engineering"));
   await expectSettledOn(highlight, option("Engineering"));
@@ -232,4 +279,15 @@ it("draws options 2px apart and paints the highlight, not the option", async () 
   expect(getComputedStyle(design).color).toBe(colorOf("text-accent-foreground", "color"));
   expect(getComputedStyle(highlight).backgroundColor).toBe(colorOf("bg-accent", "backgroundColor"));
   expect(isShown(highlight)).toBe(true);
+});
+
+it("spaces only options 2px apart, leaving separators and group labels as they were", async () => {
+  const list = await open(GroupedList);
+  const [product, operations] = list.querySelectorAll('[data-slot="combobox-group-label"]');
+  const separator = list.querySelector('[data-slot="combobox-separator"]');
+  if (!product || !operations || !separator) throw new Error("Not grouped");
+  expect(gapsBetween(product, option("Team 01"), option("Team 02"), separator, operations)).toEqual(
+    [0, 2, 4, 4],
+  );
+  expect(gapsBetween(operations, option("Team 03"))).toEqual([0]);
 });

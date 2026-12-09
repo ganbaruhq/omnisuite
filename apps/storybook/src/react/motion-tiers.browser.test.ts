@@ -84,6 +84,25 @@ it.for([
   },
 );
 
+it.for([
+  { tier: "fast", exit: 60 },
+  { tier: "moderate", exit: 120 },
+  { tier: "slow", exit: 160 },
+] as const)("anything on the $tier tier closes one tier faster by itself", ({ tier, exit }) => {
+  // Popups mark their exit with data-closed (UI SDK) or data-ending-style (dialogs).
+  for (const closing of ["data-closed", "data-ending-style"]) {
+    probe.setAttribute(closing, "");
+    expect(utility(`duration-${tier}`).duration, closing).toBe(seconds(exit));
+    probe.removeAttribute(closing);
+  }
+  // The form `cn` merges switches too.
+  probe.setAttribute("data-closed", "");
+  expect(utility("duration-(--transition-duration-fast)").duration).toBe(
+    seconds(MOTION_EXIT_DURATION.fast),
+  );
+  probe.removeAttribute("data-closed");
+});
+
 it("the fluid ease-out is the same in the theme, Tailwind and JS", () => {
   const curve = "cubic-bezier(0.16, 1, 0.3, 1)";
   expect(themeValue("--ease-out-fluid")).toBe(curve);

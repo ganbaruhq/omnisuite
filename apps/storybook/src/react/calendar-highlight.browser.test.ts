@@ -57,7 +57,10 @@ async function show(story: ComponentType) {
   if (!calendarRoot) throw new Error("No calendar root");
   const before = page.getByRole("button", { name: "Before" });
   await userEvent.hover(before);
-  return { calendarRoot, highlight: highlightOf(calendarRoot), before };
+  const highlight = highlightOf(calendarRoot);
+  // The calendar's highlight keeps the public slot it had before it was a ListHighlight.
+  expect(highlight.getAttribute("data-omnisuite-slot")).toBe("calendar-highlight");
+  return { calendarRoot, highlight, before };
 }
 
 // Tabs from the Before button through Previous and Next onto the grid's focusable day.
@@ -120,6 +123,20 @@ it("falls back to the focused day when the pointer leaves, and hides without one
 
   (before.element() as HTMLElement).focus();
   await expectHidden(highlight);
+});
+
+it("stays on the focused day while focus moves to the month buttons", async () => {
+  const { highlight, before, calendarRoot } = await show(Range);
+  await tabIntoGrid(before);
+  const start = focusedDate();
+  if (!start) throw new Error("No focused day");
+  await expectSettledOn(highlight, day(start));
+
+  // Shift+Tab goes back to Next, inside the calendar but not a day: the day stays marked.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(document.activeElement).toBe(calendarRoot.querySelector('[data-slot="calendar-next"]'));
+  await nextFrames();
+  expectOn(highlight, day(start));
 });
 
 it("jumps instead of gliding when the months turn with PageDown", async () => {
@@ -232,6 +249,20 @@ const colorOf = (className: string) => {
   probe.remove();
   return value;
 };
+
+it("keeps the calendar's timing: 200ms on the fluid ease-out, fading out as fast as in", async () => {
+  const { highlight, before } = await show(Range);
+  await userEvent.hover(day("2026-10-26"));
+  await expectSettledOn(highlight, day("2026-10-26"));
+  const timing = () => {
+    const style = getComputedStyle(highlight);
+    return [style.transitionDuration, style.transitionTimingFunction];
+  };
+  expect(timing()).toEqual(["0.2s", "cubic-bezier(0.16, 1, 0.3, 1)"]);
+  await userEvent.hover(before);
+  await expectHidden(highlight);
+  expect(timing()).toEqual(["0.2s", "cubic-bezier(0.16, 1, 0.3, 1)"]);
+});
 
 it("keeps the calendar's tint, under the day's number and over the range band", async () => {
   const { highlight } = await show(Range);

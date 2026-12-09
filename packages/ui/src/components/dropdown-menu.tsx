@@ -15,10 +15,7 @@ import {
   dropdownMenuListChoiceItemClasses,
 } from "@omnisuite/ui/lib/recipes/dropdown-menu";
 import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
-import {
-  listHighlightGroupClasses,
-  listHighlightRootClasses,
-} from "@omnisuite/ui/lib/recipes/list-highlight";
+import { listHighlightRootClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
 import { withListHighlight } from "@omnisuite/ui/components/list-highlight";
 import { IconChevronRight, IconCheck } from "@tabler/icons-react";
 
@@ -60,17 +57,8 @@ function DropdownMenuContent({
   );
 }
 
-function DropdownMenuGroup({
-  className,
-  ...props
-}: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
-  return (
-    <MenuPrimitive.MenuGroup
-      data-slot="dropdown-menu-group"
-      className={cn(listHighlightGroupClasses, className)}
-      {...props}
-    />
-  );
+function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
+  return <MenuPrimitive.MenuGroup data-slot="dropdown-menu-group" {...props} />;
 }
 
 function DropdownMenuLabel({
@@ -191,16 +179,9 @@ function DropdownMenuCheckboxItem({
 }
 
 function DropdownMenuRadioGroup({
-  className,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
-  return (
-    <MenuPrimitive.MenuRadioGroup
-      data-slot="dropdown-menu-radio-group"
-      className={cn(listHighlightGroupClasses, className)}
-      {...props}
-    />
-  );
+  return <MenuPrimitive.MenuRadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
 function DropdownMenuRadioItem({

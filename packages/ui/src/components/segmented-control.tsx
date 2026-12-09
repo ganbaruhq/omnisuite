@@ -49,6 +49,7 @@ function SegmentedControl({
           <>
             {children}
             <ListHighlight
+              data-slot="segmented-control-indicator"
               target={activeItem}
               marks="selection"
               className={segmentedControlIndicatorClasses}

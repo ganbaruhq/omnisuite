@@ -11,8 +11,13 @@ import {
   DialogTitle,
 } from "@omnisuite/ui/components/dialog";
 import { InputGroup, InputGroupAddon } from "@omnisuite/ui/components/input-group";
-import { ListHighlight, type ListHighlightTarget } from "@omnisuite/ui/components/list-highlight";
+import {
+  withListHighlight,
+  type ListHighlightTarget,
+} from "@omnisuite/ui/components/list-highlight";
 import { controlTouchTextClasses } from "@omnisuite/ui/lib/recipes/control";
+import { listHighlightRowClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
 
 // cmdk marks every item `data-selected="true"` or `"false"`, so only the value says which.
 const selectedItem: ListHighlightTarget = {
@@ -54,7 +59,8 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0 duration-(--transition-duration-fast) data-ending-style:duration-(--transition-duration-fast-exit)",
+          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          listPopupMotionClasses,
           className,
         )}
       >
@@ -97,15 +103,17 @@ function CommandList({
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
+        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
         // cmdk wraps the children in its own `[cmdk-list-sizer]` element, which is therefore the
-        // list root the highlight sits in. It gets listHighlightRootClasses' layout, positioned.
-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none *:[[cmdk-list-sizer]]:relative *:[[cmdk-list-sizer]]:isolate *:[[cmdk-list-sizer]]:flex *:[[cmdk-list-sizer]]:flex-col *:[[cmdk-list-sizer]]:gap-0.5 *:[[cmdk-list-sizer]]:*:shrink-0",
+        // list root the highlight sits in, and takes no class of ours: it gets the rest of
+        // listHighlightRootClasses (positioned, a stacking context) from here.
+        "*:[[cmdk-list-sizer]]:relative *:[[cmdk-list-sizer]]:isolate",
+        listHighlightRowClasses,
         className,
       )}
       {...props}
     >
-      {children}
-      <ListHighlight target={selectedItem} />
+      {withListHighlight(children, selectedItem)}
     </CommandPrimitive.List>
   );
 }
@@ -131,7 +139,7 @@ function CommandGroup({
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        "overflow-hidden p-1 text-foreground *:[[cmdk-group-items]]:flex *:[[cmdk-group-items]]:flex-col *:[[cmdk-group-items]]:gap-0.5 **:[[cmdk-group-heading]]:px-2.5 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
+        "overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2.5 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
         className,
       )}
       {...props}

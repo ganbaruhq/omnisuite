@@ -5,7 +5,9 @@
 import { expect } from "vite-plus/test";
 import { cdp } from "vite-plus/test/browser";
 
-const highlightSelector = '[data-slot="list-highlight"]';
+// Every ListHighlight carries this, whatever public slot its list gives it (a segmented
+// control's indicator, a calendar's highlight).
+const highlightSelector = "[data-list-highlight]";
 
 /** The highlight that belongs to a list root (the root's own, not a nested submenu's). */
 export function highlightOf(listRoot: Element) {
@@ -66,6 +68,18 @@ export function recordHighlightTransitions() {
   document.addEventListener("transitionrun", record, true);
   return { properties, stop: () => document.removeEventListener("transitionrun", record, true) };
 }
+
+/** The vertical space from each element's bottom to the next one's top, to the half pixel. */
+export const gapsBetween = (...elements: readonly Element[]) =>
+  elements
+    .slice(1)
+    .map(
+      (element, index) =>
+        Math.round(
+          (element.getBoundingClientRect().top - elements[index]!.getBoundingClientRect().bottom) *
+            2,
+        ) / 2,
+    );
 
 /** Moving properties, as opposed to the opacity fade. */
 export const movingProperties = (properties: readonly string[]) =>
