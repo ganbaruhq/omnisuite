@@ -9,6 +9,7 @@ import {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@omnisuite/ui/components/select";
@@ -18,6 +19,7 @@ import {
   expectHidden,
   expectOn,
   expectSettledOn,
+  gapsBetween,
   highlightOf,
   isShown,
   movingProperties,
@@ -58,6 +60,26 @@ const LongList = () =>
       { className: "max-h-56" },
       teamGroup("Product", teams.slice(0, 10)),
       teamGroup("Operations", teams.slice(10)),
+    ),
+  );
+
+// Two groups one after another, then a separator and a third.
+const GroupedList = () =>
+  createElement(
+    Select,
+    { items: teams, defaultValue: "team-01" },
+    createElement(
+      SelectTrigger,
+      { className: "w-64", "aria-label": "Owner" },
+      createElement(SelectValue),
+    ),
+    createElement(
+      SelectContent,
+      null,
+      teamGroup("Product", teams.slice(0, 2)),
+      teamGroup("Design", teams.slice(2, 3)),
+      createElement(SelectSeparator),
+      teamGroup("Operations", teams.slice(3, 4)),
     ),
   );
 
@@ -233,4 +255,14 @@ it("stays on its option while the list scrolls, in groups 2px apart", async () =
 
   await userEvent.keyboard("{End}");
   await expectSettledOn(highlight, option("Team 30"));
+});
+
+it("spaces only options 2px apart, leaving groups, separators and labels as they were", async () => {
+  const list = await open(GroupedList);
+  const groups = [...list.querySelectorAll('[data-slot="select-group"]')];
+  const labels = [...list.querySelectorAll('[data-slot="select-group-label"]')];
+  const separator = list.querySelector('[data-slot="select-separator"]');
+  if (groups.length !== 3 || labels.length !== 3 || !separator) throw new Error("Not grouped");
+  expect(gapsBetween(labels[0]!, option("Team 01"), option("Team 02"))).toEqual([0, 2]);
+  expect(gapsBetween(groups[0]!, groups[1]!, separator, groups[2]!)).toEqual([8, 4, 4]);
 });

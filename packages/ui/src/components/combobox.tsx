@@ -18,10 +18,7 @@ import {
   comboboxChipInputClasses,
 } from "@omnisuite/ui/lib/recipes/combobox";
 import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
-import {
-  listHighlightGroupClasses,
-  listHighlightRootClasses,
-} from "@omnisuite/ui/lib/recipes/list-highlight";
+import { listHighlightRootClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
 import { withListHighlight } from "@omnisuite/ui/components/list-highlight";
 
 import { Button } from "@omnisuite/ui/components/button";
@@ -163,7 +160,6 @@ function ComboboxList({
         comboboxListClasses,
         "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]",
         // The list scrolls, so it hosts the highlight, which then scrolls with the options.
-        "relative",
         listHighlightRootClasses,
         className,
       )}
@@ -234,7 +230,7 @@ function ComboboxGroup({
   return (
     <ComboboxPrimitive.ComboboxGroup
       data-slot="combobox-group"
-      className={cn(listHighlightGroupClasses, className)}
+      className={cn(className)}
       {...props}
     />
   );

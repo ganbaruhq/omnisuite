@@ -6,13 +6,16 @@
 export const listHighlightClasses =
   "pointer-events-none absolute top-0 left-0 -z-1 h-(--list-highlight-height) w-(--list-highlight-width) translate-x-(--list-highlight-x) translate-y-(--list-highlight-y) rounded-md bg-accent opacity-0 transition-[translate,width,height,opacity] duration-moderate ease-out-fluid data-visible:opacity-100 data-[variant=destructive]:bg-destructive/10 motion-reduce:transition-[opacity] dark:data-[variant=destructive]:bg-destructive/20";
 
-// A list root that hosts a ListHighlight: a stacking context the highlight can sit under the
-// rows in, and rows 2px apart so neighbouring rows read as separate under it. Popups are
-// positioned already, so they are the highlight's containing block as they are.
-export const listHighlightRootClasses = "isolate flex flex-col gap-0.5 *:shrink-0";
+// Rows 2px apart where one follows another, so neighbouring rows read as separate under the
+// highlight. Separators, group labels and groups keep their own spacing. Rows are menu items
+// and options, at any depth (rows inside groups included).
+export const listHighlightRowClasses =
+  "[&_[role^=menuitem]+[role^=menuitem]]:mt-0.5 [&_[role=option]+[role=option]]:mt-0.5";
 
-// A group of rows inside such a list keeps the same 2px rhythm.
-export const listHighlightGroupClasses = "flex flex-col gap-0.5";
+// A list root that hosts a ListHighlight: positioned, as the highlight's containing block (a
+// popup's own inline `position: fixed` still wins), a stacking context the highlight can sit
+// under the rows in, and rows spaced as above.
+export const listHighlightRootClasses = `relative isolate ${listHighlightRowClasses}`;
 
 /**
  * A recipe without some of its classes, for React parts that leave the highlight background

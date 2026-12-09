@@ -69,6 +69,18 @@ export function recordHighlightTransitions() {
   return { properties, stop: () => document.removeEventListener("transitionrun", record, true) };
 }
 
+/** The vertical space from each element's bottom to the next one's top, to the half pixel. */
+export const gapsBetween = (...elements: readonly Element[]) =>
+  elements
+    .slice(1)
+    .map(
+      (element, index) =>
+        Math.round(
+          (element.getBoundingClientRect().top - elements[index]!.getBoundingClientRect().bottom) *
+            2,
+        ) / 2,
+    );
+
 /** Moving properties, as opposed to the opacity fade. */
 export const movingProperties = (properties: readonly string[]) =>
   properties.filter((property) => property !== "opacity");

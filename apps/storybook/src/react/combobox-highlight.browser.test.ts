@@ -16,6 +16,7 @@ import {
   expectHidden,
   expectOn,
   expectSettledOn,
+  gapsBetween,
   highlightOf,
   isShown,
   movingProperties,
@@ -64,6 +65,21 @@ const NoAutoHighlight = () =>
       createElement(ComboboxEmpty, null, "No results found."),
       createElement(ComboboxList),
     ),
+  );
+
+// Two labelled groups with a separator between them.
+const GroupedList = () =>
+  createElement(
+    Combobox,
+    {
+      items: [
+        { type: "group" as const, label: "Product", items: teams.slice(0, 2) },
+        { type: "separator" as const },
+        { type: "group" as const, label: "Operations", items: teams.slice(2, 3) },
+      ],
+    },
+    createElement(ComboboxInput, { "aria-label": "Owner", className: "w-64" }),
+    createElement(ComboboxContent, null, createElement(ComboboxList)),
   );
 
 let root: Root | undefined;
@@ -263,4 +279,15 @@ it("draws options 2px apart and paints the highlight, not the option", async () 
   expect(getComputedStyle(design).color).toBe(colorOf("text-accent-foreground", "color"));
   expect(getComputedStyle(highlight).backgroundColor).toBe(colorOf("bg-accent", "backgroundColor"));
   expect(isShown(highlight)).toBe(true);
+});
+
+it("spaces only options 2px apart, leaving separators and group labels as they were", async () => {
+  const list = await open(GroupedList);
+  const [product, operations] = list.querySelectorAll('[data-slot="combobox-group-label"]');
+  const separator = list.querySelector('[data-slot="combobox-separator"]');
+  if (!product || !operations || !separator) throw new Error("Not grouped");
+  expect(
+    gapsBetween(product, option("Team 01"), option("Team 02"), separator, operations),
+  ).toEqual([0, 2, 4, 4]);
+  expect(gapsBetween(operations, option("Team 03"))).toEqual([0]);
 });

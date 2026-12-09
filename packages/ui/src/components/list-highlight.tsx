@@ -346,9 +346,17 @@ function ListHighlight({
 type ListChildren<State> = React.ReactNode | ((state: State) => React.ReactNode);
 
 /**
- * A list root's children with its ListHighlight after them, for parts whose children may be a
- * render function of their state (UI SDK popups and lists).
+ * A list root's children with its ListHighlight after them, in the same shape: nodes, or a
+ * render function of the part's state (UI SDK popups and lists).
  */
+function withListHighlight(
+  children: React.ReactNode,
+  target?: ListHighlightTarget,
+): React.ReactNode;
+function withListHighlight<State>(
+  children: ListChildren<State>,
+  target?: ListHighlightTarget,
+): ListChildren<State>;
 function withListHighlight<State>(
   children: ListChildren<State>,
   target: ListHighlightTarget = highlightedItem,
