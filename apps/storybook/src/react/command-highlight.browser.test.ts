@@ -52,6 +52,19 @@ async function render(element: ReactElement) {
   return highlight;
 }
 
+it("covers its item inside an ancestor scaled differently across and down", async () => {
+  const highlight = await render(
+    createElement(
+      "div",
+      { style: { transform: "scale(1, 0.5)", transformOrigin: "0 0" } },
+      createElement(Default),
+    ),
+  );
+  await userEvent.hover(item("Open collection"));
+  await expect.poll(() => isSelected("Open collection")).toBe(true);
+  await expectSettledOn(highlight, item("Open collection"));
+});
+
 it("opens on the selected item without gliding there, and follows the pointer and arrow keys", async () => {
   const transitions = recordHighlightTransitions();
   const highlight = await render(createElement(Default));

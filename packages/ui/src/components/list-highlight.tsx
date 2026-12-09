@@ -71,37 +71,44 @@ const isDisabled = (item: Element) => {
 };
 
 // The row's box in the root's layout pixels, fractions included (rows are often 31.5px tall,
-// which offsetTop and offsetHeight round). Rendered boxes are divided by the root's scale, so a
-// popup zooming in does not move the highlight off its row, and the root's scroll is added
-// back, since the highlight scrolls with the rows.
+// which offsetTop and offsetHeight round). Rendered boxes are divided by the root's scale, across
+// and down apart, so a popup zooming in does not move the highlight off its row, and the root's
+// scroll is added back, since the highlight scrolls with the rows.
 function boxWithin(element: HTMLElement, root: HTMLElement) {
   const item = element.getBoundingClientRect();
   const box = root.getBoundingClientRect();
-  const width = layoutWidth(root);
-  const scale = width > 0 && box.width > 0 ? box.width / width : 1;
+  const layout = layoutSize(root);
+  const scaleX = layout.width > 0 && box.width > 0 ? box.width / layout.width : 1;
+  const scaleY = layout.height > 0 && box.height > 0 ? box.height / layout.height : 1;
   // Hundredths of a pixel, so subpixel noise does not count as the row moving.
   const round = (value: number) => Math.round(value * 100) / 100;
   return {
-    left: round((item.left - box.left) / scale - root.clientLeft + root.scrollLeft),
-    top: round((item.top - box.top) / scale - root.clientTop + root.scrollTop),
-    width: round(item.width / scale),
-    height: round(item.height / scale),
+    left: round((item.left - box.left) / scaleX - root.clientLeft + root.scrollLeft),
+    top: round((item.top - box.top) / scaleY - root.clientTop + root.scrollTop),
+    width: round(item.width / scaleX),
+    height: round(item.height / scaleY),
   };
 }
 
-// The border-box width before transforms, unrounded (offsetWidth rounds).
-function layoutWidth(element: HTMLElement) {
+// The border-box size before transforms, unrounded (offsetWidth and offsetHeight round).
+function layoutSize(element: HTMLElement) {
   const style = getComputedStyle(element);
   const width = Number.parseFloat(style.width);
-  if (Number.isNaN(width)) return element.offsetWidth;
-  if (style.boxSizing === "border-box") return width;
-  const sides = [
-    style.paddingLeft,
-    style.paddingRight,
-    style.borderLeftWidth,
-    style.borderRightWidth,
-  ].reduce((sum, value) => sum + (Number.parseFloat(value) || 0), 0);
-  return width + sides;
+  const height = Number.parseFloat(style.height);
+  if (Number.isNaN(width) || Number.isNaN(height)) {
+    return { width: element.offsetWidth, height: element.offsetHeight };
+  }
+  if (style.boxSizing === "border-box") return { width, height };
+  const sum = (values: readonly string[]) =>
+    values.reduce((total, value) => total + (Number.parseFloat(value) || 0), 0);
+  return {
+    width:
+      width +
+      sum([style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]),
+    height:
+      height +
+      sum([style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth]),
+  };
 }
 
 // The most recent pointer, across the document: a list shows no highlight after a touch,
