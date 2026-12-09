@@ -63,13 +63,12 @@ it.for(["React", "Effect"] as const)(
 
 it("React slides one indicator under the checked segment", async () => {
   root?.render(createElement(renderers.React.Default));
-  const indicator = () =>
-    container.querySelector<HTMLElement>('[data-slot="segmented-control-indicator"]');
-  await expect.poll(() => indicator()?.hidden).toBe(false);
+  const indicator = () => container.querySelector<HTMLElement>('[data-slot="list-highlight"]');
+  await expect.poll(() => indicator()?.hasAttribute("data-visible")).toBe(true);
   const week = page.getByRole("radio", { name: "Week" });
   await userEvent.click(week);
   await expect
-    .poll(() => indicator()?.style.getPropertyValue("--active-item-left"))
+    .poll(() => indicator()?.style.getPropertyValue("--list-highlight-x"))
     .toBe(`${(week.element() as HTMLElement).offsetLeft}px`);
   expect(getComputedStyle(week.element()).backgroundColor).toBe("rgba(0, 0, 0, 0)");
 });
