@@ -250,7 +250,6 @@
 
   .sidebar-scrollbar {
     scrollbar-width: thin;
-    scrollbar-gutter: stable;
     scrollbar-color: transparent transparent;
   }
 

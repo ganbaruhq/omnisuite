@@ -21,3 +21,6 @@ export const Collapsed: Story = {
 export const Right: Story = {
   args: { mount: (element) => BrowserHost.mount(sidebarDemo("Right"), {}, element) },
 };
+export const IconRailSubMenu: Story = {
+  args: { mount: (element) => BrowserHost.mount(sidebarDemo("IconRailSubMenu"), {}, element) },
+};
