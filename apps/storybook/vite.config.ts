@@ -16,7 +16,7 @@ export default defineConfig({
   plugins: [tailwindcss()],
   // Prebundle the catalog before Chromium starts; late kit discovery reloads running tests.
   optimizeDeps: {
-    entries: ["src/**/*.stories.tsx", "src/effect/**/*.browser.test.ts"],
+    entries: ["src/**/*.stories.tsx", "src/**/*.browser.test.ts"],
     include: [
       "@omnisuite/ui > @ui-sdk/react/combobox",
       "@omnisuite/ui > @ui-sdk/react/avatar",
@@ -81,8 +81,8 @@ export default defineConfig({
         optimizeDeps: { include: ["storybook/test"] },
         test: {
           name: "effect-browser",
-          include: ["src/effect/**/*.browser.test.ts"],
-          exclude: ["src/effect/**/*.touch.browser.test.ts"],
+          include: ["src/**/*.browser.test.ts"],
+          exclude: ["src/**/*.touch.browser.test.ts"],
           browser: browser(),
           setupFiles: [".storybook/vitest.setup.ts"],
         },
@@ -93,7 +93,7 @@ export default defineConfig({
         optimizeDeps: { include: ["storybook/test"] },
         test: {
           name: "touch-browser",
-          include: ["src/effect/**/*.touch.browser.test.ts"],
+          include: ["src/**/*.touch.browser.test.ts"],
           browser: browser(true),
           setupFiles: [".storybook/vitest.setup.ts"],
         },
