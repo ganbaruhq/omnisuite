@@ -64,7 +64,8 @@ it.for(["React", "Effect"] as const)(
 
 it("React slides one indicator under the checked segment", async () => {
   root?.render(createElement(renderers.React.Default));
-  const indicator = () => container.querySelector<HTMLElement>('[data-slot="list-highlight"]');
+  const indicator = () =>
+    container.querySelector<HTMLElement>('[data-slot="segmented-control-indicator"]');
   await expect.poll(() => indicator()?.hasAttribute("data-visible")).toBe(true);
   const week = page.getByRole("radio", { name: "Week" });
   await userEvent.click(week);

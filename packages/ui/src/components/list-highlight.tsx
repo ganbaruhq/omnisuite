@@ -54,8 +54,9 @@ export const highlightedItem: ListHighlightAttributeTarget = {
   attribute: "data-highlighted",
 };
 
-const slot = "list-highlight";
-const ownListSelector = `:has(> [data-slot="${slot}"])`;
+// Every ListHighlight carries this marker, whatever slot its list names it by, so a list root
+// can tell its own rows from those of a list nested in it.
+const ownListSelector = ":has(> [data-list-highlight])";
 // Which disabled markers a row can carry: UI SDK writes `data-disabled` with no value, cmdk
 // writes "true" or "false", and both set `aria-disabled`.
 const disabledAttributes = ["data-disabled", "aria-disabled"];
@@ -284,16 +285,18 @@ function track(root: HTMLElement, target: ListHighlightTarget, paint: Paint) {
  * colour. It snaps into place when it appears, hides on disabled rows and after a touch, and
  * only fades under reduced motion. With `marks="selection"` it marks a state instead, such as the
  * checked segment, and shows on disabled rows and after a touch too. `ref` gets a handle to hide it.
+ * Its `data-slot` is `list-highlight` unless the list names it otherwise, as a segmented control
+ * names its indicator; other attributes, such as `data-omnisuite-slot`, pass through.
  */
 function ListHighlight({
   target = highlightedItem,
   marks = "highlight",
   className,
   ref: handleRef,
-}: {
+  ...props
+}: Omit<React.ComponentProps<"span">, "ref" | "children" | "style"> & {
   target?: ListHighlightTarget;
   marks?: ListHighlightMarks;
-  className?: string;
   ref?: React.Ref<ListHighlightHandle>;
 }) {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -319,9 +322,11 @@ function ListHighlight({
 
   return (
     <span
+      data-slot="list-highlight"
+      {...props}
       ref={ref}
       aria-hidden="true"
-      data-slot={slot}
+      data-list-highlight=""
       className={cn(listHighlightClasses, className)}
     />
   );

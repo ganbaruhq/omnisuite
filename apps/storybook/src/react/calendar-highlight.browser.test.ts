@@ -57,7 +57,10 @@ async function show(story: ComponentType) {
   if (!calendarRoot) throw new Error("No calendar root");
   const before = page.getByRole("button", { name: "Before" });
   await userEvent.hover(before);
-  return { calendarRoot, highlight: highlightOf(calendarRoot), before };
+  const highlight = highlightOf(calendarRoot);
+  // The calendar's highlight keeps the public slot it had before it was a ListHighlight.
+  expect(highlight.getAttribute("data-omnisuite-slot")).toBe("calendar-highlight");
+  return { calendarRoot, highlight, before };
 }
 
 // Tabs from the Before button through Previous and Next onto the grid's focusable day.

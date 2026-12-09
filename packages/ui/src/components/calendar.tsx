@@ -114,6 +114,7 @@ function Calendar({
           </>
         )}
         <ListHighlight
+          data-omnisuite-slot="calendar-highlight"
           ref={highlightRef}
           target={calendarDayTarget}
           className={calendarHighlightClasses}

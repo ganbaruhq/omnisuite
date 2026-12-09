@@ -5,7 +5,9 @@
 import { expect } from "vite-plus/test";
 import { cdp } from "vite-plus/test/browser";
 
-const highlightSelector = '[data-slot="list-highlight"]';
+// Every ListHighlight carries this, whatever public slot its list gives it (a segmented
+// control's indicator, a calendar's highlight).
+const highlightSelector = "[data-list-highlight]";
 
 /** The highlight that belongs to a list root (the root's own, not a nested submenu's). */
 export function highlightOf(listRoot: Element) {
