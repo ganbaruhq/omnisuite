@@ -67,9 +67,10 @@ it("React slides one indicator under the checked segment", async () => {
   await expect.poll(() => indicator()?.hasAttribute("data-visible")).toBe(true);
   const week = page.getByRole("radio", { name: "Week" });
   await userEvent.click(week);
+  // The highlight keeps subpixel offsets, which offsetLeft rounds.
   await expect
-    .poll(() => indicator()?.style.getPropertyValue("--list-highlight-x"))
-    .toBe(`${(week.element() as HTMLElement).offsetLeft}px`);
+    .poll(() => parseFloat(indicator()?.style.getPropertyValue("--list-highlight-x") ?? ""))
+    .toBeCloseTo((week.element() as HTMLElement).offsetLeft, 0);
   expect(getComputedStyle(week.element()).backgroundColor).toBe("rgba(0, 0, 0, 0)");
 });
 
