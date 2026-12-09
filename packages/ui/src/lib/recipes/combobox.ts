@@ -1,3 +1,5 @@
+import { omitClasses } from "@omnisuite/ui/lib/utils";
+
 export const comboboxTriggerClasses = "[&_svg:not([class*='size-'])]:size-3.5";
 
 export const comboboxTriggerIconClasses = "pointer-events-none size-3.5 text-muted-foreground";
@@ -35,3 +37,9 @@ export const comboboxChipClasses =
 export const comboboxChipRemoveClasses = "-ml-1 size-4 opacity-50 hover:opacity-100";
 
 export const comboboxChipInputClasses = "h-4.5 min-w-16 flex-1 px-1 outline-none";
+
+// React comboboxes draw the highlight with ListHighlight, so their options drop the highlight
+// background and keep the text colour. Effect UI keeps the recipe above.
+export const comboboxListItemClasses = omitClasses(comboboxItemClasses, [
+  "data-highlighted:bg-accent",
+]);

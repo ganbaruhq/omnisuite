@@ -11,6 +11,20 @@ import {
   DialogTitle,
 } from "@omnisuite/ui/components/dialog";
 import { InputGroup, InputGroupAddon } from "@omnisuite/ui/components/input-group";
+import {
+  withListHighlight,
+  type ListHighlightTarget,
+} from "@omnisuite/ui/components/list-highlight";
+import { controlTouchTextClasses } from "@omnisuite/ui/lib/recipes/control";
+import { listHighlightRowClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
+
+// cmdk marks every item `data-selected="true"` or `"false"`, so only the value says which.
+const selectedItem: ListHighlightTarget = {
+  mode: "attribute",
+  attribute: "data-selected",
+  value: "true",
+};
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -44,7 +58,11 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
-        className={cn("top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0", className)}
+        className={cn(
+          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          listPopupMotionClasses,
+          className,
+        )}
       >
         {children}
       </DialogContent>
@@ -63,6 +81,7 @@ function CommandInput({
           data-slot="command-input"
           className={cn(
             "w-full text-xs/relaxed outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            controlTouchTextClasses,
             className,
           )}
           {...props}
@@ -75,16 +94,27 @@ function CommandInput({
   );
 }
 
-function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+function CommandList({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
         "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        // cmdk wraps the children in its own `[cmdk-list-sizer]` element, which is therefore the
+        // list root the highlight sits in, and takes no class of ours: it gets the rest of
+        // listHighlightRootClasses (positioned, a stacking context) from here.
+        "*:[[cmdk-list-sizer]]:relative *:[[cmdk-list-sizer]]:isolate",
+        listHighlightRowClasses,
         className,
       )}
       {...props}
-    />
+    >
+      {withListHighlight(children, selectedItem)}
+    </CommandPrimitive.List>
   );
 }
 
@@ -139,7 +169,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex min-h-7 cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-xs/relaxed outline-hidden select-none in-data-[slot=dialog-content]:rounded-md data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex min-h-7 cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-xs/relaxed outline-hidden select-none in-data-[slot=dialog-content]:rounded-md data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 data-selected:*:[svg]:text-foreground",
         className,
       )}
       {...props}

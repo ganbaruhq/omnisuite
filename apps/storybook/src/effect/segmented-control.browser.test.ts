@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import * as reactStories from "../react/segmented-control.stories";
+import { expectSettledOn } from "../react/list-highlight.helpers";
 import * as effectStories from "./segmented-control.stories";
 import "../styles.css";
 
@@ -65,12 +66,10 @@ it("React slides one indicator under the checked segment", async () => {
   root?.render(createElement(renderers.React.Default));
   const indicator = () =>
     container.querySelector<HTMLElement>('[data-slot="segmented-control-indicator"]');
-  await expect.poll(() => indicator()?.hidden).toBe(false);
+  await expect.poll(() => indicator()?.hasAttribute("data-visible")).toBe(true);
   const week = page.getByRole("radio", { name: "Week" });
   await userEvent.click(week);
-  await expect
-    .poll(() => indicator()?.style.getPropertyValue("--active-item-left"))
-    .toBe(`${(week.element() as HTMLElement).offsetLeft}px`);
+  await expectSettledOn(indicator()!, week.element());
   expect(getComputedStyle(week.element()).backgroundColor).toBe("rgba(0, 0, 0, 0)");
 });
 

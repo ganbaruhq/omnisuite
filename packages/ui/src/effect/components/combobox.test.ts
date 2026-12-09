@@ -14,6 +14,7 @@ import {
   ComboboxInput,
 } from "@omnisuite/ui/components/combobox";
 import { comboboxEmptyClasses } from "@omnisuite/ui/lib/recipes/combobox";
+import { controlTouchTextClasses } from "@omnisuite/ui/lib/recipes/control";
 
 const Message = UiSchema.TaggedEnum({
   Opened: { open: Schema.Boolean },
@@ -174,6 +175,9 @@ const silent = {
   Settled: () => undefined,
 };
 
+// React's inputs alone switch to 16px text on a touch screen; Effect UI has not caught up yet.
+const reactOnlyClasses = new Set(controlTouchTextClasses.split(" "));
+
 // Every styled element in document order: its tag, the data attributes the recipes select on, and
 // its classes. The classes are sorted, as the two libraries merge the same ones in another order.
 const styledElements = (html: string) =>
@@ -190,7 +194,8 @@ const styledElements = (html: string) =>
           `${name}=${name === "data-slot" ? (attr("data-omnisuite-slot") ?? attr(name)) : attr(name)}`,
       )
       .join(" ");
-    return [`${tag} ${data}: ${className.split(" ").toSorted().join(" ")}`];
+    const classes = className.split(" ").filter((name) => !reactOnlyClasses.has(name));
+    return [`${tag} ${data}: ${classes.toSorted().join(" ")}`];
   });
 
 it.for(

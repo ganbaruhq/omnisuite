@@ -61,6 +61,8 @@ export const calendarDayLabelClasses = [
 export const calendarDayDetailClasses =
   "mt-2 h-3 text-xs/none font-normal text-muted-foreground [[data-selected]:not([data-range-middle])_&]:text-current [[data-preview][data-range-end]_&]:text-current";
 
-// One highlight for every month on screen. It glides between days and snaps when the months turn.
-export const calendarHighlightClasses =
-  "pointer-events-none absolute top-0 left-0 z-1 h-(--calendar-highlight-height) w-(--calendar-highlight-width) translate-x-(--calendar-highlight-x) translate-y-(--calendar-highlight-y) rounded-md bg-foreground/6 opacity-0 transition-[translate,width,height,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] data-visible:opacity-100 motion-reduce:transition-[opacity]";
+// The calendar's ListHighlight: one for every month on screen, gliding between days and jumping
+// when the months turn. A faint foreground tint over the range band and under the day's number.
+// It keeps the timing it always had: 200ms on the fluid ease-out, fading out as fast as in. The
+// highlight's tier utilities are unknown to `cn`, so the duration needs `!` to win over them.
+export const calendarHighlightClasses = "z-1 bg-foreground/6 duration-200!";

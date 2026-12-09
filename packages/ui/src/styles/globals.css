@@ -31,6 +31,19 @@
   --shadow-xs-skeuomorphic: var(--shadow-skeuomorphic), 0px 1px 2px rgba(10, 13, 18, 0.05);
 }
 
+/* Motion tiers. Exits run one tier faster than entries. `static` keeps the variables on :root
+   even when no utility uses them, for code that reads them directly. Mirrored in JS by
+   `MOTION_DURATION`, `MOTION_EXIT_DURATION` and `EASE_OUT_FLUID` in lib/ui-interaction-motion. */
+@theme static {
+  --transition-duration-fast: 80ms;
+  --transition-duration-fast-exit: 60ms;
+  --transition-duration-moderate: 160ms;
+  --transition-duration-moderate-exit: 120ms;
+  --transition-duration-slow: 240ms;
+  --transition-duration-slow-exit: 160ms;
+  --ease-out-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @theme inline {
   --color-badge-modern-foreground: var(--badge-modern-foreground);
   --color-badge-modern-ring: var(--badge-modern-ring);
@@ -233,6 +246,15 @@
   body {
     position: relative;
     @apply bg-background tracking-[-0.01em] text-foreground antialiased;
+  }
+
+  /* Whatever closes on a motion tier runs that tier's exit time, with no class of its own for
+     it: UI SDK marks a closing part `data-closed`, a dialog `data-ending-style`, and a
+     ListHighlight that fades out `data-closed`. */
+  :where([data-closed], [data-ending-style]) {
+    --transition-duration-fast: var(--transition-duration-fast-exit);
+    --transition-duration-moderate: var(--transition-duration-moderate-exit);
+    --transition-duration-slow: var(--transition-duration-slow-exit);
   }
 }
 

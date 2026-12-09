@@ -11,14 +11,17 @@ import {
   selectContentClasses,
   selectListClasses,
   selectLabelClasses,
-  selectItemClasses,
+  selectListItemClasses,
   selectItemTextClasses,
   selectItemIndicatorClasses,
   selectSeparatorClasses,
   selectScrollUpClasses,
   selectScrollDownClasses,
 } from "@omnisuite/ui/lib/recipes/select";
-import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
+import { listHighlightRootClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { withListHighlight } from "@omnisuite/ui/components/list-highlight";
+import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 
 const Select = SelectPrimitive.Select;
 
@@ -62,7 +65,7 @@ function SelectTrigger({
     <SelectPrimitive.SelectTrigger
       data-slot="select-trigger"
       data-size={size}
-      className={cn(selectTriggerClasses, className)}
+      className={cn(selectTriggerClasses, controlTouchTextClasses, className)}
       {...props}
     >
       {children}
@@ -94,12 +97,16 @@ function SelectContent({
       alignItemWithTrigger={alignItemWithTrigger}
       data-slot="select-content"
       data-align-trigger={alignItemWithTrigger}
-      className={cn(selectContentClasses, className)}
+      className={cn(selectContentClasses, listPopupMotionClasses, className)}
       {...props}
     >
       <SelectScrollUpButton />
-      <SelectPrimitive.SelectList data-slot="select-list" className={selectListClasses}>
-        {children}
+      {/* The list hosts the highlight, so it scrolls with the options inside the popup. */}
+      <SelectPrimitive.SelectList
+        data-slot="select-list"
+        className={cn(selectListClasses, listHighlightRootClasses)}
+      >
+        {withListHighlight(children)}
       </SelectPrimitive.SelectList>
       <SelectScrollDownButton />
     </SelectPrimitive.SelectContent>
@@ -129,7 +136,7 @@ function SelectItem({
   return (
     <SelectPrimitive.SelectItem
       data-slot="select-item"
-      className={cn(selectItemClasses, className)}
+      className={cn(selectListItemClasses, className)}
       {...props}
     >
       <SelectPrimitive.SelectItemText className={selectItemTextClasses}>

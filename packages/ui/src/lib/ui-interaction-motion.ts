@@ -6,7 +6,23 @@
 
 import * as React from "react";
 
-export const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** The fluid ease-out of the motion tiers; `ease-out-fluid` in Tailwind. */
+export const EASE_OUT_FLUID = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** @deprecated Use `EASE_OUT_FLUID`, the same curve. */
+export const EASE_OUT = EASE_OUT_FLUID;
+/** A step of the motion duration scale; what leaves on a tier runs its exit time, a step faster. */
+export type MotionTier = "fast" | "moderate" | "slow";
+/** Motion tiers in ms: `duration-fast`, `duration-moderate` and `duration-slow` in Tailwind. */
+export const MOTION_DURATION = { fast: 80, moderate: 160, slow: 240 } as const satisfies Record<
+  MotionTier,
+  number
+>;
+/** Exits run one tier faster than entries: `duration-fast-exit` and so on in Tailwind. */
+export const MOTION_EXIT_DURATION = {
+  fast: 60,
+  moderate: 120,
+  slow: 160,
+} as const satisfies Record<MotionTier, number>;
 export const EASE_SETTLE = "cubic-bezier(0.22, 1.18, 0.36, 1)";
 /** Thrown things (indicators, thumbs): a slight overshoot on transform only. */
 export const EASE_THROW = "cubic-bezier(0.34, 1.36, 0.64, 1)";
@@ -60,7 +76,7 @@ export function interactionIcon(on: boolean, reduced: boolean): React.CSSPropert
     filter: on ? "blur(0px)" : "blur(3px)",
     transition: reduced
       ? "none"
-      : `opacity 220ms ${EASE_OUT}, transform 380ms ${EASE_OUT}, filter 220ms ${EASE_OUT}`,
+      : `opacity 220ms ${EASE_OUT_FLUID}, transform 380ms ${EASE_OUT_FLUID}, filter 220ms ${EASE_OUT_FLUID}`,
   };
 }
 

@@ -3,10 +3,12 @@ import { playwright } from "vite-plus/test/browser-playwright";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
-const browser = () => ({
+const browser = (touch = false) => ({
   enabled: true,
   headless: true,
-  provider: playwright(),
+  // A touch context reports `(pointer: coarse)`, as a phone does. It needs its own page:
+  // switching touch emulation off again leaves headless Chromium at `(pointer: none)`.
+  provider: playwright(touch ? { contextOptions: { hasTouch: true } } : {}),
   instances: [{ browser: "chromium" as const }],
 });
 
@@ -14,11 +16,12 @@ export default defineConfig({
   plugins: [tailwindcss()],
   // Prebundle the catalog before Chromium starts; late kit discovery reloads running tests.
   optimizeDeps: {
-    entries: ["src/**/*.stories.tsx", "src/effect/**/*.browser.test.ts"],
+    entries: ["src/**/*.stories.tsx", "src/**/*.browser.test.ts"],
     include: [
       "@omnisuite/ui > @ui-sdk/react/combobox",
       "@omnisuite/ui > @ui-sdk/react/avatar",
       "@omnisuite/ui > @ui-sdk/react/button",
+      "@omnisuite/ui > @ui-sdk/react/calendar",
       "@omnisuite/ui > @ui-sdk/react/checkbox",
       "@omnisuite/ui > @ui-sdk/react/collapsible",
       "@omnisuite/ui > @ui-sdk/react/dialog",
@@ -79,8 +82,20 @@ export default defineConfig({
         optimizeDeps: { include: ["storybook/test"] },
         test: {
           name: "effect-browser",
-          include: ["src/effect/**/*.browser.test.ts"],
+          include: ["src/**/*.browser.test.ts"],
+          exclude: ["src/**/*.touch.browser.test.ts"],
           browser: browser(),
+          setupFiles: [".storybook/vitest.setup.ts"],
+        },
+      },
+      {
+        extends: true,
+        cacheDir: "node_modules/.vite/touch-browser",
+        optimizeDeps: { include: ["storybook/test"] },
+        test: {
+          name: "touch-browser",
+          include: ["src/**/*.touch.browser.test.ts"],
+          browser: browser(true),
           setupFiles: [".storybook/vitest.setup.ts"],
         },
       },

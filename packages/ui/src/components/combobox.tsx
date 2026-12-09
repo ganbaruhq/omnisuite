@@ -7,7 +7,7 @@ import {
   comboboxTriggerButtonClasses,
   comboboxContentClasses,
   comboboxListClasses,
-  comboboxItemClasses,
+  comboboxListItemClasses,
   comboboxItemIndicatorClasses,
   comboboxLabelClasses,
   comboboxEmptyClasses,
@@ -17,6 +17,9 @@ import {
   comboboxChipRemoveClasses,
   comboboxChipInputClasses,
 } from "@omnisuite/ui/lib/recipes/combobox";
+import { listPopupMotionClasses } from "@omnisuite/ui/lib/recipes/list-popup";
+import { listHighlightRootClasses } from "@omnisuite/ui/lib/recipes/list-highlight";
+import { withListHighlight } from "@omnisuite/ui/components/list-highlight";
 
 import { Button } from "@omnisuite/ui/components/button";
 import {
@@ -25,10 +28,16 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@omnisuite/ui/components/input-group";
-import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
+import { controlTouchTextClasses, type ControlSize } from "@omnisuite/ui/lib/recipes/control";
 import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react";
 
-const Combobox = ComboboxPrimitive.Combobox;
+// Typing highlights the first match, so the list's highlight follows the filter; pass
+// `autoHighlight={false}` to keep the primitive's default.
+function Combobox<T = string, Multiple extends boolean | undefined = false>(
+  props: ComboboxPrimitive.ComboboxProps<T, Multiple>,
+) {
+  return <ComboboxPrimitive.Combobox<T, Multiple> autoHighlight {...props} />;
+}
 
 function ComboboxValue({ ...props }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxValue>) {
   return <ComboboxPrimitive.ComboboxValue data-slot="combobox-value" {...props} />;
@@ -129,7 +138,12 @@ function ComboboxContent({
       {...(anchor === undefined ? {} : { anchor })}
       data-slot="combobox-content"
       data-chips={!!anchor}
-      className={cn(comboboxContentClasses, "[--list-height:var(--available-height)]", className)}
+      className={cn(
+        comboboxContentClasses,
+        listPopupMotionClasses,
+        "[--list-height:var(--available-height)]",
+        className,
+      )}
       {...props}
     />
   );
@@ -145,11 +159,13 @@ function ComboboxList({
       className={cn(
         comboboxListClasses,
         "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]",
+        // The list scrolls, so it hosts the highlight, which then scrolls with the options.
+        listHighlightRootClasses,
         className,
       )}
       {...props}
     >
-      {children}
+      {withListHighlight(children)}
     </ComboboxPrimitive.ComboboxList>
   );
 }
@@ -194,7 +210,7 @@ function ComboboxItem({
   return (
     <ComboboxPrimitive.ComboboxItem
       data-slot="combobox-item"
-      className={cn(comboboxItemClasses, className)}
+      className={cn(comboboxListItemClasses, className)}
       {...props}
     >
       {children}
@@ -318,7 +334,7 @@ function ComboboxChipsInput({
     <ComboboxPrimitive.ComboboxInput
       data-slot="combobox-chip-input"
       data-omnisuite-slot="combobox-chip-input"
-      className={cn(comboboxChipInputClasses, className)}
+      className={cn(comboboxChipInputClasses, controlTouchTextClasses, className)}
       {...props}
     />
   );
