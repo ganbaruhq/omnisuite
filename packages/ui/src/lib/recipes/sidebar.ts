@@ -64,7 +64,8 @@ export const sidebarInsetClasses =
 export const sidebarHeaderClasses =
   "flex flex-col gap-2 p-2 transition-[padding] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none";
 
-export const sidebarFooterClasses = sidebarHeaderClasses;
+export const sidebarFooterClasses =
+  "flex flex-col gap-2 overflow-hidden p-2 transition-[padding,gap,height,opacity] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none empty:hidden group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-1.5";
 
 export const sidebarContentClasses =
   "sidebar-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto overflow-x-hidden whitespace-nowrap group-data-[collapsible=icon]:overflow-hidden";

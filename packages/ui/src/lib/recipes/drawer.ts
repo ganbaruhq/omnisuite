@@ -8,7 +8,7 @@ export const drawerViewportClasses =
   "pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto";
 
 export const drawerContentClasses =
-  "group/drawer-content content-scrollbar flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none";
+  "group/drawer-content content-scrollbar flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text has-data-[slot=drawer-body]:overflow-y-hidden has-data-[slot=drawer-body]:[scrollbar-gutter:auto] group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none";
 
 export const drawerHeaderClasses =
   "flex shrink-0 flex-col gap-1 p-4 pb-0 group-has-data-[slot=drawer-body]/drawer-content:border-b group-has-data-[slot=drawer-body]/drawer-content:pb-4 group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left";

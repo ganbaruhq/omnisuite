@@ -460,14 +460,20 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarFooter({ className, children, ...props }: React.ComponentProps<"div">) {
+  if (React.Children.toArray(children).length === 0) {
+    return null;
+  }
+
   return (
     <div
       data-slot="sidebar-footer"
       data-sidebar="footer"
       className={cn(sidebarFooterClasses, className)}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
 }
 
@@ -595,6 +601,7 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
+  const showTooltip = Boolean(tooltip) && state === "collapsed" && !isMobile;
   const comp = renderElement(
     "button",
     mergeProps(
@@ -613,28 +620,19 @@ function SidebarMenuButton({
       },
       props,
     ),
-    !tooltip ? render : <TooltipTrigger {...(render === undefined ? {} : { render })} />,
+    !showTooltip ? render : <TooltipTrigger {...(render === undefined ? {} : { render })} />,
   );
 
-  if (!tooltip) {
+  if (!showTooltip || !tooltip) {
     return comp;
   }
 
-  if (typeof tooltip === "string") {
-    tooltip = {
-      children: tooltip,
-    };
-  }
+  const tooltipProps = typeof tooltip === "string" ? { children: tooltip } : tooltip;
 
   return (
     <Tooltip>
       {comp}
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      <TooltipContent side="right" align="center" {...tooltipProps} />
     </Tooltip>
   );
 }

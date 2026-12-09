@@ -87,7 +87,7 @@ it("preserves React class output for the avatar, toolbar and sidebar recipes", (
                   ),
                 ),
               ),
-              e(SidebarFooter),
+              e(SidebarFooter, null, "Footer"),
             ),
             e(Sidebar, { collapsible: "none" }),
             e(Sidebar, { side: "right", variant: "floating", collapsible: "icon" }),
@@ -96,4 +96,42 @@ it("preserves React class output for the avatar, toolbar and sidebar recipes", (
         ),
       ),
     ).toMatchSnapshot(defaultOpen ? "Sidebar expanded" : "Sidebar collapsed");
+});
+
+it("omits SidebarFooter when it has no children", () => {
+  expect(renderToStaticMarkup(e(SidebarFooter))).toBe("");
+  expect(renderToStaticMarkup(e(SidebarFooter, null, null, false))).toBe("");
+  expect(renderToStaticMarkup(e(SidebarFooter, null, "Item"))).toContain(
+    'data-slot="sidebar-footer"',
+  );
+});
+
+it("only mounts SidebarMenuButton tooltips while the sidebar is collapsed", () => {
+  const renderButton = (defaultOpen: boolean) =>
+    renderToStaticMarkup(
+      e(
+        SidebarProvider,
+        { defaultOpen },
+        e(
+          Sidebar,
+          null,
+          e(
+            SidebarContent,
+            null,
+            e(
+              SidebarMenu,
+              null,
+              e(SidebarMenuItem, null, e(SidebarMenuButton, { tooltip: "Home" }, "Home")),
+            ),
+          ),
+        ),
+      ),
+    );
+
+  const expanded = renderButton(true);
+  expect(expanded).not.toContain('role="tooltip"');
+  expect(expanded).not.toContain('data-slot="tooltip-trigger"');
+
+  const collapsed = renderButton(false);
+  expect(collapsed).toContain('role="tooltip"');
 });
