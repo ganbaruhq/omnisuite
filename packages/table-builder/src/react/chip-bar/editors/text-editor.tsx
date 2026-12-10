@@ -9,10 +9,12 @@ import {
 } from "@omnisuite/ui/components/command";
 import type { TextField } from "../../../core/filters/kinds/text.ts";
 import { useMessages } from "../../provider.tsx";
-import { ClearRow } from "./clear-row.tsx";
 import type { EditorProps } from "./types.ts";
 
-/** A text input whose "Apply" row (Enter) applies the text and closes. Typing applies nothing. */
+/**
+ * A text input whose "Apply" row (Enter) applies the text and closes. Typing applies nothing. It
+ * has no clear row: the chip's × clears the field.
+ */
 export function TextEditor({ field, value, onChange, onDone }: EditorProps<TextField>) {
   const { message, text } = useMessages();
   const [draft, setDraft] = React.useState(value ?? "");
@@ -44,14 +46,6 @@ export function TextEditor({ field, value, onChange, onDone }: EditorProps<TextF
               {text("table-builder.text.apply", { text: typed })}
             </CommandItem>
           </CommandGroup>
-        )}
-        {value === undefined || field.default !== undefined ? null : (
-          <ClearRow
-            onClear={() => {
-              onChange(undefined);
-              onDone();
-            }}
-          />
         )}
       </CommandList>
     </Command>

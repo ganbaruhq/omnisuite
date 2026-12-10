@@ -102,6 +102,17 @@ it("applies each option toggle at once and shows the first label then +N", async
   await expect.element(list).toBeVisible();
 });
 
+it("has no clear row in a text field's editor: its chip's × clears it", async () => {
+  await render(FromLink);
+  await userEvent.click(chip("Name"));
+  await expect.element(page.getByRole("combobox", { name: "Name" })).toHaveFocus();
+  expect(page.getByRole("option", { name: "Clear filter" }).query()).toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(remove("Name"));
+  await expect.element(chip("Name")).not.toBeInTheDocument();
+  await expect.poll(url).toBe(`?filters={"role":["admin"]}`);
+});
+
 it("removes the last removable chip with Backspace in the empty search", async () => {
   await render(FromLink);
   await expect.element(chip("Name")).toHaveTextContent("ada");
