@@ -2,6 +2,7 @@ import { useTable, type DisplayColumnDef, type RowData } from "@tanstack/react-t
 import * as React from "react";
 import { Table, TableHeader, TableRow } from "@omnisuite/ui/components/table";
 import type { ColumnDef } from "../../core/columns.ts";
+import type { SortSlice } from "../state/sort-slice.ts";
 import { Body, SkeletonBody } from "./body.tsx";
 import { features } from "./features.ts";
 import { HeaderCell } from "./header-cell.tsx";
@@ -38,6 +39,11 @@ export interface DataTableProps<Row extends RowData> {
   readonly footer?: React.ReactNode;
   /** The viewer's column choices: `false` hides a column. The screen-width rule still applies. */
   readonly columnVisibility?: Readonly<Record<string, boolean>>;
+  /**
+   * The sort, from `useTableState`. A `sortable` column's header then sorts the table (on the
+   * server) by that column alone. Without it no header sorts.
+   */
+  readonly sort?: SortSlice;
   readonly "aria-label"?: string;
   readonly "aria-labelledby"?: string;
 }
@@ -50,7 +56,8 @@ function renderCell<Row>(column: DataTableColumn<Row>, row: Row): React.ReactNod
 
 /**
  * A table driven by column declarations. TanStack Table runs in manual mode: it never filters,
- * sorts or pages `rows`. A column shows only on screens from its `minScreen` up.
+ * sorts or pages `rows`. A column shows only on screens from its `minScreen` up, and a
+ * `sortable` column's header sorts through `sort`.
  */
 export function DataTable<Row extends RowData>({
   columns,
@@ -63,6 +70,7 @@ export function DataTable<Row extends RowData>({
   toolbar,
   footer,
   columnVisibility,
+  sort,
   ...labels
 }: DataTableProps<Row>) {
   const screen = useScreen();
@@ -73,6 +81,10 @@ export function DataTable<Row extends RowData>({
         header: column.label,
         cell: ({ row }) => renderCell(column, row.original),
       })),
+    [columns],
+  );
+  const sortable = React.useMemo(
+    () => new Set(columns.filter((column) => column.sortable === true).map((column) => column.id)),
     [columns],
   );
   const visibility = React.useMemo(
@@ -96,7 +108,13 @@ export function DataTable<Row extends RowData>({
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id}>
               {group.headers.map((header) => (
-                <HeaderCell key={header.id} table={table} header={header} />
+                <HeaderCell
+                  key={header.id}
+                  table={table}
+                  header={header}
+                  sortable={sortable.has(header.column.id)}
+                  sort={sort}
+                />
               ))}
             </TableRow>
           ))}

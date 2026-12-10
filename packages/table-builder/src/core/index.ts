@@ -26,5 +26,6 @@ export * from "./paging.ts";
 export * from "./request.ts";
 export * from "./state.ts";
 export * from "./transitions/filters.ts";
+export * from "./transitions/sort.ts";
 export { parseTableSearch, TABLE_SEARCH_KEYS, toTableSearch } from "./url/search.ts";
 export type { RawSearch, TableSearch } from "./url/section.ts";
