@@ -39,3 +39,9 @@ it("the columns menu shows saved and unsaved choices", () => {
   expect(module?.default.title).toBe("Table Builder/Columns");
   if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
 });
+
+it("the lookup filters show a search, a link and failing sources", () => {
+  const module = tableBuilder["./lookup.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Lookup Filters");
+  if (module) expect(stories(module)).toEqual(["Default", "FailingSources", "FromLink"]);
+});

@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type { FilterKindMap, FilterKindName } from "../../../core/filters/types.ts";
+import { LookupEditor } from "./lookup-editor.tsx";
 import { OptionsEditor } from "./options-editor.tsx";
 import { TextEditor } from "./text-editor.tsx";
 import type { EditorProps } from "./types.ts";
@@ -8,6 +9,7 @@ import type { EditorProps } from "./types.ts";
 export const EDITORS: {
   readonly [K in FilterKindName]: React.ComponentType<EditorProps<FilterKindMap[K]>>;
 } = {
+  lookup: LookupEditor,
   options: OptionsEditor,
   text: TextEditor,
 };

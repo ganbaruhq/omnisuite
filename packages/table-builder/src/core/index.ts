@@ -6,6 +6,7 @@ export * from "./column-visibility.ts";
 export type * from "./columns.ts";
 export * from "./config.ts";
 export * from "./filters/kind.ts";
+export * from "./filters/kinds/lookup.ts";
 export * from "./filters/kinds/options.ts";
 export * from "./filters/kinds/text.ts";
 export { KINDS } from "./filters/registry.ts";
@@ -17,6 +18,7 @@ export {
   sanitizeFilters,
   sanitizeValue,
 } from "./filters/sanitize.ts";
+export type * from "./filters/sources.ts";
 export type * from "./filters/types.ts";
 export * from "./message.ts";
 export { DEFAULT_MESSAGES } from "./messages/index.ts";
