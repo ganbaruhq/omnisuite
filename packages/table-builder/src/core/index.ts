@@ -1,6 +1,5 @@
-// `/core` holds no React code, so it imports only react-querybuilder's React-free subpaths.
-// `react-querybuilder/formatQuery` is one: it re-exports `@react-querybuilder/core/formatQuery`.
-export { formatQuery } from "react-querybuilder/formatQuery";
+// `/core` holds no React code, so it imports react-querybuilder only from its React-free core.
+export { formatQuery } from "@react-querybuilder/core";
 export { matchRows, type FilterAdapter } from "./adapter.ts";
 export * from "./breakpoints.ts";
 export * from "./column-visibility.ts";
