@@ -159,6 +159,8 @@ function ComboboxList({
       className={cn(
         comboboxListClasses,
         "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]",
+        // UI SDK marks the empty message, not the content, with `data-empty`.
+        "group-has-data-empty/combobox-content:p-0",
         // The list scrolls, so it hosts the highlight, which then scrolls with the options.
         listHighlightRootClasses,
         className,
@@ -256,7 +258,9 @@ function ComboboxEmpty({
   return (
     <ComboboxPrimitive.ComboboxEmpty
       data-slot="combobox-empty"
-      className={cn(comboboxEmptyClasses, "block", className)}
+      // UI SDK always renders the empty message and fills it only while the list is
+      // empty, so it takes space only then; the recipe's content `data-empty` never matches.
+      className={cn(comboboxEmptyClasses, "flex not-data-empty:hidden", className)}
       {...props}
     />
   );
