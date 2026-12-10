@@ -27,3 +27,9 @@ it("the data table shows its rows, loading and both kinds of empty", () => {
   expect(module?.default.title).toBe("Table Builder/Data Table");
   if (module) expect(stories(module)).toEqual(["Default", "Empty", "Loading", "NoMatches"]);
 });
+
+it("the columns menu shows saved and unsaved choices", () => {
+  const module = tableBuilder["./columns.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Columns");
+  if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
+});
