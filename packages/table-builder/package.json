@@ -44,6 +44,7 @@
     "@omnisuite/ui": "workspace:^",
     "@react-querybuilder/core": "8.28.0",
     "@tabler/icons-react": "3.52.0",
+    "@tanstack/react-table": "9.3.1",
     "cn": "0.5.2",
     "react-querybuilder": "8.28.0"
   },
