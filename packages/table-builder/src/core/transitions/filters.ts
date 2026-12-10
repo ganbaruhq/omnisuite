@@ -1,6 +1,7 @@
 import type { TableConfig } from "../config.ts";
 import { defaultFilters, encodeValue, sanitizeValue } from "../filters/sanitize.ts";
 import type { FilterValues } from "../filters/types.ts";
+import { sameJson } from "../json.ts";
 import { firstPage } from "../paging.ts";
 import type { TableState, Transition } from "../state.ts";
 
@@ -11,8 +12,7 @@ function withFilters<C extends TableConfig>(
   state: TableState<C>,
   filters: FilterValues<C>,
 ): Transition<C> {
-  if (JSON.stringify(filters) === JSON.stringify(state.filters))
-    return { state, history: "replace" };
+  if (sameJson(filters, state.filters)) return { state, history: "replace" };
   return { state: { ...state, filters, page: firstPage(state.page) }, history: "replace" };
 }
 

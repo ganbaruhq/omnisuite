@@ -1,4 +1,5 @@
 import type { PageInput } from "../paging.ts";
+import { cursorOf, cursorPage } from "./cursor.ts";
 
 /** One batch as the page's API returned it. */
 export interface Batch<Row> {
@@ -43,12 +44,6 @@ export interface InfiniteList<Row> {
   readonly failed: BatchEnd | undefined;
 }
 
-const cursorOf = (cursor: string | null | undefined) =>
-  cursor === null || cursor === undefined || cursor === "" ? undefined : cursor;
-
-const cursorPage = (size: number, cursor: string | undefined): PageInput =>
-  cursor === undefined ? { kind: "cursor", size } : { kind: "cursor", cursor, size };
-
 /** A new list that asks for its first page. */
 export const startList = <Row>(key: string, first: PageInput, id: number): InfiniteList<Row> => ({
   key,
@@ -75,7 +70,12 @@ const earlierPage = (list: InfiniteList<unknown>): PageInput =>
     ? { ...list.first, page: list.first.page - 1 }
     : cursorPage(list.first.size, list.previous);
 
-const ask = <Row>(list: InfiniteList<Row>, id: number, end: BatchEnd): InfiniteList<Row> => {
+/** Marks the batch at `end` as the one the list waits for. */
+const requestBatch = <Row>(
+  list: InfiniteList<Row>,
+  id: number,
+  end: BatchEnd,
+): InfiniteList<Row> => {
   const page = end === "first" ? list.first : end === "more" ? nextPage(list) : earlierPage(list);
   return { ...list, pending: { id, end, page }, failed: undefined };
 };
@@ -84,15 +84,17 @@ const idle = (list: InfiniteList<unknown>) => list.loaded && list.pending === un
 
 /** Asks for the batch after the rows, when there is one and nothing else is loading. */
 export const loadMore = <Row>(list: InfiniteList<Row>, id: number): InfiniteList<Row> =>
-  idle(list) && list.hasNext ? ask(list, id, "more") : list;
+  idle(list) && list.hasNext ? requestBatch(list, id, "more") : list;
 
 /** Asks for the batch before the rows, when there is one and nothing else is loading. */
 export const loadEarlier = <Row>(list: InfiniteList<Row>, id: number): InfiniteList<Row> =>
-  idle(list) && list.hasEarlier ? ask(list, id, "earlier") : list;
+  idle(list) && list.hasEarlier ? requestBatch(list, id, "earlier") : list;
 
 /** Asks again for the batch that failed. */
 export const retryBatch = <Row>(list: InfiniteList<Row>, id: number): InfiniteList<Row> =>
-  list.failed === undefined || list.pending !== undefined ? list : ask(list, id, list.failed);
+  list.failed === undefined || list.pending !== undefined
+    ? list
+    : requestBatch(list, id, list.failed);
 
 /** Takes the answer to the pending batch; any other answer is stale and changes nothing. */
 export function receiveBatch<Row>(

@@ -1,4 +1,5 @@
 import type { TableConfig } from "../config.ts";
+import { sameJson } from "../json.ts";
 import { kindOf } from "./registry.ts";
 import type { FilterField, FilterOperator, FilterValues } from "./types.ts";
 
@@ -20,8 +21,6 @@ export const sanitizeValue = (field: FilterField, raw: unknown): unknown =>
 /** The value as the `filters` URL object holds it. */
 export const encodeValue = (field: FilterField, value: unknown): unknown =>
   value === undefined ? undefined : kindOf(field).encode(field, value);
-
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export const isAtDefault = (field: FilterField, value: unknown): boolean =>
   sameJson(encodeValue(field, value), encodeValue(field, defaultOf(field)));

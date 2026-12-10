@@ -1,5 +1,6 @@
 import type { TableConfig } from "../config.ts";
 import { firstPage, resolvePaging } from "../paging.ts";
+import { cursorOf, cursorPage } from "../paging/cursor.ts";
 import type { TableState, Transition } from "../state.ts";
 
 // The footer pager's moves (`pages` mode). Moving between pages pushes a history entry, so Back
@@ -20,16 +21,9 @@ export function goToCursor<C extends TableConfig>(
   cursor: string | null | undefined,
 ): Transition<C> {
   const current = state.page;
-  const next = cursor === null || cursor === "" ? undefined : cursor;
+  const next = cursorOf(cursor);
   if (current.kind !== "cursor" || next === current.cursor) return { state, history: "push" };
-  const { size } = current;
-  return {
-    state: {
-      ...state,
-      page: next === undefined ? { kind: "cursor", size } : { kind: "cursor", cursor: next, size },
-    },
-    history: "push",
-  };
+  return { state: { ...state, page: cursorPage(current.size, next) }, history: "push" };
 }
 
 /**

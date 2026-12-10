@@ -38,7 +38,8 @@ export const firstPage = (page: PageInput): PageInput =>
     ? { kind: "page", page: 1, size: page.size }
     : { kind: "cursor", size: page.size };
 
+/** The config's first page: page 1 or the first cursor, at its default size. */
 export const initialPage = (config: TableConfig): PageInput => {
   const { by, size } = resolvePaging(config);
-  return firstPage(by === "page" ? { kind: "page", page: 1, size } : { kind: "cursor", size });
+  return by === "page" ? { kind: "page", page: 1, size } : { kind: "cursor", size };
 };

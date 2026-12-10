@@ -1,4 +1,5 @@
 import type { TableConfig } from "../config.ts";
+import { sameJson } from "../json.ts";
 import type { PageInput } from "../paging.ts";
 import type { TableState, Transition } from "../state.ts";
 
@@ -11,6 +12,6 @@ export function showEarlier<C extends TableConfig>(
   state: TableState<C>,
   first: PageInput,
 ): Transition<C> {
-  if (JSON.stringify(first) === JSON.stringify(state.page)) return { state, history: "replace" };
+  if (sameJson(first, state.page)) return { state, history: "replace" };
   return { state: { ...state, page: first }, history: "replace" };
 }

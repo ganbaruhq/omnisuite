@@ -1,9 +1,11 @@
+import { cursorOf, cursorPage } from "../paging/cursor.ts";
+import { numberFrom } from "./number.ts";
 import { parsePageSize, writePageSize } from "./page-size.ts";
 import type { UrlSection } from "./section.ts";
 
 const toPage = (raw: unknown): number | undefined => {
-  const page = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : raw;
-  return typeof page === "number" && Number.isInteger(page) && page >= 1 ? page : undefined;
+  const page = numberFrom(raw);
+  return page !== undefined && Number.isInteger(page) && page >= 1 ? page : undefined;
 };
 
 /**
@@ -17,11 +19,8 @@ export const pagingSection: UrlSection = {
     if (state.page.kind === "page") {
       return { ...state, page: { ...state.page, page: toPage(raw.page) ?? 1, size } };
     }
-    const cursor = typeof raw.cursor === "string" && raw.cursor !== "" ? raw.cursor : undefined;
-    return {
-      ...state,
-      page: cursor === undefined ? { kind: "cursor", size } : { kind: "cursor", cursor, size },
-    };
+    const cursor = typeof raw.cursor === "string" ? cursorOf(raw.cursor) : undefined;
+    return { ...state, page: cursorPage(size, cursor) };
   },
   write: (config, { page }) => {
     const size = writePageSize(config, page.size);
