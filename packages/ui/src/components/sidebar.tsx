@@ -63,6 +63,39 @@ const SIDEBAR_RESIZE_KEYBOARD_STEP_PX = 10;
 /** Pointer travel before a press on the rail counts as a drag instead of a click. */
 const SIDEBAR_DRAG_THRESHOLD_PX = 3;
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
+const SIDEBAR_HOVER_OPEN_DELAY_MS = 40;
+const SIDEBAR_HOVER_CLOSE_DELAY_MS = 120;
+const SIDEBAR_HOVER_OPEN_DURATION = "220ms";
+const SIDEBAR_HOVER_CLOSE_DURATION = "180ms";
+const SIDEBAR_HOVER_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
+const OPEN_POPUP_SELECTOR = '[aria-haspopup][aria-expanded="true"], [data-popup-open]';
+const SIDEBAR_TRIGGER_SELECTOR = '[data-sidebar="trigger"]';
+
+function isOverSidebarTrigger(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest(SIDEBAR_TRIGGER_SELECTOR)) return true;
+  const footer = target.closest('[data-sidebar="footer"]');
+  return Boolean(footer?.querySelector(SIDEBAR_TRIGGER_SELECTOR));
+}
+
+function isFocusVisible(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  try {
+    return target.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
+type SidebarHoverContextValue = {
+  expandOnHover: boolean;
+  hoverExpanded: boolean;
+};
+
+const SidebarHoverContext = React.createContext<SidebarHoverContextValue>({
+  expandOnHover: false,
+  hoverExpanded: false,
+});
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed";
@@ -208,20 +241,135 @@ function Sidebar({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
+  expandOnHover = false,
   className,
   children,
   dir,
+  ref,
+  onPointerEnter,
+  onPointerLeave,
+  onFocusCapture,
+  onBlurCapture,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
+  /**
+   * When `collapsible="icon"`, hovering the collapsed rail expands the fixed sidebar
+   * over the page without moving `SidebarInset`, instead of using tooltips and flyouts.
+   */
+  expandOnHover?: boolean;
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, state, openMobile, setOpenMobile, isResizing } = useSidebar();
+  const canExpandOnHover = expandOnHover && collapsible === "icon" && !isMobile;
+  const [hoverExpanded, setHoverExpanded] = React.useState(false);
+  const [hoverAnimating, setHoverAnimating] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const pointerInsideRef = React.useRef(false);
+  const prevOpenRef = React.useRef(state === "expanded");
+  const suppressHoverRef = React.useRef(false);
+  const openTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const setContainerRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      containerRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
+
+  const clearHoverTimers = React.useCallback(() => {
+    if (openTimerRef.current !== null) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const hasOpenPopup = React.useCallback(() => {
+    return Boolean(containerRef.current?.querySelector(OPEN_POPUP_SELECTOR));
+  }, []);
+
+  const scheduleHoverCollapse = React.useCallback(() => {
+    if (openTimerRef.current !== null) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      if (!pointerInsideRef.current && !hasOpenPopup()) {
+        setHoverExpanded(false);
+      }
+    }, SIDEBAR_HOVER_CLOSE_DELAY_MS);
+  }, [hasOpenPopup]);
+
+  React.useEffect(() => {
+    const isExpanded = state === "expanded";
+    if (prevOpenRef.current && !isExpanded && pointerInsideRef.current) {
+      suppressHoverRef.current = true;
+    }
+    prevOpenRef.current = isExpanded;
+    if (!canExpandOnHover || isExpanded || isResizing) {
+      clearHoverTimers();
+      setHoverExpanded(false);
+      setHoverAnimating(false);
+      if (isExpanded) {
+        suppressHoverRef.current = false;
+      }
+    }
+  }, [canExpandOnHover, state, isResizing, clearHoverTimers]);
+
+  React.useEffect(() => clearHoverTimers, [clearHoverTimers]);
+
+  // Keep the hover-expanded sidebar open while a portaled dropdown/popover owned by it
+  // is open, then collapse once the popup closes if the pointer is outside.
+  React.useEffect(() => {
+    if (!hoverExpanded) return;
+    const container = containerRef.current;
+    if (!container || typeof MutationObserver === "undefined") return;
+
+    const observer = new MutationObserver(() => {
+      if (!pointerInsideRef.current && !hasOpenPopup()) {
+        scheduleHoverCollapse();
+      }
+    });
+    observer.observe(container, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["aria-expanded", "data-popup-open"],
+    });
+    return () => observer.disconnect();
+  }, [hoverExpanded, hasOpenPopup, scheduleHoverCollapse]);
+
+  const hoverContext = React.useMemo(
+    () => ({ expandOnHover: canExpandOnHover, hoverExpanded }),
+    [canExpandOnHover, hoverExpanded],
+  );
 
   if (collapsible === "none") {
     return (
-      <div data-slot="sidebar" className={cn(sidebarStaticClasses, className)} {...props}>
+      <div
+        ref={ref}
+        data-slot="sidebar"
+        className={cn(sidebarStaticClasses, className)}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+        onFocusCapture={onFocusCapture}
+        onBlurCapture={onBlurCapture}
+        {...props}
+      >
         {children}
       </div>
     );
@@ -253,43 +401,174 @@ function Sidebar({
     );
   }
 
+  const scheduleHoverOpen = (target: EventTarget | null) => {
+    if (state !== "collapsed" || hoverExpanded || suppressHoverRef.current) return;
+    if (isOverSidebarTrigger(target)) {
+      if (openTimerRef.current !== null) {
+        clearTimeout(openTimerRef.current);
+        openTimerRef.current = null;
+      }
+      return;
+    }
+    if (openTimerRef.current === null) {
+      openTimerRef.current = setTimeout(() => {
+        openTimerRef.current = null;
+        if (pointerInsideRef.current && !suppressHoverRef.current) {
+          setHoverAnimating(true);
+          setHoverExpanded(true);
+        }
+      }, SIDEBAR_HOVER_OPEN_DELAY_MS);
+    }
+  };
+
+  const handlePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
+    onPointerEnter?.(event);
+    if (!canExpandOnHover || event.pointerType === "touch" || isResizing) return;
+    pointerInsideRef.current = true;
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  // `pointerenter` targets the container itself, so use bubbling `pointerover` / `pointermove`
+  // to inspect the actual element under the pointer and skip `[data-sidebar="trigger"]`.
+  const handlePointerOver = (event: React.PointerEvent<HTMLDivElement>) => {
+    props.onPointerOver?.(event);
+    if (!canExpandOnHover || event.pointerType === "touch" || isResizing) return;
+    pointerInsideRef.current = true;
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (!hoverExpanded) {
+      scheduleHoverOpen(event.target);
+    }
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    props.onPointerMove?.(event);
+    if (!canExpandOnHover || event.pointerType === "touch" || isResizing) return;
+    if (pointerInsideRef.current && !hoverExpanded) {
+      scheduleHoverOpen(event.target);
+    }
+  };
+
+  const handlePointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
+    onPointerLeave?.(event);
+    if (!canExpandOnHover || event.pointerType === "touch") return;
+    pointerInsideRef.current = false;
+    suppressHoverRef.current = false;
+    if (openTimerRef.current !== null) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (hoverExpanded && !hasOpenPopup()) {
+      scheduleHoverCollapse();
+    }
+  };
+
+  const handleFocusCapture = (event: React.FocusEvent<HTMLDivElement>) => {
+    onFocusCapture?.(event);
+    if (!canExpandOnHover || state !== "collapsed" || isResizing) return;
+    if (isOverSidebarTrigger(event.target)) return;
+    if (isFocusVisible(event.target)) {
+      clearHoverTimers();
+      setHoverAnimating(true);
+      setHoverExpanded(true);
+    }
+  };
+
+  const handleBlurCapture = (event: React.FocusEvent<HTMLDivElement>) => {
+    onBlurCapture?.(event);
+    if (!canExpandOnHover || !hoverExpanded) return;
+    const nextFocus = event.relatedTarget;
+    if (nextFocus instanceof Node && containerRef.current?.contains(nextFocus)) return;
+    if (!pointerInsideRef.current && !hasOpenPopup()) {
+      scheduleHoverCollapse();
+    }
+  };
+
+  const handleContainerTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
+    props.onTransitionEnd?.(event);
+    if (event.target === containerRef.current && event.propertyName === "width" && !hoverExpanded) {
+      setHoverAnimating(false);
+    }
+  };
+
+  const visualCollapsed = state === "collapsed" && !hoverExpanded;
+  const overlayShadowClass =
+    side === "left"
+      ? "group-data-[hover-expanded]:shadow-[4px_0_24px_-4px_rgb(0_0_0/0.08)] dark:group-data-[hover-expanded]:shadow-[4px_0_24px_-4px_rgb(0_0_0/0.35)]"
+      : "group-data-[hover-expanded]:shadow-[-4px_0_24px_-4px_rgb(0_0_0/0.08)] dark:group-data-[hover-expanded]:shadow-[-4px_0_24px_-4px_rgb(0_0_0/0.35)]";
+  const hoverMotionStyle =
+    canExpandOnHover && state === "collapsed" && (hoverExpanded || hoverAnimating)
+      ? ({
+          "--sidebar-animation-duration": hoverExpanded
+            ? SIDEBAR_HOVER_OPEN_DURATION
+            : SIDEBAR_HOVER_CLOSE_DURATION,
+          "--sidebar-easing": SIDEBAR_HOVER_EASING,
+        } as React.CSSProperties)
+      : undefined;
+
   return (
-    <div
-      className={sidebarRootClasses}
-      data-state={state}
-      data-collapsible={state === "collapsed" ? collapsible : ""}
-      data-variant={variant}
-      data-side={side}
-      data-slot="sidebar"
-    >
-      {/* This is what handles the sidebar gap on desktop */}
+    <SidebarHoverContext.Provider value={hoverContext}>
       <div
-        data-slot="sidebar-gap"
-        className={cn(
-          sidebarGapClasses,
-          variant === "floating" || variant === "inset"
-            ? sidebarGapIconPaddedClasses
-            : sidebarGapIconClasses,
-        )}
-      />
-      <div
-        data-slot="sidebar-container"
+        className={sidebarRootClasses}
+        data-state={state}
+        data-collapsible={visualCollapsed ? collapsible : ""}
+        data-hover-expanded={hoverExpanded ? "" : undefined}
+        data-variant={variant}
         data-side={side}
-        className={cn(
-          sidebarContainerClasses,
-          // Adjust the padding for floating and inset variants.
-          variant === "floating" || variant === "inset"
-            ? sidebarContainerPaddedClasses
-            : sidebarContainerBorderedClasses,
-          className,
-        )}
-        {...props}
+        data-slot="sidebar"
+        style={hoverMotionStyle}
       >
-        <div data-sidebar="sidebar" data-slot="sidebar-inner" className={sidebarInnerClasses}>
-          {children}
+        {/* This is what handles the sidebar gap on desktop */}
+        <div
+          data-slot="sidebar-gap"
+          className={cn(
+            sidebarGapClasses,
+            variant === "floating" || variant === "inset"
+              ? sidebarGapIconPaddedClasses
+              : sidebarGapIconClasses,
+            canExpandOnHover &&
+              (variant === "floating" || variant === "inset"
+                ? "group-data-[hover-expanded]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
+                : "group-data-[hover-expanded]:w-(--sidebar-width-icon)"),
+          )}
+        />
+        <div
+          ref={setContainerRef}
+          data-slot="sidebar-container"
+          data-side={side}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onFocusCapture={handleFocusCapture}
+          onBlurCapture={handleBlurCapture}
+          className={cn(
+            sidebarContainerClasses,
+            // Adjust the padding for floating and inset variants.
+            variant === "floating" || variant === "inset"
+              ? sidebarContainerPaddedClasses
+              : sidebarContainerBorderedClasses,
+            canExpandOnHover &&
+              cn(
+                "z-30 transition-[left,right,width,box-shadow] will-change-[width]",
+                overlayShadowClass,
+              ),
+            className,
+          )}
+          {...props}
+          onPointerOver={handlePointerOver}
+          onPointerMove={handlePointerMove}
+          onTransitionEnd={handleContainerTransitionEnd}
+        >
+          <div data-sidebar="sidebar" data-slot="sidebar-inner" className={sidebarInnerClasses}>
+            {children}
+          </div>
         </div>
       </div>
-    </div>
+    </SidebarHoverContext.Provider>
   );
 }
 
@@ -333,11 +612,25 @@ function SidebarRail({
   onKeyDown,
   ...props
 }: React.ComponentProps<"button">) {
-  const { toggleSidebar, open, setOpen, width, setWidth, setIsResizing, isMobile } = useSidebar();
+  const { toggleSidebar, open, setOpen, width, setWidth, isResizing, setIsResizing, isMobile } =
+    useSidebar();
+
+  React.useEffect(() => {
+    return () => {
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+  }, []);
+
+  // Collapsed sidebars cannot be dragged; keep mounted only while finishing an active
+  // inward drag so pointerup still cleans up cursor and resizing state.
+  if (!open && !isResizing) {
+    return null;
+  }
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event);
-    if (event.defaultPrevented || event.button !== 0 || isMobile) return;
+    if (event.defaultPrevented || event.button !== 0 || isMobile || !open) return;
     event.preventDefault();
 
     const rail = event.currentTarget;
@@ -607,7 +900,8 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
-  const showTooltip = Boolean(tooltip) && state === "collapsed" && !isMobile;
+  const { expandOnHover } = React.useContext(SidebarHoverContext);
+  const showTooltip = Boolean(tooltip) && state === "collapsed" && !isMobile && !expandOnHover;
   const comp = renderElement(
     "button",
     mergeProps(
@@ -787,6 +1081,7 @@ function SidebarMenuSubButton({
 
 type SidebarMenuCollapsibleContextValue = {
   iconOnly: boolean;
+  highlightTrigger: boolean;
   active: boolean;
   closeFlyout: () => void;
 };
@@ -839,15 +1134,18 @@ function SidebarMenuCollapsible({
   children?: React.ReactNode;
 }) {
   const { state, isMobile } = useSidebar();
+  const { expandOnHover, hoverExpanded } = React.useContext(SidebarHoverContext);
   // The mobile sidebar is a sheet that always shows labels, whatever `state` says.
-  const iconOnly = state === "collapsed" && !isMobile;
+  // When `expandOnHover` is enabled, hovering expands the whole sidebar instead of a flyout.
+  const iconOnly = state === "collapsed" && !isMobile && !expandOnHover;
+  const highlightTrigger = state === "collapsed" && !isMobile && !hoverExpanded;
   // Owned here so the fold survives a trip to icon mode and back.
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const [flyoutOpen, setFlyoutOpen] = React.useState(false);
   const closeFlyout = React.useCallback(() => setFlyoutOpen(false), []);
   const context = React.useMemo(
-    () => ({ iconOnly, active, closeFlyout }),
-    [iconOnly, active, closeFlyout],
+    () => ({ iconOnly, highlightTrigger, active, closeFlyout }),
+    [iconOnly, highlightTrigger, active, closeFlyout],
   );
 
   return (
@@ -890,7 +1188,9 @@ function SidebarMenuCollapsibleTrigger({
   children,
   ...props
 }: Omit<React.ComponentProps<typeof SidebarMenuButton>, "isActive" | "tooltip" | "render">) {
-  const { iconOnly, active } = useSidebarMenuCollapsible("SidebarMenuCollapsibleTrigger");
+  const { iconOnly, highlightTrigger, active } = useSidebarMenuCollapsible(
+    "SidebarMenuCollapsibleTrigger",
+  );
   if (iconOnly) {
     return (
       <PopoverTrigger render={<SidebarMenuButton {...props} isActive={active} />}>
@@ -899,7 +1199,11 @@ function SidebarMenuCollapsibleTrigger({
     );
   }
   return (
-    <CollapsibleTrigger render={<SidebarMenuButton {...props} />}>{children}</CollapsibleTrigger>
+    <CollapsibleTrigger
+      render={<SidebarMenuButton {...props} isActive={highlightTrigger && active} />}
+    >
+      {children}
+    </CollapsibleTrigger>
   );
 }
 
