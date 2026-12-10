@@ -43,7 +43,7 @@ describe("Effect Toolbar", () => {
     expect(root).toContain('aria-orientation="horizontal"');
     expect(root).toContain('data-orientation="horizontal"');
     expect(root).toContain("flex w-full min-w-0 items-stretch overflow-hidden rounded-md border");
-    expect(root).toContain("*:not-first:border-l");
+    expect(root).toContain("child:not-first:border-l");
     expect(root).toContain("*:data-[size^=icon]:aspect-square");
     expect(root).toContain("h-10");
     expect(root).not.toMatch(/[" ]h-9[" ]/);

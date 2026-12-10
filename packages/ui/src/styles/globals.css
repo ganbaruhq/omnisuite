@@ -7,6 +7,10 @@
 @import "react-querybuilder/dist/query-builder.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A container's own children, without popups. UI SDK puts an open popup beside its trigger (in the
+   top layer, marked `popover`), so `*:` styles meant for a toolbar's or button group's segments
+   would square, flatten and border the open menu too. */
+@custom-variant child (& > :not([popover]));
 @source "../**/*.{js,ts,tsx}";
 
 @theme {
