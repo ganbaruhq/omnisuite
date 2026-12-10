@@ -64,6 +64,9 @@ export const isSearchable = (field: OptionsField): boolean =>
   field.options === undefined ||
   (field.searchable ?? field.options.length > OPTIONS_SEARCH_THRESHOLD);
 
+const loadedOptions = (source: OptionsSource | undefined): readonly FilterOption[] =>
+  source?.status === "ok" ? source.options : [];
+
 const asList = (raw: unknown): readonly unknown[] => (Array.isArray(raw) ? raw : [raw]);
 
 /** De-duplicated, in the order given, at most `max`; nothing left is unset. */
@@ -97,9 +100,11 @@ export const optionsKind: FilterKind<OptionsField, readonly string[]> = {
       ? sanitizeLoaded(field, raw)
       : sanitizeFixed(field, field.options, raw),
   encode: (_field, value) => value,
-  label: (field, value, { message, text }) => {
+  label: (field, value, { message, text, source }) => {
     const [first = ""] = value;
-    const option = field.options?.find((candidate) => candidate.value === first);
+    // A loaded list shows values raw until it is in.
+    const options = field.options ?? loadedOptions(source(field));
+    const option = options.find((candidate) => candidate.value === first);
     const firstLabel = option === undefined ? first : message(option.label);
     return value.length > 1
       ? text("table-builder.filter.more", { first: firstLabel, count: value.length - 1 })

@@ -1,10 +1,5 @@
-import type { LookupLabel } from "../../core/filters/kinds/lookup.ts";
-
-/** A chip's value text, and the tooltip it needs when that text is a bare value. */
-export interface ChipLabel {
-  readonly text: string;
-  readonly tooltip?: string;
-}
+import type { ChipLabel } from "../kind.ts";
+import type { LookupLabel } from "./lookup.ts";
 
 /**
  * A lookup chip's text, in order: the page's label when it is `ok`, the label remembered from a

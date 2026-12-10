@@ -4,7 +4,7 @@ import { createMessageResolver } from "../../message.ts";
 import { KINDS } from "../registry.ts";
 import { toFields } from "../rule-group.ts";
 import { sanitizeValue } from "../sanitize.ts";
-import { isSearchable } from "./options.ts";
+import { isSearchable, type OptionsSource } from "./options.ts";
 
 const table = defineTable({
   columns: [],
@@ -28,11 +28,20 @@ describe("options loaded through a source", () => {
     expect(isSearchable(stage)).toBe(true);
   });
 
-  it("labels values by the loaded options when given them, raw otherwise", () => {
-    const messages = createMessageResolver();
-    const loaded = { ...workflow, options: [{ value: "w-1", label: "Welcome" }] };
-    expect(KINDS.options.label(loaded, ["w-1", "w-2"], messages)).toBe("Welcome +1");
-    expect(KINDS.options.label(workflow, ["w-1"], messages)).toBe("w-1");
+  it("labels values by the loaded options once they are in, raw otherwise", () => {
+    const withSource = (source: OptionsSource | undefined) => ({
+      ...createMessageResolver(),
+      source: () => source as never,
+      recall: () => undefined,
+    });
+    const options = [{ value: "w-1", label: "Welcome" }];
+    expect(
+      KINDS.options.label(workflow, ["w-1", "w-2"], withSource({ status: "ok", options })),
+    ).toBe("Welcome +1");
+    expect(KINDS.options.label(workflow, ["w-1"], withSource({ status: "loading", options }))).toBe(
+      "w-1",
+    );
+    expect(KINDS.options.label(workflow, ["w-1"], withSource(undefined))).toBe("w-1");
   });
 
   it("declares no fixed values to react-querybuilder", () => {

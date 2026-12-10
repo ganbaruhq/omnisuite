@@ -103,11 +103,11 @@ describe("dateRange in the URL", () => {
 
 describe("dateRange chip label", () => {
   const label = (value: unknown, locale = "en") =>
-    KINDS.dateRange.label(
-      time,
-      value as never,
-      createMessageResolver({ translator: { locale, t: () => undefined } }),
-    );
+    KINDS.dateRange.label(time, value as never, {
+      ...createMessageResolver({ translator: { locale, t: () => undefined } }),
+      source: () => undefined,
+      recall: () => undefined,
+    });
 
   it("shows the preset's label", () => {
     expect(label({ preset: "7d" })).toBe("Last 7 days");

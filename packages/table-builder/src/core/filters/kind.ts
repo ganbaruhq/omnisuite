@@ -1,6 +1,21 @@
 import type { Field } from "@react-querybuilder/core";
 import type { MessageResolver } from "../message.ts";
-import type { FilterFieldBase, FilterOperator } from "./types.ts";
+import type { FilterSourceOf } from "./sources.ts";
+import type { FilterField, FilterFieldBase, FilterOperator } from "./types.ts";
+
+/** A chip's value text, and the tooltip it needs when that text is a bare value. */
+export interface ChipLabel {
+  readonly text: string;
+  readonly tooltip?: string;
+}
+
+/** What a chip's label may read besides its field and value: the text, and the bar's data. */
+export interface LabelContext extends MessageResolver {
+  /** The data the page loads for `field`, or `undefined` when it passed none. */
+  source<F extends FilterField>(field: F): FilterSourceOf<F> | undefined;
+  /** The label remembered for a value picked in the bar, while the bar is mounted. */
+  recall(field: string, value: string): string | undefined;
+}
 
 /**
  * One filter kind's behaviour. Core code reaches a kind only through the registry, so a new kind
@@ -18,8 +33,8 @@ export interface FilterKind<F extends FilterFieldBase, V> {
   sanitize(field: F, raw: unknown): V | undefined;
   /** The value as the `filters` URL object holds it. */
   encode(field: F, value: V): unknown;
-  /** The chip's text for a set value. */
-  label(field: F, value: V, messages: MessageResolver): string;
+  /** The chip's text for a set value, or the text with its tooltip. */
+  label(field: F, value: V, context: LabelContext): string | ChipLabel;
   /** What react-querybuilder's `Field` needs beyond the name, label and operators. */
   queryField?(field: F, messages: MessageResolver): Partial<Field>;
 }

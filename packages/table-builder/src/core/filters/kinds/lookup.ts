@@ -2,6 +2,7 @@ import type { Message } from "../../message.ts";
 import type { FilterKind } from "../kind.ts";
 import type { SourceStatus } from "../sources.ts";
 import type { FilterFieldBase } from "../types.ts";
+import { lookupChipLabel } from "./lookup-label.ts";
 
 /** The kit's lookup defaults: wait this long after typing, and search from this many characters. */
 export const LOOKUP_DEBOUNCE_MS = 300;
@@ -80,5 +81,11 @@ export const lookupKind: FilterKind<LookupField, string> = {
     return field.isValid === undefined || field.isValid(value) ? value : undefined;
   },
   encode: (_field, value) => value,
-  label: (_field, value) => value,
+  label: (field, value, { text, source, recall }) =>
+    lookupChipLabel(
+      source(field)?.selectedLabel(value) ?? { status: "failed" },
+      recall(field.name, value),
+      value,
+      text("table-builder.lookup.labelLoading"),
+    ),
 };
