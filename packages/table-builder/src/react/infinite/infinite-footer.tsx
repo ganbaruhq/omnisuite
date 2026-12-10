@@ -13,12 +13,15 @@ export interface InfiniteFooterProps<Row> {
   readonly skeletonRows?: number;
 }
 
-/** Calls `onRemoved` when the button is taken away while it has focus. */
+/**
+ * The kit button in a box as wide as the list allows. Calls `onRemoved` when the button is taken
+ * away while it has focus.
+ */
 function LoadMoreButton({
   onRemoved,
   ...props
 }: React.ComponentProps<typeof Button> & { readonly onRemoved: () => void }) {
-  const wrapper = React.useRef<HTMLSpanElement>(null);
+  const wrapper = React.useRef<HTMLDivElement>(null);
   const removed = React.useRef(onRemoved);
   removed.current = onRemoved;
   React.useLayoutEffect(() => {
@@ -28,9 +31,9 @@ function LoadMoreButton({
     };
   }, []);
   return (
-    <span ref={wrapper} className="contents">
+    <div ref={wrapper} className="flex w-full max-w-sm flex-col">
       <Button {...props} />
-    </span>
+    </div>
   );
 }
 
@@ -83,7 +86,6 @@ export function InfiniteFooter<Row>({ infinite, skeletonRows = 3 }: InfiniteFoot
       {hasNext || firstFailed || firstRetrying ? (
         <LoadMoreButton
           variant="outline"
-          className="w-full max-w-sm"
           loading={loading === "more" || firstRetrying}
           statusLabels={{ pending: text("table-builder.infinite.loading") }}
           onClick={() => {

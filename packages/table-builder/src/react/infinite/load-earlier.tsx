@@ -20,15 +20,16 @@ export function LoadEarlier<Row>({ infinite }: LoadEarlierProps<Row>) {
   if (!loaded || rows.length === 0 || !hasEarlier) return null;
   return (
     <div data-slot="load-earlier" className="flex flex-col items-center gap-2">
-      <Button
-        variant="outline"
-        className="w-full max-w-sm"
-        loading={loading === "earlier"}
-        statusLabels={{ pending: text("table-builder.infinite.loading") }}
-        onClick={loadEarlier}
-      >
-        {text("table-builder.infinite.loadEarlier")}
-      </Button>
+      <div className="flex w-full max-w-sm flex-col">
+        <Button
+          variant="outline"
+          loading={loading === "earlier"}
+          statusLabels={{ pending: text("table-builder.infinite.loading") }}
+          onClick={loadEarlier}
+        >
+          {text("table-builder.infinite.loadEarlier")}
+        </Button>
+      </div>
       {failed === "earlier" && (
         <Text role="alert" variant="error">
           {text("table-builder.infinite.failed")}

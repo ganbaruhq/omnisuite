@@ -36,34 +36,29 @@ export function DateRangeEditor({ field, value, onChange, onDone }: EditorProps<
   const presetsLabel = text("table-builder.dateRange.presets");
   return (
     <div data-editor-width="fit" className="flex flex-col gap-2 sm:flex-row">
-      <Command
-        ref={presets}
-        label={presetsLabel}
-        tabIndex={-1}
-        defaultValue={preset ?? ""}
-        loop
-        // The kit's command fills its box; beside the calendar it keeps to the presets' width.
-        className="sm:w-40"
-      >
-        <CommandList label={presetsLabel}>
-          <CommandGroup>
-            {field.presets.map(({ id, label }) => (
-              <CommandItem
-                key={id}
-                value={id}
-                data-checked={id === preset}
-                aria-checked={id === preset}
-                onSelect={() => {
-                  onChange({ preset: id });
-                  onDone();
-                }}
-              >
-                {message(label)}
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
-      </Command>
+      {/* The kit's command fills its box; beside the calendar the box keeps to the presets' width. */}
+      <div className="sm:w-40">
+        <Command ref={presets} label={presetsLabel} tabIndex={-1} defaultValue={preset ?? ""} loop>
+          <CommandList label={presetsLabel}>
+            <CommandGroup>
+              {field.presets.map(({ id, label }) => (
+                <CommandItem
+                  key={id}
+                  value={id}
+                  data-checked={id === preset}
+                  aria-checked={id === preset}
+                  onSelect={() => {
+                    onChange({ preset: id });
+                    onDone();
+                  }}
+                >
+                  {message(label)}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </div>
       <Calendar
         aria-label={text("table-builder.dateRange.calendar")}
         mode="range"

@@ -29,10 +29,13 @@ export function HeaderCell<Row extends RowData>({
   const Arrow = desc ? IconArrowDown : IconArrowUp;
   return (
     <TableHead aria-sort={desc === undefined ? undefined : desc ? "descending" : "ascending"}>
-      <Button variant="ghost" size="sm" className="-ml-2" onClick={() => sort.toggle(id)}>
-        {content}
-        {desc !== undefined && <Arrow data-icon="inline-end" aria-hidden="true" />}
-      </Button>
+      {/* Pulls the button's padding back, so its text lines up with the column's cells. */}
+      <span className="-ml-2 inline-flex">
+        <Button variant="ghost" size="sm" onClick={() => sort.toggle(id)}>
+          {content}
+          {desc !== undefined && <Arrow data-icon="inline-end" aria-hidden="true" />}
+        </Button>
+      </span>
     </TableHead>
   );
 }

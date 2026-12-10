@@ -50,9 +50,11 @@ export function FilterChipBar({
   return (
     <FilterSourcesProvider sources={sources}>
       <LabelMemoryProvider>
-        <ButtonGroup
+        {/* The chips are button groups of their own; the bar wraps them as the width runs out. */}
+        <div
+          role="group"
           aria-label={ariaLabel ?? text("table-builder.filter.bar")}
-          className="flex-wrap"
+          className="flex flex-wrap items-stretch gap-1.5"
         >
           {shown.map((field) => (
             <FilterChip
@@ -70,7 +72,7 @@ export function FilterChipBar({
               </Button>
             </ButtonGroup>
           ) : null}
-        </ButtonGroup>
+        </div>
       </LabelMemoryProvider>
     </FilterSourcesProvider>
   );
