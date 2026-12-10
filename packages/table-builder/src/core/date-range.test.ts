@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { defineTable } from "./config.ts";
 import { resolveDateRange } from "./date-range.ts";
+import { matchers } from "./match.ts";
 
 const table = defineTable({
   columns: [],
@@ -79,6 +80,14 @@ describe("resolveDateRange: custom ranges", () => {
       from: new Date("2026-09-06T04:00:00.000Z"),
       to: new Date("2026-09-07T02:59:59.999Z"),
     });
+  });
+
+  it("plugs into the between matcher, both days whole", () => {
+    const range = resolveDateRange({ from: "2026-12-01", to: "2026-12-05" }, time, now, "UTC");
+    expect(matchers.between("2026-12-01T00:00:00.000Z", range)).toBe(true);
+    expect(matchers.between("2026-12-05T23:59:59.999Z", range)).toBe(true);
+    expect(matchers.between("2026-11-30T23:59:59.999Z", range)).toBe(false);
+    expect(matchers.between("2026-12-06T00:00:00.000Z", range)).toBe(false);
   });
 
   it("falls back to the field's default for a value it can't use", () => {
