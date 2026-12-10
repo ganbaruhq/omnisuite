@@ -1,4 +1,5 @@
 import type { FilterKind } from "./kind.ts";
+import { dateRangeKind } from "./kinds/date-range.ts";
 import { lookupKind } from "./kinds/lookup.ts";
 import { optionsKind } from "./kinds/options.ts";
 import { textKind } from "./kinds/text.ts";
@@ -8,6 +9,7 @@ import type { FilterField, FilterKindMap, FilterKindName, FilterValueOf } from "
 export const KINDS: {
   readonly [K in FilterKindName]: FilterKind<FilterKindMap[K], FilterValueOf<FilterKindMap[K]>>;
 } = {
+  dateRange: dateRangeKind,
   lookup: lookupKind,
   options: optionsKind,
   text: textKind,

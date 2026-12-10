@@ -7,6 +7,7 @@ export * from "./data-table/use-screen.ts";
 export * from "./provider.tsx";
 export * from "./query-builder.tsx";
 export type * from "./state/filter-slice.ts";
+export type * from "./state/match-slice.ts";
 export type * from "./state/paging-slice.ts";
 export type * from "./state/sort-slice.ts";
 export type { TableLocation, TableStoreOptions } from "./state/store.ts";

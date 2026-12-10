@@ -1,0 +1,5 @@
+---
+"@omnisuite/table-builder": minor
+---
+
+Add the `dateRange` filter kind. A field declares `presets` (`{id, label, hours}`, each counting back from now), a `default` preset id and an optional `max: "today"`, which keeps later days out of the picker only. Its value is `{preset}` or `{from, to}` as `YYYY-MM-DD` days in the viewer's time zone, both inclusive; a bad, unknown or reversed value falls back to the default. In the URL's `filters` object a preset is its id (`"7d"`) and a custom range is `{"from":…,"to":…}`, never instants, and the default is left out. `@omnisuite/table-builder/core` adds `resolveDateRange(value, field, now, timeZone)`, which an adapter calls when it builds a request: a preset gives only `from = now − hours`, so it keeps rolling, and a custom range gives the local start of `from` and the last millisecond of `to` in `timeZone`, keeping whole days across DST changes. In `FilterChipBar` the field's chip always shows, with no ×, and opens its presets beside a two-month calendar; a custom range's chip shows its days formatted in the translator's `locale`. The editor's text is under `table-builder.dateRange.*`.
