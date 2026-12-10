@@ -59,6 +59,14 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 // Drag-to-resize bounds (px), matching Kumo's resizable sidebar.
 const SIDEBAR_MIN_WIDTH_PX = 200;
 const SIDEBAR_MAX_WIDTH_PX = 320;
+/**
+ * Dragging inward holds the sidebar at its min width; it collapses only once the
+ * pointer is this close to the sidebar's outer edge (the screen edge), and a
+ * collapsed drag re-opens once the pointer is back past the larger mark. The
+ * gap between the two keeps a pointer resting near the edge from flickering.
+ */
+const SIDEBAR_DRAG_COLLAPSE_PX = 48;
+const SIDEBAR_DRAG_REOPEN_PX = 72;
 const SIDEBAR_RESIZE_KEYBOARD_STEP_PX = 10;
 /** Pointer travel before a press on the rail counts as a drag instead of a click. */
 const SIDEBAR_DRAG_THRESHOLD_PX = 3;
@@ -90,11 +98,14 @@ function isFocusVisible(target: EventTarget | null): boolean {
 type SidebarHoverContextValue = {
   expandOnHover: boolean;
   hoverExpanded: boolean;
+  /** Collapsing leaves an icon rail (`collapsible="icon"`), so items go icon-only with tooltips and flyouts. */
+  iconRail: boolean;
 };
 
 const SidebarHoverContext = React.createContext<SidebarHoverContextValue>({
   expandOnHover: false,
   hoverExpanded: false,
+  iconRail: true,
 });
 
 type SidebarContextProps = {
@@ -124,6 +135,7 @@ function useSidebar() {
 
 function SidebarProvider({
   defaultOpen = true,
+  defaultWidth = sidebarDefaultWidthPx,
   open: openProp,
   onOpenChange: setOpenProp,
   className,
@@ -132,6 +144,8 @@ function SidebarProvider({
   ...props
 }: React.ComponentProps<"div"> & {
   defaultOpen?: boolean;
+  /** The desktop sidebar's starting width (px), before any drag; kept within the drag bounds. */
+  defaultWidth?: number;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -179,7 +193,9 @@ function SidebarProvider({
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed";
 
-  const [width, setWidthState] = React.useState(sidebarDefaultWidthPx);
+  const [width, setWidthState] = React.useState(() =>
+    Math.round(Math.min(Math.max(defaultWidth, SIDEBAR_MIN_WIDTH_PX), SIDEBAR_MAX_WIDTH_PX)),
+  );
   const [isResizing, setIsResizing] = React.useState(false);
   const setWidth = React.useCallback((next: number) => {
     setWidthState(Math.round(Math.min(Math.max(next, SIDEBAR_MIN_WIDTH_PX), SIDEBAR_MAX_WIDTH_PX)));
@@ -354,8 +370,8 @@ function Sidebar({
   }, [hoverExpanded, hasOpenPopup, scheduleHoverCollapse]);
 
   const hoverContext = React.useMemo(
-    () => ({ expandOnHover: canExpandOnHover, hoverExpanded }),
-    [canExpandOnHover, hoverExpanded],
+    () => ({ expandOnHover: canExpandOnHover, hoverExpanded, iconRail: collapsible === "icon" }),
+    [canExpandOnHover, hoverExpanded, collapsible],
   );
 
   if (collapsible === "none") {
@@ -602,8 +618,9 @@ function SidebarTrigger({
 
 /**
  * Edge handle. Click toggles the sidebar; drag resizes it (Kumo behaviour):
- * - expanded, drag inward past the min width → collapses to icons
- * - collapsed, drag outward past the min width → expands and keeps tracking
+ * - expanded, drag inward: stops at the min width, then collapses once the pointer
+ *   is near the screen edge
+ * - collapsed, drag outward away from the edge → expands and keeps tracking
  * Arrow keys resize by 10px, Home collapses, End expands to the max width.
  */
 function SidebarRail({
@@ -656,18 +673,19 @@ function SidebarRail({
       }
       const next = startWidth + delta;
       if (collapsed) {
-        if (next >= SIDEBAR_MIN_WIDTH_PX) {
+        if (next >= SIDEBAR_DRAG_REOPEN_PX) {
           collapsed = false;
           setOpen(true);
           setWidth(next);
         }
         return;
       }
-      if (next < SIDEBAR_MIN_WIDTH_PX) {
+      if (next < SIDEBAR_DRAG_COLLAPSE_PX) {
         collapsed = true;
         setOpen(false);
         return;
       }
+      // Between the edge mark and the min width, setWidth holds it at the min width.
       setWidth(next);
     };
 
@@ -900,8 +918,9 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
-  const { expandOnHover } = React.useContext(SidebarHoverContext);
-  const showTooltip = Boolean(tooltip) && state === "collapsed" && !isMobile && !expandOnHover;
+  const { expandOnHover, iconRail } = React.useContext(SidebarHoverContext);
+  const showTooltip =
+    Boolean(tooltip) && iconRail && state === "collapsed" && !isMobile && !expandOnHover;
   const comp = renderElement(
     "button",
     mergeProps(
@@ -1134,11 +1153,12 @@ function SidebarMenuCollapsible({
   children?: React.ReactNode;
 }) {
   const { state, isMobile } = useSidebar();
-  const { expandOnHover, hoverExpanded } = React.useContext(SidebarHoverContext);
+  const { expandOnHover, hoverExpanded, iconRail } = React.useContext(SidebarHoverContext);
   // The mobile sidebar is a sheet that always shows labels, whatever `state` says.
   // When `expandOnHover` is enabled, hovering expands the whole sidebar instead of a flyout.
-  const iconOnly = state === "collapsed" && !isMobile && !expandOnHover;
-  const highlightTrigger = state === "collapsed" && !isMobile && !hoverExpanded;
+  // An off-canvas sidebar keeps its full layout while hidden (and while shown over the page).
+  const iconOnly = iconRail && state === "collapsed" && !isMobile && !expandOnHover;
+  const highlightTrigger = iconRail && state === "collapsed" && !isMobile && !hoverExpanded;
   // Owned here so the fold survives a trip to icon mode and back.
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const [flyoutOpen, setFlyoutOpen] = React.useState(false);

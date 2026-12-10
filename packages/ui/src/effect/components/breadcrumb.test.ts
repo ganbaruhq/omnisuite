@@ -42,7 +42,7 @@ describe("Effect breadcrumb", () => {
     expect(html).toMatch(/<a[^>]*data-slot="breadcrumb-link"/);
     expect(html).toContain("tabler-icon-chevron-right");
     expect(html).toContain("tabler-icon-dots");
-    expect(html).toContain("font-normal");
+    expect(html).toContain("font-medium");
     expect(html).toContain("p-9");
     expect(html).not.toMatch(/class="[^"]*\bp-6\b/);
   });

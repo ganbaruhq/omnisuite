@@ -107,14 +107,14 @@ it("omits SidebarFooter when it has no children", () => {
 });
 
 it("only mounts SidebarMenuButton tooltips while the sidebar is collapsed", () => {
-  const renderButton = (defaultOpen: boolean) =>
+  const renderButton = (defaultOpen: boolean, collapsible: "icon" | "offcanvas" = "icon") =>
     renderToStaticMarkup(
       e(
         SidebarProvider,
         { defaultOpen },
         e(
           Sidebar,
-          null,
+          { collapsible },
           e(
             SidebarContent,
             null,
@@ -134,6 +134,9 @@ it("only mounts SidebarMenuButton tooltips while the sidebar is collapsed", () =
 
   const collapsed = renderButton(false);
   expect(collapsed).toContain('role="tooltip"');
+
+  // An off-canvas sidebar keeps its labels while hidden, so it needs no tooltips.
+  expect(renderButton(false, "offcanvas")).not.toContain('data-slot="tooltip-trigger"');
 
   const hoverExpand = renderToStaticMarkup(
     e(
