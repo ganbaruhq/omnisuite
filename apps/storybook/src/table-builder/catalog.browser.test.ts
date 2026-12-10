@@ -39,3 +39,9 @@ it("the columns menu shows saved and unsaved choices", () => {
   expect(module?.default.title).toBe("Table Builder/Columns");
   if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
 });
+
+it("the browser filter shows a browser-filtered table and a mixed one", () => {
+  const module = tableBuilder["./browser-filter.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Browser Filter");
+  if (module) expect(stories(module)).toEqual(["Browser", "Mixed"]);
+});

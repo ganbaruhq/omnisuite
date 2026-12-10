@@ -3,32 +3,38 @@ import type { TableConfig } from "../../core/config.ts";
 import { toTableRequest, type TableRequest } from "../../core/request.ts";
 import type { TableState } from "../../core/state.ts";
 import { useFilterSlice, type FilterSlice } from "./filter-slice.ts";
+import { useMatchSlice, type MatchOptions, type MatchSlice } from "./match-slice.ts";
 import { usePagingSlice, type PagingSlice } from "./paging-slice.ts";
 import { useSortSlice, type SortSlice } from "./sort-slice.ts";
 import { useTableStore, type TableLocation, type TableStoreOptions } from "./store.ts";
 
-export interface TableStateResult<C extends TableConfig> {
+export interface TableStateOptions<C extends TableConfig, Row = unknown>
+  extends TableStoreOptions, MatchOptions<C, Row> {}
+
+export interface TableStateResult<C extends TableConfig, Row = unknown> {
   readonly state: TableState<C>;
   /** What the page's adapter turns into its API call. A new object only when the state changes. */
   readonly request: TableRequest<C>;
   readonly filters: FilterSlice<C>;
   readonly sort: SortSlice;
   readonly paging: PagingSlice;
+  readonly match: MatchSlice<Row>;
 }
 
 /**
  * A table's state, kept in the page's URL. Changes apply at once; filter changes replace the
  * history entry and go back to the first page, and typed text reaches the URL after a debounce.
  */
-export function useTableState<const C extends TableConfig>(
+export function useTableState<const C extends TableConfig, Row = unknown>(
   config: C,
   location: TableLocation,
-  options?: TableStoreOptions,
-): TableStateResult<C> {
+  options?: TableStateOptions<C, Row>,
+): TableStateResult<C, Row> {
   const store = useTableStore(config, location, options);
   const filters = useFilterSlice(store);
   const sort = useSortSlice(store);
   const paging = usePagingSlice(store);
   const request = React.useMemo(() => toTableRequest(store.state, new Date()), [store.state]);
-  return { state: store.state, request, filters, sort, paging };
+  const match = useMatchSlice(store, request, options?.adapter);
+  return { state: store.state, request, filters, sort, paging, match };
 }
