@@ -2,10 +2,11 @@
 
 Shared packages published to npm under the `@omnisuite` scope.
 
-| Package                    | What it is                                                        |
-| -------------------------- | ----------------------------------------------------------------- |
-| `@omnisuite/ui`            | shadcn-based React components and theme (UI SDK, Tabler icons).   |
-| `@omnisuite/calendar-core` | Headless calendar and resource timeline model (Effect, Temporal). |
+| Package                    | What it is                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `@omnisuite/ui`            | shadcn-based React components and theme (UI SDK, Tabler icons).                           |
+| `@omnisuite/calendar-core` | Headless calendar and resource timeline model (Effect, Temporal).                         |
+| `@omnisuite/table-builder` | Data table and filters on react-querybuilder's model: `/core` without React, `/react` UI. |
 
 `packages/` holds these published packages and two private workspace packages, which are never
 published (`"private": true`):
@@ -59,5 +60,13 @@ the same file; available rules: https://github.com/shadcn-ui/lint#rules.
 - Inside a workspace, the package resolves to TypeScript source in `src/`.
 - When published, it resolves to the built `dist/`.
 - Import `@omnisuite/ui/globals.css` once. It declares `@source` for its own components.
+
+## Consuming `@omnisuite/table-builder`
+
+- `@omnisuite/table-builder/core` has no React code; it imports only react-querybuilder's React-free
+  subpaths (such as `react-querybuilder/formatQuery`), so filter adapters and URL parsing can use it alone.
+- `@omnisuite/table-builder/react` holds the UI, built from `@omnisuite/ui` components, including `QueryBuilder`.
+- Import `@omnisuite/table-builder/styles.css` once, after `@omnisuite/ui/globals.css`. It declares `@source`
+  for its own components.
 
 The React components use Vercel UI SDK. See [the migration guide](docs/react-ui-sdk.md) for API changes from Base UI.

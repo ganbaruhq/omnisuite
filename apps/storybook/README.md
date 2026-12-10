@@ -13,11 +13,11 @@ pnpm --filter @omnisuite/storybook test:browser
 
 Development runs at http://localhost:6006. Static output is written to `apps/storybook/dist`.
 
-Stories are grouped as `React/Components`, `React/Form`, `Effect/Components` and `Effect/Form`. Use the theme toolbar to switch any story between light and dark. Resize the preview to check the responsive drawer and sidebar.
+Stories are grouped as `React/Components`, `React/Form`, `Effect/Components` and `Effect/Form`, plus `Table Builder` for `@omnisuite/table-builder`. Use the theme toolbar to switch any story between light and dark. Resize the preview to check the responsive drawer and sidebar.
 
-Add React stories under `src/react/*.stories.tsx` and import components through `@omnisuite/ui/components/*`; do not duplicate their implementation here. Effect stories go under `src/effect`, described below.
+Add React stories under `src/react/*.stories.tsx` and import components through `@omnisuite/ui/components/*`; do not duplicate their implementation here. Effect stories go under `src/effect`, described below. `@omnisuite/table-builder` stories go under `src/table-builder`, import `@omnisuite/table-builder/react`, and are titled `Table Builder/*`; that folder's `catalog.browser.test.ts` checks their titles and the Query builder's modes.
 
-The component catalog has **39 paired components** (25 under Components, 14 under Form), with matching story names and content in both renderers. `catalog.browser.test.ts` checks the pairing, title groups, inherited mount plays, and absence of theme overrides. React-only Command, Fancy button, Native select, Query builder, Text morph and Empty illustration stay under `React/Components`; the unpaired `React/Form/Form` and `React/Form/New collection` stay under `React/Form`. The former mixed Button/Group/Fancy, Input/Multiline, and Overlays examples have dedicated component files.
+The component catalog has **39 paired components** (25 under Components, 14 under Form), with matching story names and content in both renderers. `catalog.browser.test.ts` checks the pairing, title groups, inherited mount plays, and absence of theme overrides. React-only Command, Fancy button, Native select, Text morph and Empty illustration stay under `React/Components`; the unpaired `React/Form/Form` and `React/Form/New collection` stay under `React/Form`. The former mixed Button/Group/Fancy, Input/Multiline, and Overlays examples have dedicated component files.
 
 Autodocs follows the theme toolbar too. Open overlays use iframe previews so dialogs, sheets and popovers cannot cover the docs page.
 

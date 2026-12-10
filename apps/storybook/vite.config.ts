@@ -42,7 +42,7 @@ export default defineConfig({
       "@tabler/icons-react",
       "@omnisuite/ui > cmdk",
       "@omnisuite/ui > input-otp",
-      "@omnisuite/ui > react-querybuilder",
+      "@omnisuite/table-builder > react-querybuilder",
       "@storybook/addon-docs/blocks",
       "storybook/theming",
       "@effect/ui",

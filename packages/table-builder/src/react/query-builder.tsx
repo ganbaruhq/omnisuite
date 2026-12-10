@@ -23,10 +23,7 @@ import {
 } from "@omnisuite/ui/components/command";
 import { Field as FormField, FieldTitle } from "@omnisuite/ui/components/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@omnisuite/ui/components/popover";
-import {
-  QueryBuilderShadcn,
-  type ShadcnValueSelectorProps,
-} from "@omnisuite/ui/components/query-builder/index";
+import { QueryBuilderShadcn, type ShadcnValueSelectorProps } from "./query-builder/index.tsx";
 import { ToggleGroup, ToggleGroupItem } from "@omnisuite/ui/components/toggle-group";
 
 export type QueryBuilderMode = "plain" | "advanced" | "command";
@@ -232,10 +229,6 @@ function getDefaultOperator(field: Field): string {
   return firstOperator?.name ?? firstOperator?.value ?? "=";
 }
 
-export {
-  QueryBuilderShadcn,
-  shadcnControlElements,
-} from "@omnisuite/ui/components/query-builder/index";
-export { formatQuery } from "react-querybuilder";
+export { QueryBuilderShadcn, shadcnControlElements } from "./query-builder/index.tsx";
 export type { Field, RuleGroupType, RuleType } from "react-querybuilder";
 export type { ShadcnValueSelectorProps };

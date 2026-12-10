@@ -1,0 +1,21 @@
+/* Import once, after `@omnisuite/ui/globals.css`, whose theme tokens these rules use. */
+@import "react-querybuilder/dist/query-builder.css";
+
+@source "./**/*.{js,ts,tsx}";
+
+@layer components {
+  [data-slot="query-builder"] .queryBuilder {
+    --rqb-spacing: calc(var(--spacing) * 2);
+    --rqb-background-color: color-mix(in oklab, var(--muted) 45%, transparent);
+    --rqb-border-color: var(--border);
+    --rqb-border-radius: var(--radius-lg);
+    --rqb-branch-color: var(--border);
+    min-width: 0;
+    color: var(--foreground);
+  }
+
+  [data-slot="query-builder"] .ruleGroup,
+  [data-slot="query-builder"] .rule {
+    min-width: 0;
+  }
+}
