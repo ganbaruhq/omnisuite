@@ -93,7 +93,11 @@ function MembersPager({
             </EmptyHeader>
           </Empty>
         }
-        footer={<Pager {...table.paging.pages.pagerProps(loaded.result)} loading={loading} />}
+        footer={
+          table.paging.pages && (
+            <Pager {...table.paging.pages.pagerProps(loaded.result)} loading={loading} />
+          )
+        }
       />
       <AddressBar url={url} />
     </div>

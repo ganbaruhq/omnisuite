@@ -4,12 +4,19 @@ import { toTableRequest, type TableRequest } from "../../core/request.ts";
 import type { TableState } from "../../core/state.ts";
 import { useFilterSlice, type FilterSlice } from "./filter-slice.ts";
 import { useMatchSlice, type MatchOptions, type MatchSlice } from "./match-slice.ts";
+import type { InfiniteLoad } from "./paging/infinite.ts";
 import { usePagingSlice, type PagingSlice } from "./paging-slice.ts";
 import { useSortSlice, type SortSlice } from "./sort-slice.ts";
 import { useTableStore, type TableLocation, type TableStoreOptions } from "./store.ts";
 
 export interface TableStateOptions<C extends TableConfig, Row = unknown>
-  extends TableStoreOptions, MatchOptions<C, Row> {}
+  extends TableStoreOptions, MatchOptions<C, Row> {
+  /**
+   * Fetches one batch in infinite mode (the default); `paging.infinite` then keeps every loaded
+   * batch. Without it, the page fetches `request` itself.
+   */
+  readonly load?: InfiniteLoad<C, Row>;
+}
 
 export interface TableStateResult<C extends TableConfig, Row = unknown> {
   readonly state: TableState<C>;
@@ -17,7 +24,7 @@ export interface TableStateResult<C extends TableConfig, Row = unknown> {
   readonly request: TableRequest<C>;
   readonly filters: FilterSlice<C>;
   readonly sort: SortSlice;
-  readonly paging: PagingSlice;
+  readonly paging: PagingSlice<Row>;
   readonly match: MatchSlice<Row>;
 }
 
@@ -33,7 +40,7 @@ export function useTableState<const C extends TableConfig, Row = unknown>(
   const store = useTableStore(config, location, options);
   const filters = useFilterSlice(store);
   const sort = useSortSlice(store);
-  const paging = usePagingSlice(store);
+  const paging = usePagingSlice(store, options?.load);
   const request = React.useMemo(() => toTableRequest(store.state, new Date()), [store.state]);
   const match = useMatchSlice(store, request, options?.adapter);
   return { state: store.state, request, filters, sort, paging, match };

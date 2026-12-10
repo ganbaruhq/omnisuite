@@ -81,3 +81,17 @@ it("the browser filter shows a browser-filtered table and a mixed one", () => {
   expect(module?.default.title).toBe("Table Builder/Browser Filter");
   if (module) expect(stories(module)).toEqual(["Browser", "Mixed"]);
 });
+
+it("infinite scroll shows both API kinds, from page 1 and from a mid-list link", () => {
+  const module = tableBuilder["./infinite.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Infinite Scroll");
+  if (module) {
+    expect(stories(module)).toEqual([
+      "Cursor",
+      "CursorFromLink",
+      "PageSize",
+      "PageSizeFromLink",
+      "Vietnamese",
+    ]);
+  }
+});
