@@ -3,7 +3,7 @@ import { defineTable } from "../config.ts";
 import { sanitizeFilters, sanitizeValue } from "./sanitize.ts";
 
 const table = defineTable({
-  columns: [{ id: "name" }],
+  columns: [{ id: "name", label: "Name", cell: (row: { name: string }) => row.name }],
   filters: [
     { kind: "text", name: "topic", label: "Topic" },
     { kind: "text", name: "context", label: "Context", operator: "eq", default: "all" },

@@ -1,3 +1,11 @@
+export * from "./chip-bar/chip-bar.tsx";
+export type * from "./chip-bar/editors/types.ts";
 export * from "./data-table/data-table.tsx";
 export * from "./data-table/use-screen.ts";
+export * from "./provider.tsx";
 export * from "./query-builder.tsx";
+export type * from "./state/filter-slice.ts";
+export type * from "./state/paging-slice.ts";
+export type * from "./state/sort-slice.ts";
+export type { TableLocation, TableStoreOptions } from "./state/store.ts";
+export * from "./state/use-table-state.ts";

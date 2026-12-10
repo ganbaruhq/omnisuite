@@ -1,0 +1,34 @@
+import * as React from "react";
+import type { TableConfig } from "../../core/config.ts";
+import { toTableRequest, type TableRequest } from "../../core/request.ts";
+import type { TableState } from "../../core/state.ts";
+import { useFilterSlice, type FilterSlice } from "./filter-slice.ts";
+import { usePagingSlice, type PagingSlice } from "./paging-slice.ts";
+import { useSortSlice, type SortSlice } from "./sort-slice.ts";
+import { useTableStore, type TableLocation, type TableStoreOptions } from "./store.ts";
+
+export interface TableStateResult<C extends TableConfig> {
+  readonly state: TableState<C>;
+  /** What the page's adapter turns into its API call. A new object only when the state changes. */
+  readonly request: TableRequest<C>;
+  readonly filters: FilterSlice<C>;
+  readonly sort: SortSlice;
+  readonly paging: PagingSlice;
+}
+
+/**
+ * A table's state, kept in the page's URL. Changes apply at once; filter changes replace the
+ * history entry and go back to the first page, and typed text reaches the URL after a debounce.
+ */
+export function useTableState<const C extends TableConfig>(
+  config: C,
+  location: TableLocation,
+  options?: TableStoreOptions,
+): TableStateResult<C> {
+  const store = useTableStore(config, location, options);
+  const filters = useFilterSlice(store);
+  const sort = useSortSlice(store);
+  const paging = usePagingSlice(store);
+  const request = React.useMemo(() => toTableRequest(store.state, new Date()), [store.state]);
+  return { state: store.state, request, filters, sort, paging };
+}

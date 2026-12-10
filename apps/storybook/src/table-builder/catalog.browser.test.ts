@@ -27,3 +27,9 @@ it("the data table shows its rows, loading and both kinds of empty", () => {
   expect(module?.default.title).toBe("Table Builder/Data Table");
   if (module) expect(stories(module)).toEqual(["Default", "Empty", "Loading", "NoMatches"]);
 });
+
+it("the filter chip bar shows its URL round trip and a translation", () => {
+  const module = tableBuilder["./chip-bar.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Filter Chip Bar");
+  if (module) expect(stories(module)).toEqual(["Default", "FromLink", "Vietnamese"]);
+});

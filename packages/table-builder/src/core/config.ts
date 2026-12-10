@@ -1,13 +1,6 @@
+import type { ColumnDef } from "./columns.ts";
 import type { FilterField } from "./filters/types.ts";
 import type { PageBy, PagingMode } from "./paging.ts";
-
-/**
- * The least a column declares, as far as the config needs. The full column declaration (header,
- * cell, screen width) is the DataTable's.
- */
-export interface TableColumn {
-  readonly id: string;
-}
 
 /** One sort key. `sort` is a list so that multi-sort can come later; the UI writes one key. */
 export interface SortKey {
@@ -19,7 +12,8 @@ export interface SortKey {
 export interface TableConfig {
   /** Names the table where a page has more than one; the route's pathname otherwise. */
   readonly tableId?: string;
-  readonly columns: readonly TableColumn[];
+  /** Any row type: a column's `cell` takes the page's own rows. */
+  readonly columns: readonly ColumnDef<never>[];
   /** The filterable fields, in chip order. A field need not be a column. */
   readonly filters?: readonly FilterField[];
   /** The order while the viewer has picked none. It may name sortable columns only. */
