@@ -15,6 +15,7 @@ import type { PageInput } from "../../../core/paging.ts";
 import { toTableRequest, type TableRequest } from "../../../core/request.ts";
 import type { TableState } from "../../../core/state.ts";
 import { showEarlier } from "../../../core/transitions/infinite.ts";
+import type { MatchSlice } from "../match-slice.ts";
 import type { TableStore } from "../store.ts";
 
 /**
@@ -28,7 +29,7 @@ export type InfiniteLoad<C extends TableConfig, Row> = (
 
 /** Every batch an infinite table has loaded, and the ways to load more. */
 export interface InfiniteSlice<Row> {
-  /** Every loaded row, in order. */
+  /** Every loaded row that passes the adapter's `match`, in order. */
   readonly rows: readonly Row[];
   /** A page/size API's row count; a cursor API has none. */
   readonly total: number | undefined;
@@ -54,12 +55,14 @@ const pageKey = (page: PageInput) => JSON.stringify(page);
 
 /**
  * Infinite mode: keeps every loaded batch and appends the next one. The URL's page is the first
- * loaded page; a new filter set, sort or URL page (a link, Back) starts a new list there.
- * Without `load`, it does nothing and returns `undefined`.
+ * loaded page; a new filter set, sort or URL page (a link, Back) starts a new list there. Its rows
+ * go through `match`, so a server table and a browser-filtered one share this path. Without
+ * `load`, it does nothing and returns `undefined`.
  */
 export function useInfiniteSlice<C extends TableConfig, Row>(
   store: TableStore<C>,
   load: InfiniteLoad<C, Row> | undefined,
+  match: MatchSlice<Row>,
 ): InfiniteSlice<Row> | undefined {
   const { state, apply } = store;
   const ids = React.useRef(0);
@@ -123,7 +126,7 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
     () =>
       enabled
         ? {
-            rows: list.rows,
+            rows: match.rows(list.rows),
             total: list.total,
             loaded: list.loaded,
             hasNext: list.hasNext,
@@ -133,6 +136,6 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
             ...actions,
           }
         : undefined,
-    [enabled, list, actions],
+    [enabled, list, actions, match],
   );
 }

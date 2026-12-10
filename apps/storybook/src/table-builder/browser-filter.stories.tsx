@@ -12,7 +12,9 @@ import {
   DataTable,
   FilterChipBar,
   useTableState,
+  type ChipBarFilters,
   type DataTableColumn,
+  type InfiniteSlice,
 } from "@omnisuite/table-builder/react";
 
 import { AddressBar, useFakeUrl } from "./fake-url";
@@ -85,18 +87,41 @@ const listMembers = ({ status_in }: MemberListParams): readonly Member[] =>
 
 const empty = <Text variant="secondary">No members match these filters.</Text>;
 
+/** Loads every member at once, as a small list's API would. */
+const loadAll = async () => ({ rows: MEMBERS, total: MEMBERS.length });
+
+/** The fake API behind the mixed table: the server field goes in its params. */
+const loadMixed = async (request: TableRequest<typeof mixed>) => {
+  const rows = listMembers(memberListParams(request));
+  return { rows, total: rows.length };
+};
+
+/** An infinite table: `paging.infinite.rows` are the loaded rows the adapter's `match` keeps. */
+function MembersTable({
+  filters,
+  infinite,
+}: {
+  readonly filters: ChipBarFilters;
+  readonly infinite: InfiniteSlice<Member> | undefined;
+}) {
+  return (
+    <DataTable
+      aria-label="Members"
+      columns={columns}
+      rows={infinite?.rows ?? []}
+      loading={infinite?.loading !== undefined}
+      empty={empty}
+      toolbar={<FilterChipBar filters={filters} aria-label="Filter members" />}
+    />
+  );
+}
+
 function BrowserMembers() {
   const url = useFakeUrl();
-  const table = useTableState(members, url, { adapter: browserAdapter });
+  const table = useTableState(members, url, { adapter: browserAdapter, load: loadAll });
   return (
     <div className="flex flex-col gap-4">
-      <DataTable
-        aria-label="Members"
-        columns={columns}
-        rows={table.match.rows(MEMBERS)}
-        empty={empty}
-        toolbar={<FilterChipBar filters={table.filters} aria-label="Filter members" />}
-      />
+      <MembersTable filters={table.filters} infinite={table.paging.infinite} />
       <AddressBar url={url} />
     </div>
   );
@@ -104,18 +129,11 @@ function BrowserMembers() {
 
 function MixedMembers() {
   const url = useFakeUrl();
-  const table = useTableState(mixed, url, { adapter: mixedAdapter });
+  const table = useTableState(mixed, url, { adapter: mixedAdapter, load: loadMixed });
   const params = React.useMemo(() => memberListParams(table.request), [table.request]);
-  const loaded = React.useMemo(() => listMembers(params), [params]);
   return (
     <div className="flex flex-col gap-4">
-      <DataTable
-        aria-label="Members"
-        columns={columns}
-        rows={table.match.rows(loaded)}
-        empty={empty}
-        toolbar={<FilterChipBar filters={table.filters} aria-label="Filter members" />}
-      />
+      <MembersTable filters={table.filters} infinite={table.paging.infinite} />
       <AddressBar url={url} />
       <pre
         aria-label="Request"
@@ -127,8 +145,8 @@ function MixedMembers() {
   );
 }
 
-/** Rows loaded once and filtered in the browser: each chip narrows them at once. */
+/** Every field is filtered in the browser: the state hook applies `match` to the loaded rows. */
 export const Browser: Story = { render: () => <BrowserMembers /> };
 
-/** Status is sent to the API (see the request); the name is matched in the loaded rows. */
+/** Status is sent to the API (see the request); the hook matches the name in the loaded rows. */
 export const Mixed: Story = { render: () => <MixedMembers /> };

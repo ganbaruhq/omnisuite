@@ -13,7 +13,8 @@ export interface TableStateOptions<C extends TableConfig, Row = unknown>
   extends TableStoreOptions, MatchOptions<C, Row> {
   /**
    * Fetches one batch in infinite mode (the default); `paging.infinite` then keeps every loaded
-   * batch. Without it, the page fetches `request` itself.
+   * batch, its rows passed through the adapter's `match`. Without it, the page fetches `request`
+   * itself and filters its rows with `match.rows`.
    */
   readonly load?: InfiniteLoad<C, Row>;
 }
@@ -40,8 +41,8 @@ export function useTableState<const C extends TableConfig, Row = unknown>(
   const store = useTableStore(config, location, options);
   const filters = useFilterSlice(store);
   const sort = useSortSlice(store);
-  const paging = usePagingSlice(store, options?.load);
   const request = React.useMemo(() => toTableRequest(store.state, new Date()), [store.state]);
   const match = useMatchSlice(store, request, options?.adapter);
+  const paging = usePagingSlice(store, options?.load, match);
   return { state: store.state, request, filters, sort, paging, match };
 }
