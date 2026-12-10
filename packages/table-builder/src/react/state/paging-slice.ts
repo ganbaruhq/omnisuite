@@ -1,14 +1,22 @@
 import type { TableConfig } from "../../core/config.ts";
 import { resolvePaging, type PageInput, type ResolvedPaging } from "../../core/paging.ts";
+import { useInfiniteSlice, type InfiniteLoad, type InfiniteSlice } from "./paging/infinite.ts";
 import type { TableStore } from "./store.ts";
 
-/** The page the table asks for. Read-only until the pager and infinite loading land. */
-export interface PagingSlice {
+/** The page the table asks for, and the mode's own state. */
+export interface PagingSlice<Row = unknown> {
   readonly paging: ResolvedPaging;
   readonly page: PageInput;
+  /** Infinite mode, when the page passes a `load`: every loaded batch. */
+  readonly infinite: InfiniteSlice<Row> | undefined;
 }
 
-export const usePagingSlice = <C extends TableConfig>(store: TableStore<C>): PagingSlice => ({
-  paging: resolvePaging(store.config),
-  page: store.state.page,
-});
+/** Chooses the paging mode's slice; each mode keeps its logic in `paging/`. */
+export function usePagingSlice<C extends TableConfig, Row>(
+  store: TableStore<C>,
+  load?: InfiniteLoad<C, Row>,
+): PagingSlice<Row> {
+  const paging = resolvePaging(store.config);
+  const infinite = useInfiniteSlice(store, paging.mode === "infinite" ? load : undefined);
+  return { paging, page: store.state.page, infinite };
+}

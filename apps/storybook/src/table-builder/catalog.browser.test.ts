@@ -39,3 +39,17 @@ it("the columns menu shows saved and unsaved choices", () => {
   expect(module?.default.title).toBe("Table Builder/Columns");
   if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
 });
+
+it("infinite scroll shows both API kinds, from page 1 and from a mid-list link", () => {
+  const module = tableBuilder["./infinite.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Infinite Scroll");
+  if (module) {
+    expect(stories(module)).toEqual([
+      "Cursor",
+      "CursorFromLink",
+      "PageSize",
+      "PageSizeFromLink",
+      "Vietnamese",
+    ]);
+  }
+});
