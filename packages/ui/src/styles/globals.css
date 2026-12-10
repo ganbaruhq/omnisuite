@@ -7,6 +7,10 @@
 @import "react-querybuilder/dist/query-builder.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A container's own children, without popups. UI SDK puts an open popup beside its trigger (in the
+   top layer, marked `popover`), so `*:` styles meant for a toolbar's or button group's segments
+   would square, flatten and border the open menu too. */
+@custom-variant child (& > :not([popover]));
 @source "../**/*.{js,ts,tsx}";
 
 @theme {
@@ -96,6 +100,14 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Component corners as tokens: `rounded-popover` for popup surfaces (popover, menu, select and
+     combobox lists), `rounded-item` for the rows in them and in the sidebar, `rounded-tooltip`
+     for tooltips. A theme sets `--popover-radius`, `--item-radius` or `--tooltip-radius` to
+     change one family; unset, they follow `--radius` on the element itself, so a theme scoped
+     to a subtree, like `data-theme="flat"`, still reaches them. */
+  --radius-popover: var(--popover-radius, var(--radius));
+  --radius-item: var(--item-radius, calc(var(--radius) * 0.8));
+  --radius-tooltip: var(--tooltip-radius, calc(var(--radius) * 0.8));
   /* The shadow scale as tokens, as shadcn themes give it, so a theme can change elevation as it
        changes `--radius`. The values are Tailwind's own, set in :root. */
   --shadow-2xs: var(--shadow-2xs);

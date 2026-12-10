@@ -152,7 +152,7 @@ describe("Effect DropdownMenu", () => {
     const positioner = tag(html, "dropdown-menu-positioner");
     expect(positioner).toContain("border-0 bg-transparent p-0");
     expect(positioner).toContain("isolate z-50 outline-none");
-    expect(tag(html, "dropdown-menu-content")).toContain("rounded-lg bg-popover p-1");
+    expect(tag(html, "dropdown-menu-content")).toContain("rounded-popover bg-popover p-1");
     expect(tag(html, "dropdown-menu-content")).toContain('data-side="bottom"');
 
     const rename = tag(html, "dropdown-menu-item", "Rename");

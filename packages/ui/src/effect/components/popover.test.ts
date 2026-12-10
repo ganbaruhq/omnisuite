@@ -109,7 +109,7 @@ describe("Effect Popover", () => {
     expect(positioner).toContain("isolate z-50");
     expect(positioner).toContain("border-0 bg-transparent p-0");
     const popup = tag(html, "popover-content");
-    expect(popup).toContain("rounded-lg bg-popover p-2.5");
+    expect(popup).toContain("rounded-popover bg-popover p-2.5");
     // React's side: below the trigger.
     expect(popup).toContain('data-side="bottom"');
     // A caller's class wins over ours.
