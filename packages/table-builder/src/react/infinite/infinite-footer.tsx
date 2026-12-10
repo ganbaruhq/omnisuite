@@ -37,12 +37,20 @@ function LoadMoreButton({
 /**
  * The end of an infinite table, for `DataTable`'s `footer`. A sentinel loads the next batch as it
  * comes into view; the "Load more" button does the same from the keyboard and retries a failed
- * batch. It shows how many rows are loaded, and "End of list" when there are no more. With no
- * rows it shows nothing: the table's `empty` slot explains why.
+ * batch, the first one included. It shows how many rows are loaded, and "End of list" when there
+ * are no more. With no rows, unless the first batch failed, it shows nothing: the table's `empty`
+ * slot explains why.
  */
 export function InfiniteFooter<Row>({ infinite, skeletonRows = 3 }: InfiniteFooterProps<Row>) {
   const text = useInfiniteText();
-  const { rows, total, loaded, hasNext, loading, failed, loadMore } = infinite;
+  const { rows, total, loaded, hasNext, loading, failed, loadMore, retry } = infinite;
+  // A retried first batch keeps the button, busy, so focus stays on it.
+  const [retryingFirst, setRetryingFirst] = React.useState(false);
+  React.useEffect(() => {
+    if (loaded) setRetryingFirst(false);
+  }, [loaded]);
+  const firstFailed = failed === "first";
+  const firstRetrying = retryingFirst && loading === "first";
   const sentinel = useSentinel(
     loaded && hasNext && loading === undefined && failed === undefined,
     loadMore,
@@ -55,7 +63,7 @@ export function InfiniteFooter<Row>({ infinite, skeletonRows = 3 }: InfiniteFoot
     node.focus();
   }, []);
 
-  if (!loaded || rows.length === 0) return null;
+  if (rows.length === 0 && !firstFailed && !firstRetrying) return null;
   const count = text.number(rows.length);
   return (
     <div data-slot="infinite-footer" className="flex flex-col items-center gap-2">
@@ -67,18 +75,22 @@ export function InfiniteFooter<Row>({ infinite, skeletonRows = 3 }: InfiniteFoot
           ))}
         </div>
       )}
-      {failed === "more" && (
+      {(failed === "more" || firstFailed) && (
         <Text role="alert" variant="error">
           {text("table-builder.infinite.failed")}
         </Text>
       )}
-      {hasNext ? (
+      {hasNext || firstFailed || firstRetrying ? (
         <LoadMoreButton
           variant="outline"
           className="w-full max-w-sm"
-          loading={loading === "more"}
+          loading={loading === "more" || firstRetrying}
           statusLabels={{ pending: text("table-builder.infinite.loading") }}
-          onClick={loadMore}
+          onClick={() => {
+            if (!firstFailed) return loadMore();
+            setRetryingFirst(true);
+            retry();
+          }}
           onRemoved={() => (focusEnd.current = true)}
         >
           {text("table-builder.infinite.loadMore")}
@@ -88,11 +100,13 @@ export function InfiniteFooter<Row>({ infinite, skeletonRows = 3 }: InfiniteFoot
           {text("table-builder.infinite.end")}
         </Text>
       )}
-      <Text as="span" variant="secondary" aria-live="polite" className="tabular-nums">
-        {total === undefined
-          ? text("table-builder.infinite.shownNoTotal", { count })
-          : text("table-builder.infinite.shown", { count, total: text.number(total) })}
-      </Text>
+      {loaded && (
+        <Text as="span" variant="secondary" aria-live="polite" className="tabular-nums">
+          {total === undefined
+            ? text("table-builder.infinite.shownNoTotal", { count })
+            : text("table-builder.infinite.shown", { count, total: text.number(total) })}
+        </Text>
+      )}
     </div>
   );
 }

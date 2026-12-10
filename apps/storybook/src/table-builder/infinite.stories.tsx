@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 
-import { Button } from "@omnisuite/ui/components/button";
 import { Text } from "@omnisuite/ui/components/text";
 import { defineTable, type PageBy, type PageInput } from "@omnisuite/table-builder/core";
 import {
@@ -85,15 +84,9 @@ function Tickets({
           rows={infinite.rows}
           getRowId={(ticket) => ticket.id}
           loading={infinite.loading !== undefined}
+          // When the first batch fails, the footer shows the error and its retry instead.
           empty={
-            infinite.failed === "first" ? (
-              <div className="flex flex-col items-center gap-2 py-6">
-                <Text variant="error">The tickets didn't load.</Text>
-                <Button variant="outline" onClick={infinite.retry}>
-                  Try again
-                </Button>
-              </div>
-            ) : (
+            infinite.failed === "first" ? null : (
               <Text variant="secondary" className="py-6 text-center">
                 No tickets match these filters.
               </Text>

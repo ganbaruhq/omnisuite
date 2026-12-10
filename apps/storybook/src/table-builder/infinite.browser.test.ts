@@ -113,6 +113,21 @@ it("keeps the rows after a failed batch, and Load more retries it", async () => 
   expect(url()).toBe("(empty)");
 });
 
+it("offers Load more as the retry when the first batch fails", async () => {
+  await render(PageSize);
+  await userEvent.click(failing());
+  await userEvent.click(page.getByRole("button", { name: /^Filter/ }));
+  await userEvent.click(page.getByRole("option", { name: "Title" }));
+  await userEvent.keyboard("login{Enter}");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Couldn't load the rows.");
+  expect(numbers()).toEqual([]);
+  expect(page.getByText("No tickets match these filters.").query()).toBeNull();
+  await userEvent.click(failing());
+  await userEvent.click(loadMore());
+  await expect.element(shown()).toHaveTextContent("Showing 20 of 27");
+  expect(page.getByRole("alert").query()).toBeNull();
+});
+
 it("starts again at the first page when a filter changes", async () => {
   await render(PageSizeFromLink);
   await userEvent.click(page.getByRole("button", { name: /^Filter/ }));
