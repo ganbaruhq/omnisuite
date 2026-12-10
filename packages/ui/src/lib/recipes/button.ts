@@ -1,9 +1,11 @@
 import { cva } from "class-variance-authority";
 
 // Based on Hairline UI button (MIT) https://hairlineui.com/ui/button
-// Visual style from AlignUI v1.2 buttons: flat fills, inset 1px rings, a
-// shadow-sm only on the resting stroke button, and a two-ring focus shadow
-// (2px gap + 4px tint) instead of an outline. Variant mapping:
+// Visual style from AlignUI v1.2 buttons: flat fills, inset 1px rings and a
+// two-ring focus shadow (2px gap + 4px tint) instead of an outline. `outline`
+// is the exception: its colours are the shadcn base-ui registry button's
+// (foreground text, no shadow, `bg-input/30` in dark mode).
+// Variant mapping:
 //   default → primary/filled   outline → neutral/stroke   secondary → neutral/lighter
 //   ghost → neutral/ghost      destructive → error/filled
 // Keeps the base-ui primitive and the existing variant/size names.
@@ -30,7 +32,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary),black_15%)] focus-visible:shadow-button-primary-focus",
         outline:
-          "border-border bg-background text-muted-foreground shadow-xs hover:border-muted hover:bg-muted hover:text-foreground hover:shadow-none focus-visible:border-foreground focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:border-muted aria-expanded:bg-muted aria-expanded:text-foreground aria-expanded:shadow-none",
+          "border-border bg-background text-foreground hover:bg-muted hover:text-foreground focus-visible:border-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-muted text-muted-foreground hover:border-border hover:bg-background hover:text-foreground hover:shadow-sm focus-visible:border-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:border-border aria-expanded:bg-background aria-expanded:text-foreground",
         ghost:
