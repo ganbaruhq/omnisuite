@@ -46,13 +46,13 @@ exports[`preserves React class output during recipe extraction > BreadcrumbLink 
 
 exports[`preserves React class output during recipe extraction > BreadcrumbList 1`] = `
 [
-  "class="flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground"",
+  "class="flex flex-wrap items-center gap-1.5 text-[13px]/5 font-medium wrap-break-word text-muted-foreground"",
 ]
 `;
 
 exports[`preserves React class output during recipe extraction > BreadcrumbPage 1`] = `
 [
-  "class="font-normal text-foreground"",
+  "class="font-medium text-foreground"",
 ]
 `;
 
