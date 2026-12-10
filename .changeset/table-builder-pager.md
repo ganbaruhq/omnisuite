@@ -1,0 +1,6 @@
+---
+"@omnisuite/table-builder": minor
+"@omnisuite/ui": minor
+---
+
+Add the footer `Pager` to `@omnisuite/table-builder/react` for tables declared `paging: "pages"`. It shows the rows on the page (`21–40 of 134`, or `20 rows` for a cursor API, which has no count), a "Rows per page" picker, `Page x/y` and first, previous, next and last buttons; a cursor table moves only to the API's previous or next cursor. While a page loads the rows stay, the summary shows a spinner and every control is disabled; with no rows the bar still shows, its buttons disabled. All text goes through the translator, and numbers follow its locale. `useTableState(...).paging.pages` holds the moves (`goToPage`, `goToCursor`, `setSize`) and `pagerProps(result)`, which builds the pager's props from what the API returned. Moving between pages pushes a history entry; a size change replaces it and goes back to page 1 or the first cursor. The page size lives in the URL as `size`, in `pages` mode only: left out at the default and dropped when the table doesn't declare it (`pageSizes`, default `10, 20, 50, 100`). `/core` adds the pure `goToPage`, `goToCursor` and `setPageSize` transitions. `@omnisuite/ui` adds `Spinner` (`@omnisuite/ui/components/spinner`), a React-only spinning loader that is a `status` named "Loading" and stops under reduced motion.

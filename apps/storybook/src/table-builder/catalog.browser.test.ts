@@ -34,6 +34,24 @@ it("the filter chip bar shows its URL round trip and a translation", () => {
   if (module) expect(stories(module)).toEqual(["Default", "FromLink", "Vietnamese"]);
 });
 
+it("the pager shows page/size and cursor tables empty, on one page, on many and loading", () => {
+  const module = tableBuilder["./pager.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Pager");
+  if (module)
+    expect(stories(module)).toEqual([
+      "Cursor",
+      "CursorEmpty",
+      "CursorLoading",
+      "CursorOnePage",
+      "Pages",
+      "PagesEmpty",
+      "PagesFromLink",
+      "PagesLoading",
+      "PagesOnePage",
+      "Vietnamese",
+    ]);
+});
+
 it("the columns menu shows saved and unsaved choices", () => {
   const module = tableBuilder["./columns.stories.tsx"];
   expect(module?.default.title).toBe("Table Builder/Columns");
