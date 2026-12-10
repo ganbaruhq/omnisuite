@@ -33,3 +33,9 @@ it("the filter chip bar shows its URL round trip and a translation", () => {
   expect(module?.default.title).toBe("Table Builder/Filter Chip Bar");
   if (module) expect(stories(module)).toEqual(["Default", "FromLink", "Vietnamese"]);
 });
+
+it("the columns menu shows saved and unsaved choices", () => {
+  const module = tableBuilder["./columns.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Columns");
+  if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
+});

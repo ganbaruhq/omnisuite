@@ -19,6 +19,11 @@ export interface ColumnDef<Row, Cell = unknown> {
   readonly cell?: (row: Row) => Cell;
   /** Whether the viewer may hide the column from the "Columns" menu. Defaults to `true`. */
   readonly hideable?: boolean;
+  /**
+   * Whether a hideable column starts hidden until the viewer shows it from the "Columns" menu.
+   * Defaults to `false`. A column that isn't hideable always shows.
+   */
+  readonly defaultHidden?: boolean;
   /** Whether the header sorts the table (server-side). Defaults to `false`. */
   readonly sortable?: boolean;
   /** The narrowest screen the column shows on. Defaults to `sm`, every screen. */
