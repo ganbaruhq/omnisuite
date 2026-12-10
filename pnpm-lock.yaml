@@ -399,6 +399,9 @@ importers:
       '@omnisuite/ui':
         specifier: workspace:^
         version: link:../ui
+      '@react-querybuilder/core':
+        specifier: 8.28.0
+        version: 8.28.0
       '@tabler/icons-react':
         specifier: 3.52.0
         version: 3.52.0(react@19.3.1)
