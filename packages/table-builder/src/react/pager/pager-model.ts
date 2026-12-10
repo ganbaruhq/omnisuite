@@ -27,8 +27,10 @@ export const range = (pager: Extract<PagerModel, { kind: "page" }>) => {
   return { from, to: from + Math.max(0, pager.rows - 1) };
 };
 
-/** Whether the pager can move back and forward from the current page. */
-export const canMove = (pager: PagerModel): Readonly<Record<PageDirection, boolean>> =>
-  pager.kind === "page"
+/** Whether the pager can move back and forward from the current page. With no rows it can't. */
+export const canMove = (pager: PagerModel): Readonly<Record<PageDirection, boolean>> => {
+  if (pager.rows === 0) return { previous: false, next: false };
+  return pager.kind === "page"
     ? { previous: pager.page > 1, next: pager.page < pager.totalPages }
     : { previous: pager.hasPrevious, next: pager.hasNext };
+};
