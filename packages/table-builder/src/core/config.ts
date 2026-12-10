@@ -1,6 +1,7 @@
 import type { ColumnDef } from "./columns.ts";
 import type { FilterField } from "./filters/types.ts";
 import type { PageBy, PagingMode } from "./paging.ts";
+import { isSortable } from "./sort.ts";
 
 /** One sort key. `sort` is a list so that multi-sort can come later; the UI writes one key. */
 export interface SortKey {
@@ -16,7 +17,10 @@ export interface TableConfig {
   readonly columns: readonly ColumnDef<never>[];
   /** The filterable fields, in chip order. A field need not be a column. */
   readonly filters?: readonly FilterField[];
-  /** The order while the viewer has picked none. It may name sortable columns only. */
+  /**
+   * The order while the viewer has picked none; its first column's header shows the arrow.
+   * Without it the order is the server's. It may name sortable columns only.
+   */
   readonly defaultSort?: readonly SortKey[];
   /** `false` keeps the viewer's column visibility out of `localStorage`. */
   readonly columnsStorage?: false;
@@ -35,7 +39,8 @@ export const RESERVED_NAMES: readonly string[] = ["filters", "sort", "page", "cu
 
 /**
  * Declares a table, keeping its literal types so `FilterValues<typeof config>` can be inferred.
- * It throws on a duplicate or reserved filter name.
+ * It throws on a duplicate or reserved filter name, and on a default sort naming a column that
+ * isn't sortable.
  */
 export function defineTable<const C extends TableConfig>(config: C): C {
   const seen = new Set<string>();
@@ -43,6 +48,9 @@ export function defineTable<const C extends TableConfig>(config: C): C {
     if (RESERVED_NAMES.includes(name)) throw new Error(`Filter name "${name}" is reserved`);
     if (seen.has(name)) throw new Error(`Filter name "${name}" is declared twice`);
     seen.add(name);
+  }
+  for (const { id } of config.defaultSort ?? []) {
+    if (!isSortable(config, id)) throw new Error(`Default sort "${id}" is not a sortable column`);
   }
   return config;
 }
