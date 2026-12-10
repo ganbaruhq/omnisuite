@@ -1,5 +1,37 @@
 # @omnisuite/calendar-effect
 
+## 0.2.0
+
+### Minor Changes
+
+- 9cc96eb: The board, the time grid and the day grid follow a drag with one internal pointer gesture, and
+  `@dnd-kit/dom` is no longer a dependency. Dragging behaves the same on all three:
+
+  - the dragged event keeps its place, greyed out, under the preview of where it would go;
+  - above or below the calendar, the preview holds at the nearest edge while the view scrolls, and a
+    release drops the event there;
+  - beside the calendar, over the hours axis or the resource column, the gesture has no destination,
+    and a release cancels it with `invalid-target`, leaving the event where it was.
+
+### Patch Changes
+
+- Updated dependencies [33c59e3]
+- Updated dependencies [1af432e]
+- Updated dependencies [6c1b947]
+- Updated dependencies [6c1b947]
+- Updated dependencies [6c1b947]
+- Updated dependencies [6c1b947]
+- Updated dependencies [6c1b947]
+- Updated dependencies [71d15f5]
+- Updated dependencies [e84fa8e]
+- Updated dependencies [6c1b947]
+- Updated dependencies [736b63d]
+- Updated dependencies [e907f35]
+- Updated dependencies [edc7570]
+- Updated dependencies [5d993d1]
+- Updated dependencies [6c1b947]
+  - @omnisuite/ui@0.4.0
+
 ## 0.1.0
 
 ### Minor Changes
