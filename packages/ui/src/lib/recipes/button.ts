@@ -39,13 +39,15 @@ const buttonVariants = cva(
           "bg-destructive text-white hover:bg-[color-mix(in_oklab,var(--destructive),black_15%)] focus-visible:shadow-button-error-focus",
         link: "h-auto rounded-sm bg-transparent p-0 text-primary hover:underline focus-visible:underline",
       },
+      // Icon gaps follow shadcn base-nova (gap-1 at h-6/h-7, gap-1.5 at h-8/h-9);
+      // lg keeps gap-2 like new-york-v4's h-10.
       // AlignUI heights: lg = medium (40), md = small (36), default = xsmall (32),
       // sm = xxsmall (28); xs (24) is ours.
       size: {
-        default: "h-8 gap-2 px-2.5 text-sm",
-        xs: "h-6 gap-1.5 px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-7 gap-2 px-2 text-sm",
-        md: "h-9 gap-2 px-3 text-sm [&_svg:not([class*='size-'])]:size-4.5",
+        default: "h-8 gap-1.5 px-2.5 text-sm",
+        xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-7 gap-1 px-2 text-sm",
+        md: "h-9 gap-1.5 px-3 text-sm [&_svg:not([class*='size-'])]:size-4.5",
         lg: "h-10 gap-2 rounded-lg px-3.5 text-sm [&_svg:not([class*='size-'])]:size-5",
         icon: "size-8",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3.5",
