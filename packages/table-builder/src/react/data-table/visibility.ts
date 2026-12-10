@@ -1,4 +1,5 @@
 import { isShownAt, type Screen } from "../../core/breakpoints.ts";
+import type { ColumnVisibility } from "../../core/column-visibility.ts";
 import type { ColumnDef } from "../../core/columns.ts";
 
 /**
@@ -8,7 +9,7 @@ import type { ColumnDef } from "../../core/columns.ts";
 export function visibleColumns(
   columns: readonly ColumnDef<never, unknown>[],
   screen: Screen,
-  columnVisibility: Readonly<Record<string, boolean>> = {},
+  columnVisibility: ColumnVisibility = {},
 ): Record<string, boolean> {
   return Object.fromEntries(
     columns.map((column) => [

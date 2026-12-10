@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { SCREEN_MIN_WIDTH, type Screen } from "../../core/breakpoints.ts";
+import { SCREEN_MIN_WIDTH, screenAt, type Screen } from "../../core/breakpoints.ts";
 
 const MD = `(min-width: ${SCREEN_MIN_WIDTH.md}px)`;
 const LG = `(min-width: ${SCREEN_MIN_WIDTH.lg}px)`;
@@ -12,10 +12,8 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function screen(): Screen {
-  if (window.matchMedia(LG).matches) return "lg";
-  return window.matchMedia(MD).matches ? "md" : "sm";
-}
+// The media queries above follow the same widths, so a change of screen always notifies.
+const screen = (): Screen => screenAt(window.innerWidth);
 
 /** The viewer's screen width class, kept current as the viewport resizes. `lg` on the server. */
 export function useScreen(): Screen {

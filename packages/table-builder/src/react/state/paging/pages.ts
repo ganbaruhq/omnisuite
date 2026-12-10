@@ -2,25 +2,9 @@ import * as React from "react";
 import type { TableConfig } from "../../../core/config.ts";
 import { resolvePaging } from "../../../core/paging.ts";
 import { goToCursor, goToPage, setPageSize } from "../../../core/transitions/pages.ts";
+import { pagerModel, type PageResult } from "../../pager/pager-model.ts";
 import type { PagerProps } from "../../pager/pager.tsx";
 import type { TableStore } from "../store.ts";
-
-/** What the API returned for the current page: a page/size API's total, or a cursor API's cursors. */
-export type PageResult =
-  | {
-      readonly kind: "page";
-      /** Rows on this page. */
-      readonly rows: number;
-      readonly total: number;
-      readonly totalPages: number;
-    }
-  | {
-      readonly kind: "cursor";
-      /** Rows on this page. */
-      readonly rows: number;
-      readonly previous: string | null;
-      readonly next: string | null;
-    };
 
 /** The footer pager's moves (`pages` mode). Moving between pages pushes history; a size replaces. */
 export interface PagesPaging {
@@ -45,28 +29,12 @@ export function usePagesPaging<C extends TableConfig>(store: TableStore<C>): Pag
       setSize: (size: number) => apply((current) => setPageSize(config, current, size)),
     };
     const pagerProps = (result: PageResult): Omit<PagerProps, "loading"> => ({
-      pager:
-        result.kind === "page"
-          ? {
-              kind: "page",
-              page: page.kind === "page" ? page.page : 1,
-              size: page.size,
-              total: result.total,
-              totalPages: result.totalPages,
-              rows: result.rows,
-            }
-          : {
-              kind: "cursor",
-              size: page.size,
-              rows: result.rows,
-              hasPrevious: result.previous !== null,
-              hasNext: result.next !== null,
-            },
+      pager: pagerModel(page, result),
       sizes: resolvePaging(config).sizes,
       onPage: actions.goToPage,
       onCursor: (direction) => {
-        if (result.kind === "cursor" && result[direction] !== null)
-          actions.goToCursor(result[direction]);
+        const cursor = result.kind === "cursor" ? result[direction] : null;
+        if (cursor !== null) actions.goToCursor(cursor);
       },
       onSize: actions.setSize,
     });

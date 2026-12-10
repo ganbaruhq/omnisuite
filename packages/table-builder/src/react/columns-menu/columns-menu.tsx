@@ -8,7 +8,7 @@ import {
 } from "@omnisuite/ui/components/dropdown-menu";
 import type { ColumnVisibility } from "../../core/column-visibility.ts";
 import type { ColumnDef } from "../../core/columns.ts";
-import { useColumnsText } from "./use-columns-text.ts";
+import { useMessages } from "../provider.tsx";
 
 export interface ColumnsMenuProps {
   /** The table's columns, in order. Only the hideable ones are listed. */
@@ -28,7 +28,7 @@ export function ColumnsMenu({
   columnVisibility,
   onColumnVisibilityChange,
 }: ColumnsMenuProps) {
-  const text = useColumnsText();
+  const { text } = useMessages();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>

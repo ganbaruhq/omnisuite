@@ -10,6 +10,7 @@ import { NativeSelect, NativeSelectOption } from "@omnisuite/ui/components/nativ
 import { Spinner } from "@omnisuite/ui/components/spinner";
 import { Text } from "@omnisuite/ui/components/text";
 import { useMessages } from "../provider.tsx";
+import { useFormatNumber } from "../use-format-number.ts";
 import { canMove, range, type PageDirection, type PagerModel } from "./pager-model.ts";
 
 export interface PagerProps {
@@ -32,22 +33,21 @@ export interface PagerProps {
  * shows its rows and moves only to the previous or next page.
  */
 export function Pager({ pager, sizes, loading = false, onPage, onCursor, onSize }: PagerProps) {
-  const { locale, text } = useMessages();
-  const number = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const n = (value: number) => number.format(value);
-  const can = canMove(pager);
+  const { text } = useMessages();
+  const formatNumber = useFormatNumber();
+  const movable = canMove(pager);
   const move = (direction: PageDirection) =>
     pager.kind === "page"
       ? onPage(pager.page + (direction === "next" ? 1 : -1))
       : onCursor(direction);
 
-  let summary = text("table-builder.pager.rows", { count: n(pager.rows) });
+  let summary = text("table-builder.pager.rows", { count: formatNumber(pager.rows) });
   if (pager.kind === "page" && pager.rows > 0) {
     const { from, to } = range(pager);
     summary = text("table-builder.pager.range", {
-      from: n(from),
-      to: n(to),
-      total: n(pager.total),
+      from: formatNumber(from),
+      to: formatNumber(to),
+      total: formatNumber(pager.total),
     });
   }
 
@@ -90,7 +90,7 @@ export function Pager({ pager, sizes, loading = false, onPage, onCursor, onSize 
           >
             {sizes.map((size) => (
               <NativeSelectOption key={size} value={size}>
-                {n(size)}
+                {formatNumber(size)}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -98,8 +98,8 @@ export function Pager({ pager, sizes, loading = false, onPage, onCursor, onSize 
         {pager.kind === "page" && (
           <Text as="span" variant="secondary" size="sm" className="tabular-nums">
             {text("table-builder.pager.page", {
-              page: n(pager.page),
-              pages: n(Math.max(1, pager.totalPages)),
+              page: formatNumber(pager.page),
+              pages: formatNumber(Math.max(1, pager.totalPages)),
             })}
           </Text>
         )}
@@ -107,26 +107,26 @@ export function Pager({ pager, sizes, loading = false, onPage, onCursor, onSize 
           {pager.kind === "page" &&
             button(
               text("table-builder.pager.first"),
-              can.previous,
+              movable.previous,
               () => onPage(1),
               <IconChevronsLeft aria-hidden="true" />,
             )}
           {button(
             text("table-builder.pager.previous"),
-            can.previous,
+            movable.previous,
             () => move("previous"),
             <IconChevronLeft aria-hidden="true" />,
           )}
           {button(
             text("table-builder.pager.next"),
-            can.next,
+            movable.next,
             () => move("next"),
             <IconChevronRight aria-hidden="true" />,
           )}
           {pager.kind === "page" &&
             button(
               text("table-builder.pager.last"),
-              can.next,
+              movable.next,
               () => onPage(pager.totalPages),
               <IconChevronsRight aria-hidden="true" />,
             )}
