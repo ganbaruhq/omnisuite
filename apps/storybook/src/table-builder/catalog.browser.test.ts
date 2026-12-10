@@ -21,3 +21,9 @@ it("the query builder shows each of its modes", () => {
   expect(module?.default.title).toBe("Table Builder/Query Builder");
   if (module) expect(stories(module)).toEqual(["Advanced", "Command", "Modes"]);
 });
+
+it("the data table shows its rows, loading and both kinds of empty", () => {
+  const module = tableBuilder["./data-table.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Data Table");
+  if (module) expect(stories(module)).toEqual(["Default", "Empty", "Loading", "NoMatches"]);
+});
