@@ -1,3 +1,6 @@
+// Bundlers replace `process.env.NODE_ENV`; the guard covers a browser that runs the code as is.
+declare const process: { readonly env: { readonly NODE_ENV?: string } };
+
 const isProduction = typeof process !== "undefined" && process.env.NODE_ENV === "production";
 const warned = new Set<string>();
 
