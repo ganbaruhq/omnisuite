@@ -9,6 +9,7 @@ export * from "./infinite/load-earlier.tsx";
 export * from "./provider.tsx";
 export * from "./query-builder.tsx";
 export type * from "./state/filter-slice.ts";
+export type * from "./state/match-slice.ts";
 export type * from "./state/paging-slice.ts";
 export type * from "./state/paging/infinite.ts";
 export type * from "./state/sort-slice.ts";

@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@omnisuite/ui/component
 import type { AnyFilterValues } from "../../core/filters/sanitize.ts";
 import type { FilterField } from "../../core/filters/types.ts";
 import { useMessages } from "../provider.tsx";
-import { FieldEditor } from "./field-editor.tsx";
+import { editorPopoverClass, FieldEditor } from "./field-editor.tsx";
 import { useFilterHotkey } from "./use-filter-hotkey.ts";
 
 export interface AddFilterMenuProps {
@@ -65,7 +65,7 @@ export function AddFilterMenu({ unset, removable, values, onChange }: AddFilterM
           <Kbd aria-hidden="true">F</Kbd>
         </PopoverTrigger>
       </ButtonGroup>
-      <PopoverContent align="start">
+      <PopoverContent align="start" className={editorPopoverClass}>
         {picking === undefined ? (
           <Command label={text("table-builder.filter.addMenu")}>
             <CommandInput

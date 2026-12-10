@@ -1,0 +1,5 @@
+---
+"@omnisuite/table-builder": minor
+---
+
+Add server-side sort by column header. A column opts in with `sortable`, and a table may declare `defaultSort` (`{id, desc}[]`), which `defineTable` now rejects when it names a column that isn't sortable. Pass `sort={table.sort}` from `useTableState` to `DataTable`: a sortable column's header becomes a button that sorts by that column alone, cycling ascending → descending → the default, and the sorted header carries `aria-sort` and a direction arrow, which the default sort's column shows too. The table never sorts rows itself; the sort reaches the adapter as `TableRequest.sort`, so mark a column `sortable` only when the adapter sends that sort. In the URL, `sort` holds ids joined by commas with `-` for descending (`sort=-joined,name`); ids that aren't sortable columns are dropped and the default sort is left out. A sort change replaces the history entry and goes back to page 1 or the first cursor. `@omnisuite/table-builder/core` adds the pure `toggleSort` transition, and `SortSlice` gains `toggle(id)`.
