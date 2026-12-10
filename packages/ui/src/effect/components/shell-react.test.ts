@@ -134,4 +134,26 @@ it("only mounts SidebarMenuButton tooltips while the sidebar is collapsed", () =
 
   const collapsed = renderButton(false);
   expect(collapsed).toContain('role="tooltip"');
+
+  const hoverExpand = renderToStaticMarkup(
+    e(
+      SidebarProvider,
+      { defaultOpen: false },
+      e(
+        Sidebar,
+        { collapsible: "icon", expandOnHover: true },
+        e(
+          SidebarContent,
+          null,
+          e(
+            SidebarMenu,
+            null,
+            e(SidebarMenuItem, null, e(SidebarMenuButton, { tooltip: "Home" }, "Home")),
+          ),
+        ),
+      ),
+    ),
+  );
+  expect(hoverExpand).not.toContain('role="tooltip"');
+  expect(hoverExpand).not.toContain('data-slot="tooltip-trigger"');
 });
