@@ -45,3 +45,15 @@ it("the columns menu shows saved and unsaved choices", () => {
   expect(module?.default.title).toBe("Table Builder/Columns");
   if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
 });
+
+it("the sort story shows a default sort and a linked one", () => {
+  const module = tableBuilder["./sort.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Sort");
+  if (module) expect(stories(module)).toEqual(["Default", "FromLink"]);
+});
+
+it("the browser filter shows a browser-filtered table and a mixed one", () => {
+  const module = tableBuilder["./browser-filter.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Browser Filter");
+  if (module) expect(stories(module)).toEqual(["Browser", "Mixed"]);
+});
