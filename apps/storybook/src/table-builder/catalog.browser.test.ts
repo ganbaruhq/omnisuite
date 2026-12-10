@@ -34,6 +34,12 @@ it("the filter chip bar shows its URL round trip and a translation", () => {
   if (module) expect(stories(module)).toEqual(["Default", "FromLink", "Vietnamese"]);
 });
 
+it("the date range filter shows its default and a linked range", () => {
+  const module = tableBuilder["./date-range.stories.tsx"];
+  expect(module?.default.title).toBe("Table Builder/Date Range");
+  if (module) expect(stories(module)).toEqual(["Default", "FromLink"]);
+});
+
 it("the columns menu shows saved and unsaved choices", () => {
   const module = tableBuilder["./columns.stories.tsx"];
   expect(module?.default.title).toBe("Table Builder/Columns");

@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@omnisuite/ui/component
 import type { FilterField } from "../../core/filters/types.ts";
 import { useMessages } from "../provider.tsx";
 import { useChipLabel } from "./chip-label.ts";
-import { FieldEditor } from "./field-editor.tsx";
+import { editorPopoverClass, FieldEditor } from "./field-editor.tsx";
 
 export interface FilterChipProps {
   readonly field: FilterField;
@@ -44,7 +44,7 @@ export function FilterChip({ field, value, onChange }: FilterChipProps) {
           </Button>
         ) : null}
       </ButtonGroup>
-      <PopoverContent align="start">
+      <PopoverContent align="start" className={editorPopoverClass}>
         <FieldEditor
           field={field}
           value={value as never}
