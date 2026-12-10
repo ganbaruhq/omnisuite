@@ -91,10 +91,15 @@ it("the complete catalog uses only the four groups and follows the global theme"
   }
 });
 
-it.for(["command", "fancy-button", "native-select", "table", "text-morph", "empty-illustration"])(
-  "%s stays under React/Components only",
-  (slug) => {
-    expect(react[`../react/${slug}.stories.tsx`]?.default.title).toMatch(/^React\/Components\//);
-    expect(effect[`./${slug}.stories.tsx`]).toBeUndefined();
-  },
-);
+it.for([
+  "command",
+  "fancy-button",
+  "native-select",
+  "spinner",
+  "table",
+  "text-morph",
+  "empty-illustration",
+])("%s stays under React/Components only", (slug) => {
+  expect(react[`../react/${slug}.stories.tsx`]?.default.title).toMatch(/^React\/Components\//);
+  expect(effect[`./${slug}.stories.tsx`]).toBeUndefined();
+});
