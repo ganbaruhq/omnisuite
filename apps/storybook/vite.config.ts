@@ -43,6 +43,7 @@ export default defineConfig({
       "@omnisuite/ui > cmdk",
       "@omnisuite/ui > input-otp",
       "@omnisuite/table-builder > react-querybuilder",
+      "@omnisuite/table-builder > @react-querybuilder/core",
       "@omnisuite/table-builder > @tanstack/react-table",
       "@storybook/addon-docs/blocks",
       "storybook/theming",
