@@ -11,6 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@omnisuite/ui/components/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@omnisuite/ui/components/select";
 import { IconChevronDown } from "@tabler/icons-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
@@ -49,6 +56,49 @@ export const Default: Story = {
       expect(Number.parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
       expect(Number.parseFloat(style.borderBottomRightRadius)).toBeGreaterThan(0);
     });
+  },
+};
+const statuses = [
+  { value: "active", label: "Active" },
+  { value: "archived", label: "Archived" },
+];
+export const MultipleSelect: Story = {
+  render: () => (
+    <ButtonGroup>
+      <ButtonGroupText aria-hidden="true">Status</ButtonGroupText>
+      <Select multiple items={statuses}>
+        <SelectTrigger aria-label="Status">
+          <SelectValue placeholder="All" />
+        </SelectTrigger>
+        <SelectContent align="start" alignItemWithTrigger={false}>
+          {statuses.map((status) => (
+            <SelectItem key={status.value} value={status.value}>
+              {status.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </ButtonGroup>
+  ),
+  // What the select renders after its trigger is not a segment, so the trigger keeps its rounded
+  // right end: the popup hovering pre-renders hidden, and a hidden input per picked value.
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("combobox", { name: "Status" });
+    const group = trigger.parentElement!;
+    const expectRoundedEnd = () =>
+      expect(Number.parseFloat(getComputedStyle(trigger).borderTopRightRadius)).toBeGreaterThan(0);
+
+    await userEvent.hover(trigger);
+    await waitFor(() =>
+      expect(group.querySelector("[data-slot=select-content][hidden]")).not.toBeNull(),
+    );
+    expectRoundedEnd();
+
+    await userEvent.click(trigger);
+    await userEvent.click(await within(group).findByRole("option", { name: "Active" }));
+    await waitFor(() => expect(group.querySelector("input[type=hidden]")).not.toBeNull());
+    expectRoundedEnd();
+    await userEvent.keyboard("{Escape}");
   },
 };
 export const Vertical: Story = {
