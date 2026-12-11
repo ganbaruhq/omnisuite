@@ -6,10 +6,10 @@ import {
   type Field,
   type QueryBuilderMode,
   type RuleGroupType,
-} from "@omnisuite/ui/components/query-builder";
+} from "@omnisuite/table-builder/react";
 
 const meta = {
-  title: "React/Components/Query Builder",
+  title: "Table Builder/Query Builder",
   parameters: { layout: "padded" },
 } satisfies Meta;
 

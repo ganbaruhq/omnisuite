@@ -62,3 +62,45 @@ _Avoid_: hover background, selection indicator (except a segmented control's)
 **List root**
 The element a ListHighlight sits in as a direct child, and measures rows against: a menu popup, a select's or combobox's list, cmdk's list sizer, a segmented control, a calendar. It is positioned and a stacking context, so the highlight can sit under the rows; rows inside it are 2px apart.
 _Avoid_: container, wrapper
+
+## Table builder
+
+**Table config**
+One static declaration of a table, made with `defineTable` in `@omnisuite/table-builder/core`: its columns, its filter fields, its default sort and its paging. The URL keys, the chip bar, the state hook and the page's adapter all read the same config, and `FilterValues<typeof config>` is inferred from it.
+_Avoid_: table definition, schema
+
+**Filter field**
+One filterable value a table config declares: a `name` (its key in the URL's `filters` object), a label and a **filter kind**. A field is set or unset; a field with a `default` is never unset.
+_Avoid_: filter column, criterion
+
+**Filter kind**
+What a filter field holds and how it behaves: `text`, `options`, `lookup` or `dateRange`. A kind fixes the field's operators, how a value is cleaned, written to the URL and labelled on its chip, and which editor opens. A new kind is one file plus one registry entry.
+_Avoid_: filter type, variant
+
+**Chip**
+A set filter field in the chip bar, shown as `label | value | ×`. Its value opens the field's editor; a field with a default has no ×. Unset fields wait in the "+ Filter" menu.
+_Avoid_: tag, pill, badge
+
+**Source**
+Data a filter field needs that the page loads, passed to the chip bar by field name: the list of a loaded `options` field, or a `lookup` field's asynchronous search and selected labels. A source never fetches on its own.
+_Avoid_: provider, loader
+
+**Adapter**
+The page's `{request?, match?}` pair for one table. `request` turns the **table request** (filters, sort, page and `now`) into the API's params; `match(row, filters)` keeps a loaded row when it passes the fields filtered in the browser. A mixed table sends some fields through `request` and matches the rest.
+_Avoid_: mapper, query builder
+
+**Paging mode**
+How the viewer moves through rows: `infinite` (the default) loads the next **batch** at the end of the list; `pages` shows a footer pager. It is separate from the **page source**.
+_Avoid_: pagination type
+
+**Page source**
+How the API pages, set by `pageBy`: `page` (a page number and size, with a total) or `cursor` (opaque `previous`/`next` cursors, with no count).
+_Avoid_: paging kind
+
+**Batch**
+One response in infinite mode: the rows of one page, appended to the rows already loaded. The URL holds the first loaded page only, so loading more never changes it.
+_Avoid_: chunk, page (in infinite mode)
+
+**Label memory**
+The labels of lookup results picked in one mounted chip bar, kept in memory only so a chip can show a name before the page's own label loads. It is never stored or written to the URL, and it goes when the bar unmounts.
+_Avoid_: label cache

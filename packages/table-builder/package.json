@@ -1,0 +1,64 @@
+{
+  "name": "@omnisuite/table-builder",
+  "version": "0.0.0",
+  "description": "A data table with filters, sort, paging and column visibility on react-querybuilder's model: a React-free core and the React UI.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ganbaruhq/omnisuite.git",
+    "directory": "packages/table-builder"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./core": "./src/core/index.ts",
+    "./react": "./src/react/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "publishConfig": {
+    "exports": {
+      "./core": {
+        "types": "./dist/core/index.d.ts",
+        "import": "./dist/core/index.js"
+      },
+      "./react": {
+        "types": "./dist/react/index.d.ts",
+        "import": "./dist/react/index.js"
+      },
+      "./styles.css": "./dist/styles.css"
+    },
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "lint": "vp lint -c .oxlintrc.json src",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/styles.css','dist/styles.css')\"",
+    "prepack": "pnpm build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@omnisuite/ui": "workspace:^",
+    "@react-querybuilder/core": "8.28.0",
+    "@tabler/icons-react": "3.52.0",
+    "@tanstack/react-table": "9.3.1",
+    "cn": "0.5.2",
+    "react-querybuilder": "8.28.0"
+  },
+  "devDependencies": {
+    "@shadcn/lint": "0.2.5",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
+    "vite-plus": "1.7.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

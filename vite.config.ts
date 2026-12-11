@@ -17,7 +17,8 @@ export default defineConfig({
   run: {
     tasks: {
       lint: {
-        command: "vp lint && pnpm --filter @omnisuite/ui lint && vp fmt --check",
+        command:
+          "vp lint && pnpm --filter @omnisuite/ui --filter @omnisuite/table-builder lint && vp fmt --check",
         cache: true,
       },
       typecheck: { command: "pnpm -r typecheck", dependsOn: packageBuilds },

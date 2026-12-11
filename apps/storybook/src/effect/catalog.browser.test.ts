@@ -95,7 +95,8 @@ it.for([
   "command",
   "fancy-button",
   "native-select",
-  "query-builder",
+  "spinner",
+  "table",
   "text-morph",
   "empty-illustration",
 ])("%s stays under React/Components only", (slug) => {

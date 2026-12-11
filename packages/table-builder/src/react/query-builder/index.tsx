@@ -16,17 +16,17 @@ import type {
 } from "react-querybuilder";
 import { getCompatContextProvider } from "react-querybuilder";
 
-import { ShadcnActionElement } from "./ShadcnActionElement";
-import { ShadcnNotToggle } from "./ShadcnNotToggle";
-import { ShadcnShiftActions } from "./ShadcnShiftActions";
-import { ShadcnValueEditor } from "./ShadcnValueEditor";
-import { ShadcnValueSelector } from "./ShadcnValueSelector";
+import { ShadcnActionElement } from "./ShadcnActionElement.tsx";
+import { ShadcnNotToggle } from "./ShadcnNotToggle.tsx";
+import { ShadcnShiftActions } from "./ShadcnShiftActions.tsx";
+import { ShadcnValueEditor } from "./ShadcnValueEditor.tsx";
+import { ShadcnValueSelector } from "./ShadcnValueSelector.tsx";
 
-export * from "./ShadcnActionElement";
-export * from "./ShadcnNotToggle";
-export * from "./ShadcnShiftActions";
-export * from "./ShadcnValueEditor";
-export * from "./ShadcnValueSelector";
+export * from "./ShadcnActionElement.tsx";
+export * from "./ShadcnNotToggle.tsx";
+export * from "./ShadcnShiftActions.tsx";
+export * from "./ShadcnValueEditor.tsx";
+export * from "./ShadcnValueSelector.tsx";
 
 export const shadcnControlElements: ControlElementsProp<FullField, string> = {
   actionElement: ShadcnActionElement,
