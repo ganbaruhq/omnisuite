@@ -150,8 +150,13 @@ assert.equal(
   "The packed consumer must build.",
 );
 const assetDir = join(fixture, "dist", "assets");
-const stylesheet = (await readdir(assetDir)).find((name) => name.endsWith(".css"));
+const assets = await readdir(assetDir);
+const stylesheet = assets.find((name) => name.endsWith(".css"));
 assert.ok(stylesheet);
+assert.ok(
+  assets.some((name) => /^inter-latin-vietnamese-.*\.woff2$/.test(name)),
+  "The packaged font must reach the consumer's build.",
+);
 const css = await readFile(join(assetDir, stylesheet), "utf8");
 assert.match(css, /padding:\s*37px/, "Consumer utilities must be generated.");
 assert.match(css, /\.inline-flex\s*\{/, "Packaged UI utilities must be generated.");

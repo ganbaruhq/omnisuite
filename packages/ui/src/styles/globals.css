@@ -5,6 +5,17 @@
 @import "@fontsource-variable/inter/opsz.css";
 @import "./typeset.css";
 
+/* Fontsource splits Inter by alphabet, and its files can render at different heights: "ờ" came out
+   shorter than "o". Draw Latin and Vietnamese from one file (fonts/README.md); declared after
+   Fontsource, it wins, and the split files still cover other alphabets. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin-vietnamese.woff2") format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 /* A container's own children, without popups. UI SDK puts an open popup beside its trigger (in the
    top layer, marked `popover`), so `*:` styles meant for a toolbar's or button group's segments
