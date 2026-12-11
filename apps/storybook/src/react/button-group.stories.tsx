@@ -24,6 +24,11 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 const meta = { title: "React/Components/Button group" } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
+const statuses = [
+  { value: "active", label: "Active" },
+  { value: "archived", label: "Archived" },
+];
+
 export const Default: Story = {
   render: () => (
     <ButtonGroup aria-label="Page actions">
@@ -42,6 +47,21 @@ export const Default: Story = {
           </DropdownMenuContent>
         </DropdownMenu>
       </ButtonGroup>
+      <ButtonGroup>
+        <ButtonGroupText aria-hidden="true">Status</ButtonGroupText>
+        <Select multiple items={statuses}>
+          <SelectTrigger aria-label="Status">
+            <SelectValue placeholder="All" />
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            {statuses.map((status) => (
+              <SelectItem key={status.value} value={status.value}>
+                {status.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </ButtonGroup>
     </ButtonGroup>
   ),
   // The open menu is a sibling of the split button's segments but not a segment: the trigger keeps
@@ -56,45 +76,22 @@ export const Default: Story = {
       expect(Number.parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
       expect(Number.parseFloat(style.borderBottomRightRadius)).toBeGreaterThan(0);
     });
-  },
-};
-const statuses = [
-  { value: "active", label: "Active" },
-  { value: "archived", label: "Archived" },
-];
-export const MultipleSelect: Story = {
-  render: () => (
-    <ButtonGroup>
-      <ButtonGroupText aria-hidden="true">Status</ButtonGroupText>
-      <Select multiple items={statuses}>
-        <SelectTrigger aria-label="Status">
-          <SelectValue placeholder="All" />
-        </SelectTrigger>
-        <SelectContent align="start" alignItemWithTrigger={false}>
-          {statuses.map((status) => (
-            <SelectItem key={status.value} value={status.value}>
-              {status.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </ButtonGroup>
-  ),
-  // What the select renders after its trigger is not a segment, so the trigger keeps its rounded
-  // right end: the popup hovering pre-renders hidden, and a hidden input per picked value.
-  play: async ({ canvasElement }) => {
-    const trigger = within(canvasElement).getByRole("combobox", { name: "Status" });
-    const group = trigger.parentElement!;
-    const expectRoundedEnd = () =>
-      expect(Number.parseFloat(getComputedStyle(trigger).borderTopRightRadius)).toBeGreaterThan(0);
 
-    await userEvent.hover(trigger);
+    // Nor is what a Select renders after its trigger: the popup that hovering pre-renders hidden,
+    // and a hidden input per picked value.
+    await userEvent.keyboard("{Escape}");
+    const select = within(canvasElement).getByRole("combobox", { name: "Status" });
+    const group = select.parentElement!;
+    const expectRoundedEnd = () =>
+      expect(Number.parseFloat(getComputedStyle(select).borderTopRightRadius)).toBeGreaterThan(0);
+
+    await userEvent.hover(select);
     await waitFor(() =>
       expect(group.querySelector("[data-slot=select-content][hidden]")).not.toBeNull(),
     );
     expectRoundedEnd();
 
-    await userEvent.click(trigger);
+    await userEvent.click(select);
     await userEvent.click(await within(group).findByRole("option", { name: "Active" }));
     await waitFor(() => expect(group.querySelector("input[type=hidden]")).not.toBeNull());
     expectRoundedEnd();
