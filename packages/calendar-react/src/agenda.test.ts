@@ -25,6 +25,7 @@ describe("Agenda", () => {
     expect(html.match(/Free/g)).toHaveLength(6);
     expect(html).toContain('data-agenda-day="2027-01-01" aria-current="date"');
     expect(html).toContain("Hôm nay");
+    expect(html).toMatch(/data-slot="badge"[^>]*bg-primary[^>]*>Hôm nay<\/span>/);
     expect(html).toContain("00:00 – 01:00");
   });
 
