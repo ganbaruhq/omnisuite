@@ -1,5 +1,11 @@
 # @omnisuite/calendar-react
 
+## 0.2.1
+
+### Patch Changes
+
+- 1da2e2f: Use Omnisuite layer card headers, table rows and the shared Badge with the host primary colors in Agenda.
+
 ## 0.2.0
 
 ### Minor Changes
