@@ -1,5 +1,11 @@
 # @omnisuite/calendar-react
 
+## 0.2.2
+
+### Patch Changes
+
+- dd39348: Use compact agenda text and a small modern Badge with a green dot for today.
+
 ## 0.2.1
 
 ### Patch Changes
