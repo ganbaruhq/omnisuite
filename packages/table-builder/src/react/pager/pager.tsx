@@ -9,11 +9,13 @@ import { Button } from "@omnisuite/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@omnisuite/ui/components/native-select";
 import { Spinner } from "@omnisuite/ui/components/spinner";
 import { Text } from "@omnisuite/ui/components/text";
+import { cn } from "cn";
 import { useMessages } from "../provider.tsx";
 import { useFormatNumber } from "../use-format-number.ts";
 import { canMove, range, type PageDirection, type PagerModel } from "./pager-model.ts";
 
 export interface PagerProps {
+  readonly className?: string;
   /** The page shown, from the table's state and what the API returned. */
   readonly pager: PagerModel;
   /** The size picker's choices. */
@@ -32,7 +34,15 @@ export interface PagerProps {
  * number and first, previous, next and last on the right. A cursor table has no count, so it
  * shows its rows and moves only to the previous or next page.
  */
-export function Pager({ pager, sizes, loading = false, onPage, onCursor, onSize }: PagerProps) {
+export function Pager({
+  className,
+  pager,
+  sizes,
+  loading = false,
+  onPage,
+  onCursor,
+  onSize,
+}: PagerProps) {
   const { text } = useMessages();
   const formatNumber = useFormatNumber();
   const movable = canMove(pager);
@@ -68,7 +78,7 @@ export function Pager({ pager, sizes, loading = false, onPage, onCursor, onSize 
       aria-label={text("table-builder.pager.label")}
       aria-busy={loading || undefined}
       data-slot="pager"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3"
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3", className)}
     >
       <Text as="span" variant="secondary" size="sm" className="flex items-center gap-1.5">
         {loading && <Spinner aria-label={text("table-builder.pager.loading")} />}
