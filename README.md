@@ -1,24 +1,18 @@
 # Omnisuite
 
-Shared packages published to npm under the `@omnisuite` scope.
+## Packages
 
-| Package                     | What it is                                                                                |
-| --------------------------- | ----------------------------------------------------------------------------------------- |
-| `@omnisuite/ui`             | shadcn-based React components and theme (UI SDK, Tabler icons).                           |
-| `@omnisuite/calendar-react` | [React agenda list](packages/calendar-react/README.md) with day groups and custom rows.   |
-| `@omnisuite/calendar-core`  | Headless calendar and resource timeline model (Effect, Temporal).                         |
-| `@omnisuite/table-builder`  | Data table and filters on react-querybuilder's model: `/core` without React, `/react` UI. |
+| Package                                                          | Purpose                                                        | Guide                                           |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| [@omnisuite/ui](packages/ui/README.md)                           | React and Effect UI components, styles and theme tokens.       | [Integration](docs/packages/ui.md)              |
+| [@omnisuite/calendar-core](packages/calendar-core/README.md)     | Headless ranges, resource trees and event layout.              | [Integration](docs/packages/calendar-core.md)   |
+| [@omnisuite/calendar-react](packages/calendar-react/README.md)   | Controlled React agenda grouped by local date.                 | [Integration](docs/packages/calendar-react.md)  |
+| [@omnisuite/calendar-effect](packages/calendar-effect/README.md) | Effect UI calendars, Gantt boards and resource weeks.          | [Integration](docs/packages/calendar-effect.md) |
+| [@omnisuite/calendar-sample](packages/calendar-sample/README.md) | Private fixtures and query clients for demos and tests.        | [Integration](docs/packages/calendar-sample.md) |
+| [@omnisuite/table-builder](packages/table-builder/README.md)     | React tables with framework-independent filters and URL state. | [Integration](docs/packages/table-builder.md)   |
 
-`packages/` holds these published packages and two private workspace packages, which are never
-published (`"private": true`):
-
-- `packages/calendar-effect` (`@omnisuite/calendar-effect`): Effect UI bindings for
-  `@omnisuite/calendar-core`: the headless `ResourceTimeline`, what a page needs to move it
-  through time, and `@omnisuite/calendar-effect/gantt`, the same timeline drawn as a Gantt
-  board. Like the Effect UI components under `@omnisuite/ui/effect/*`, it is workspace-only
-  until Effect UI is released.
-- `packages/calendar-sample` (`@omnisuite/calendar-sample`): the sample hostel board and
-  the window and resource query clients that the calendar example shows.
+`calendar-sample` is private. The other packages have npm release targets.
+The guides cover the workspace APIs. Check your installed version before using a new export.
 
 `apps/` holds private tooling:
 
@@ -52,7 +46,8 @@ the same file; available rules: https://github.com/shadcn-ui/lint#rules.
 
 1. In each PR that changes a published package, add a changeset: `pnpm changeset`.
 2. To release, run `pnpm version-packages` and commit, then run `pnpm changeset tag` and `git push --follow-tags`.
-3. The Publish workflow runs on the tag and publishes every package version not yet on npm. It uses npm trusted
+3. A package tag such as `@omnisuite/ui@0.5.0` publishes only that exact package version.
+   A `v*` tag or manual Publish run publishes all missing versions. The workflow uses npm trusted
    publishing, so it needs no token. Each package lists `ganbaruhq/omnisuite` and `publish.yml`
    as its trusted publisher on npmjs.com.
 

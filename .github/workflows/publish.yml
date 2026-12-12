@@ -1,6 +1,6 @@
 name: Publish
 # Push a tag to publish: `v0.2.0` publishes every package whose version is not on npm yet,
-# and changesets' per-package tags (`@omnisuite/ui@0.2.0`, from `pnpm changeset tag`) work too.
+# and changesets' per-package tags (`@omnisuite/ui@0.2.0`, from `pnpm changeset tag`) publish only that version.
 # Auth is npm trusted publishing (OIDC): no token, no 2FA prompt. Each package must list this
 # repo and workflow as its trusted publisher on npmjs.com.
 on:
@@ -10,7 +10,9 @@ on:
 permissions:
   contents: read
   id-token: write
-concurrency: publish
+concurrency:
+  group: publish
+  queue: max
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -32,14 +34,38 @@ jobs:
       # pnpm pack resolves `workspace:` ranges; npm publishes the tarball over OIDC.
       - name: Publish unpublished versions
         run: |
+          target=""
+          if [[ "$GITHUB_REF" == refs/tags/@omnisuite/* ]]; then
+            target="$GITHUB_REF_NAME"
+          fi
+          matched=false
+          failed=0
           for dir in packages/calendar-core packages/ui packages/calendar-effect packages/table-builder packages/calendar-react; do
-            name=$(jq -r .name "$dir/package.json"); version=$(jq -r .version "$dir/package.json")
-            if (cd /tmp && npm view "$name@$version" version >/dev/null 2>&1); then
-              echo "$name@$version is already on npm"; continue
+            # Some release branches predate newer packages.
+            [[ -f "$dir/package.json" ]] || continue
+            name=$(jq -er .name "$dir/package.json")
+            version=$(jq -er .version "$dir/package.json")
+            spec="$name@$version"
+            [[ -z "$target" || "$target" == "$spec" ]] || continue
+            matched=true
+            if result=$(cd "$RUNNER_TEMP" && npm view "$spec" version --json); then
+              echo "$spec is already on npm"
+              continue
+            elif ! jq -e '.error.code == "E404"' <<< "$result" >/dev/null; then
+              echo "::error::Failed to check $spec on npm"
+              exit 1
             fi
             out="$RUNNER_TEMP/pack/$(basename "$dir")"
             mkdir -p "$out"
             (cd "$dir" && pnpm pack --pack-destination "$out")
             # Run npm outside the repo: the root devEngines requires pnpm.
-            (cd "$out" && npm publish ./*.tgz --access public)
+            if ! (cd "$out" && npm publish ./*.tgz --access public); then
+              echo "::error::Failed to publish $spec. For ENEEDAUTH, verify the npm trusted publisher for $GITHUB_REPOSITORY and publish.yml."
+              failed=1
+            fi
           done
+          if [[ "$matched" != true ]]; then
+            echo "::error::No publishable package matches $GITHUB_REF_NAME"
+            exit 1
+          fi
+          exit "$failed"
