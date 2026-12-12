@@ -102,6 +102,59 @@ it("applies each option toggle at once and shows the first label then +N", async
   await expect.element(list).toBeVisible();
 });
 
+/** The open editor popover's left edge. */
+const editorLeft = () =>
+  document.querySelector('[data-slot="popover-content"]')?.getBoundingClientRect().left;
+const left = (button: ReturnType<typeof chip>) =>
+  Math.round(button.element().getBoundingClientRect().left);
+
+it("moves the add menu's editor to the field's chip while the field is set", async () => {
+  await render(Default);
+  await userEvent.click(addButton());
+  await userEvent.click(page.getByRole("option", { name: "Role" }));
+  const list = page.getByRole("listbox", { name: "Role" });
+  await userEvent.click(list.getByRole("option", { name: "Engineer" }));
+  await expect.element(chip("Role")).toHaveTextContent("Engineer");
+  await expect.poll(() => Math.round(editorLeft() ?? -1)).toBe(left(chip("Role")));
+  // Unpicking the only value removes the chip; the editor stays open, back at the add button.
+  await userEvent.click(list.getByRole("option", { name: "Engineer" }));
+  await expect.element(chip("Role")).not.toBeInTheDocument();
+  await expect.poll(() => Math.round(editorLeft() ?? -1)).toBe(left(addButton()));
+  await expect.element(list).toBeVisible();
+  // The next time, the menu opens at the button again with its field list.
+  await userEvent.click(list.getByRole("option", { name: "Engineer" }));
+  await expect.element(chip("Role")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(list).not.toBeInTheDocument();
+  await userEvent.click(addButton());
+  await expect.element(fieldList()).toBeVisible();
+  await expect.poll(() => Math.round(editorLeft() ?? -1)).toBe(left(addButton()));
+});
+
+it("adds no padding around an editor, which brings its own", async () => {
+  await render(FromLink);
+  for (const open of [chip("Status"), addButton()]) {
+    await userEvent.click(open);
+    const popup = document.querySelector('[data-slot="popover-content"]');
+    expect(popup && getComputedStyle(popup).padding).toBe("0px");
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(editorLeft).toBeUndefined();
+  }
+});
+
+it("draws the line above the clear row across the whole editor", async () => {
+  await render(FromLink);
+  await userEvent.click(chip("Role"));
+  await expect.element(page.getByRole("option", { name: "Clear filter" })).toBeVisible();
+  const edges = (slot: string) => {
+    const box = document.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect();
+    return [Math.round(box?.left ?? -1), Math.round(box?.right ?? -1)];
+  };
+  // The list clips what's past its edges, so it spans the popover too.
+  await expect.poll(() => edges("command-list")).toEqual(edges("popover-content"));
+  expect(edges("command-separator")).toEqual(edges("popover-content"));
+});
+
 it("has no clear row in a text field's editor: its chip's × clears it", async () => {
   await render(FromLink);
   await userEvent.click(chip("Name"));

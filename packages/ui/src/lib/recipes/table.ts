@@ -2,7 +2,7 @@ export const tableContainerClasses = ["relative w-full overflow-x-auto"];
 
 export const tableClasses = ["w-full caption-bottom text-sm"];
 
-export const tableHeaderClasses = ["[&_tr]:border-b"];
+export const tableHeaderClasses = ["bg-muted/50 [&_tr]:border-b [&_tr]:hover:bg-transparent"];
 
 export const tableBodyClasses = ["[&_tr:last-child]:border-0"];
 
@@ -14,7 +14,7 @@ export const tableRowClasses = [
 ];
 
 export const tableHeadClasses = [
-  "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground",
+  "h-10 px-2 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
 ];
 
 export const tableCellClasses = ["p-2 align-middle whitespace-nowrap"];

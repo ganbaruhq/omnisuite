@@ -13,6 +13,7 @@ import {
   selectScrollUpClasses,
   selectSeparatorClasses,
   selectTriggerClasses,
+  selectTriggerIconClasses,
   selectValueClasses,
 } from "@omnisuite/ui/lib/recipes/select";
 import { labelClasses } from "@omnisuite/ui/lib/recipes/label";
@@ -65,11 +66,7 @@ export const Select = restyle(KitSelect, (select) => {
       ) as unknown as B,
     );
   const value = stylePart(select.value, "select-value", selectValueClasses);
-  const icon = stylePart(
-    select.icon,
-    "select-icon",
-    "pointer-events-none -me-1 text-muted-foreground [&_svg]:size-3.5",
-  );
+  const icon = stylePart(select.icon, "select-icon", selectTriggerIconClasses);
   const positioner = stylePart(
     select.positioner,
     "select-positioner",

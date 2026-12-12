@@ -103,7 +103,8 @@ function CommandList({
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        // Reaches over the command's side padding, so a separator's `-mx-1` isn't clipped short.
+        "no-scrollbar -mx-1 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto px-1 outline-none",
         // cmdk wraps the children in its own `[cmdk-list-sizer]` element, which is therefore the
         // list root the highlight sits in, and takes no class of ours: it gets the rest of
         // listHighlightRootClasses (positioned, a stacking context) from here.

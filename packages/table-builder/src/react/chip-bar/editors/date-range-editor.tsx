@@ -35,9 +35,9 @@ export function DateRangeEditor({ field, value, onChange, onDone }: EditorProps<
   const range = value !== undefined && !("preset" in value) ? value : undefined;
   const presetsLabel = text("table-builder.dateRange.presets");
   return (
-    <div data-editor-width="fit" className="flex flex-col gap-2 sm:flex-row">
+    <div data-editor-width="fit" className="flex flex-col sm:flex-row">
       {/* The kit's command fills its box; beside the calendar the box keeps to the presets' width. */}
-      <div className="sm:w-40">
+      <div className="border-b border-border/50 sm:w-40 sm:border-r sm:border-b-0">
         <Command ref={presets} label={presetsLabel} tabIndex={-1} defaultValue={preset ?? ""} loop>
           <CommandList label={presetsLabel}>
             <CommandGroup>

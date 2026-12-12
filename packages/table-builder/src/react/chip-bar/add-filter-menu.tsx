@@ -24,26 +24,40 @@ export interface AddFilterMenuProps {
   /** The set fields the viewer may remove, in declaration order. */
   readonly removable: readonly FilterField[];
   readonly values: AnyFilterValues;
+  /** The field picked from the list since the menu last opened. */
+  readonly picked: FilterField | undefined;
+  readonly onPick: (field: FilterField | undefined) => void;
+  /** The picked field's chip, once the field is set: the editor opens beside it. */
+  readonly pickedChip: HTMLElement | null;
   readonly onChange: (name: string, value: unknown) => void;
 }
 
 /**
  * "+ Filter" (F): a searchable list of the unset fields; picking one turns the same popover into
- * that field's editor. Backspace in the empty search removes the last removable chip.
+ * that field's editor, which moves to the field's chip once it is set. Backspace in the empty search removes the last removable chip.
  */
-export function AddFilterMenu({ unset, removable, values, onChange }: AddFilterMenuProps) {
+export function AddFilterMenu({
+  unset,
+  removable,
+  values,
+  picked,
+  onPick,
+  pickedChip,
+  onChange,
+}: AddFilterMenuProps) {
   const { message, text } = useMessages();
   const [open, setOpen] = React.useState(false);
-  const [picking, setPicking] = React.useState<FilterField>();
   const [query, setQuery] = React.useState("");
   const disabled = unset.length === 0;
 
-  const close = () => {
-    setOpen(false);
-    setPicking(undefined);
+  // The pick is dropped on opening, not closing: the editor keeps its place while it fades out.
+  const show = () => {
+    setOpen(true);
+    onPick(undefined);
     setQuery("");
   };
-  useFilterHotkey(() => setOpen(true), !disabled && !open);
+  const close = () => setOpen(false);
+  useFilterHotkey(show, !disabled && !open);
 
   const onSearchKeyDown = (event: React.KeyboardEvent) => {
     const last = removable.at(-1);
@@ -53,7 +67,7 @@ export function AddFilterMenu({ unset, removable, values, onChange }: AddFilterM
   };
 
   return (
-    <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+    <Popover open={open} onOpenChange={(next) => (next ? show() : close())}>
       <ButtonGroup>
         <PopoverTrigger
           render={<Button variant="outline" />}
@@ -65,8 +79,8 @@ export function AddFilterMenu({ unset, removable, values, onChange }: AddFilterM
           <Kbd aria-hidden="true">F</Kbd>
         </PopoverTrigger>
       </ButtonGroup>
-      <PopoverContent align="start" className={editorPopoverClass}>
-        {picking === undefined ? (
+      <PopoverContent anchor={pickedChip} align="start" className={editorPopoverClass}>
+        {picked === undefined ? (
           <Command label={text("table-builder.filter.addMenu")}>
             <CommandInput
               aria-label={text("table-builder.filter.addMenu")}
@@ -84,7 +98,7 @@ export function AddFilterMenu({ unset, removable, values, onChange }: AddFilterM
                     key={field.name}
                     // cmdk tells items apart by value, and two fields may share a label.
                     value={`${message(field.label)} ${field.name}`}
-                    onSelect={() => setPicking(field)}
+                    onSelect={() => onPick(field)}
                   >
                     {message(field.label)}
                   </CommandItem>
@@ -94,9 +108,9 @@ export function AddFilterMenu({ unset, removable, values, onChange }: AddFilterM
           </Command>
         ) : (
           <FieldEditor
-            field={picking}
-            value={values[picking.name] as never}
-            onChange={(value) => onChange(picking.name, value)}
+            field={picked}
+            value={values[picked.name] as never}
+            onChange={(value) => onChange(picked.name, value)}
             onDone={close}
           />
         )}
