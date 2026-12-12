@@ -85,6 +85,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 function InputGroupInput({ className, ...props }: Omit<InputProps, "size">) {
   return (
     <Input
+      size="default"
       data-slot="input-group-control"
       data-omnisuite-slot="input-group-control"
       className={cn(...inputGroupInputClasses, className)}
