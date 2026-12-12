@@ -18,11 +18,13 @@ import {
 import * as comboboxStories from "./combobox.stories";
 import * as commandStories from "./command.stories";
 import * as dropdownMenuStories from "./dropdown-menu.stories";
+import * as popoverStories from "./popover.stories";
 import "../styles.css";
 
 const { Default: Menu } = composeStories(dropdownMenuStories);
 const { Default: Combobox } = composeStories(comboboxStories);
 const { Palette } = composeStories(commandStories);
+const { Default: Popover } = composeStories(popoverStories);
 
 let probe: HTMLElement;
 let root: Root | undefined;
@@ -177,4 +179,26 @@ it.for([
   expect(await popupMotion(popup)).toBe("0.08s");
   await userEvent.keyboard("{Escape}");
   expect(await popupMotion(popup)).toBe("0.06s");
+});
+
+it("a popover stays faded out until it is removed", async () => {
+  const popup = '[data-slot="popover-content"]';
+  root?.render(createElement(Popover));
+  await userEvent.click(page.getByRole("button", { name: "About filters" }));
+  await popupMotion(popup);
+  // The popup's opacity on each frame it is drawn while closing.
+  const opacities: number[] = [];
+  let removed = false;
+  const sample = () => {
+    const element = document.querySelector(popup);
+    removed = element === null;
+    if (element?.matches("[data-closed]") && element.getBoundingClientRect().width > 0)
+      opacities.push(Number(getComputedStyle(element).opacity));
+    if (!removed) requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => removed).toBe(true);
+  expect(opacities.length).toBeGreaterThan(0);
+  expect(opacities).toEqual(opacities.toSorted((a, b) => b - a));
 });

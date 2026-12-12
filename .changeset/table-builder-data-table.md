@@ -1,6 +1,0 @@
----
-"@omnisuite/table-builder": minor
-"@omnisuite/ui": minor
----
-
-Add `DataTable` to `@omnisuite/table-builder/react`, a table driven by column declarations on TanStack Table 9 in manual mode: it never filters, sorts or pages the `rows` it is given. A page declares each column once as a `DataTableColumn` (`id`, `label`, optional `cell` renderer, `hideable`, `sortable` and `minScreen`), and a column shows only on screens from its `minScreen` (`sm`, `md` or `lg`) up. With `onRowClick`, rows are focusable and open on click or Enter, while clicks on a control inside the row, such as an actions menu in the last column, stay with that control. While `loading` with no rows the table shows skeleton rows, and with no rows it shows the page's `empty` content. `toolbar`, `footer` and `columnVisibility` are there for the filter bar, the pager and the "Columns" menu. `@omnisuite/table-builder/core` adds the React-free `ColumnDef` type and the `Screen`, `screenAt` and `isShownAt` breakpoint helpers, and `/react` adds `useScreen`. `@omnisuite/ui` adds `Table` (`@omnisuite/ui/components/table`: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`), a React-only kit table whose rows marked `data-clickable` get a pointer and a focus outline.

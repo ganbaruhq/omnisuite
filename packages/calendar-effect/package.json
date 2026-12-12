@@ -1,6 +1,6 @@
 {
   "name": "@omnisuite/calendar-effect",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Effect UI views for @omnisuite/calendar-core: resource timeline, Gantt board, week board, time grid, day grid and agenda.",
   "repository": {
     "type": "git",

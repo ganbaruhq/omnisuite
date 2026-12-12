@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Button } from "@omnisuite/ui/components/button";
 import { ButtonGroup } from "@omnisuite/ui/components/button-group";
 import { isAtDefault, type AnyFilterValues } from "../../core/filters/sanitize.ts";
@@ -42,6 +43,8 @@ export function FilterChipBar({
 }: FilterChipBarProps) {
   const { text } = useMessages();
   const { fields, values } = filters;
+  const [picked, setPicked] = React.useState<FilterField>();
+  const [pickedChip, setPickedChip] = React.useState<HTMLElement | null>(null);
   const shown = fields.filter((field) => values[field.name] !== undefined);
   const unset = fields.filter((field) => values[field.name] === undefined);
   const removable = shown.filter((field) => field.default === undefined);
@@ -62,9 +65,18 @@ export function FilterChipBar({
               field={field}
               value={values[field.name]}
               onChange={(value) => set(field.name, value)}
+              valueRef={field.name === picked?.name ? setPickedChip : undefined}
             />
           ))}
-          <AddFilterMenu unset={unset} removable={removable} values={values} onChange={set} />
+          <AddFilterMenu
+            unset={unset}
+            removable={removable}
+            values={values}
+            picked={picked}
+            onPick={setPicked}
+            pickedChip={pickedChip}
+            onChange={set}
+          />
           {changed ? (
             <ButtonGroup>
               <Button variant="ghost" onClick={() => filters.reset()}>

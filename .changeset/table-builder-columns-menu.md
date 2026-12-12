@@ -1,5 +1,0 @@
----
-"@omnisuite/table-builder": minor
----
-
-Add the "Columns" menu to `@omnisuite/table-builder/react`. `ColumnsMenu` lists each hideable column as a checkbox, and `useColumnVisibility({ columns, tableId?, columnsStorage? })` keeps the viewer's choices in `localStorage` under `table-builder:<tableId>:columns`, returning the `columnVisibility` that `DataTable` and `ColumnsMenu` take. Only the columns that differ from their declared default are stored, so a newly declared column shows its default and a removed one is ignored; a storage that can't be read or written falls back to the defaults. `tableId` defaults to the route's pathname, so two tables on one path must each declare one, and `columnsStorage: false` keeps the choices for the page view only. Column visibility is never written to the URL, and the screen-width rule still applies to a column the viewer shows. A column can now declare `defaultHidden` to start hidden until the viewer shows it. `@omnisuite/table-builder/core` adds the React-free `columnChoices`, `applyColumnChoices` and `columnsStorageKey` helpers and the `ColumnVisibility` type.

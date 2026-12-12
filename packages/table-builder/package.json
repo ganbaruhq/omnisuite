@@ -1,6 +1,6 @@
 {
   "name": "@omnisuite/table-builder",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A data table with filters, sort, paging and column visibility on react-querybuilder's model: a React-free core and the React UI.",
   "repository": {
     "type": "git",

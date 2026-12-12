@@ -13,6 +13,8 @@ export interface FilterChipProps {
   readonly field: FilterField;
   readonly value: unknown;
   readonly onChange: (value: unknown) => void;
+  /** The value button, for the add menu to open its editor beside. */
+  readonly valueRef?: React.Ref<HTMLButtonElement> | undefined;
 }
 
 /**
@@ -20,7 +22,7 @@ export interface FilterChipProps {
  * has no ×. A bare value, such as an id with no label, is cut short with the full value in a
  * tooltip.
  */
-export function FilterChip({ field, value, onChange }: FilterChipProps) {
+export function FilterChip({ field, value, onChange, valueRef }: FilterChipProps) {
   const { message, text } = useMessages();
   const [open, setOpen] = React.useState(false);
   const label = message(field.label);
@@ -31,12 +33,17 @@ export function FilterChip({ field, value, onChange }: FilterChipProps) {
       <ButtonGroup>
         <ButtonGroupText>{label}</ButtonGroupText>
         {valueLabel.tooltip === undefined ? (
-          <PopoverTrigger render={<Button variant="outline" />} aria-label={editLabel}>
+          <PopoverTrigger
+            ref={valueRef}
+            render={<Button variant="outline" />}
+            aria-label={editLabel}
+          >
             {valueLabel.text}
           </PopoverTrigger>
         ) : (
           <Tooltip>
             <TooltipTrigger
+              ref={valueRef}
               render={<PopoverTrigger render={<Button variant="outline" />} />}
               aria-label={editLabel}
             >
