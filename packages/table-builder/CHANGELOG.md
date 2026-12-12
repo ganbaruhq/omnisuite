@@ -1,5 +1,13 @@
 # @omnisuite/table-builder
 
+## 0.2.1
+
+### Patch Changes
+
+- Expose the Mira table cell inset as a spacing token and allow the pager to inherit padding from a card footer.
+- Updated dependencies
+  - @omnisuite/ui@0.5.2
+
 ## 0.2.0
 
 ### Minor Changes

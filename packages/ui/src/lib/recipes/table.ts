@@ -1,6 +1,6 @@
 export const tableContainerClasses = ["relative w-full overflow-x-auto"];
 
-export const tableClasses = ["w-full caption-bottom text-sm"];
+export const tableClasses = ["w-full caption-bottom text-sm [--table-cell-padding:--spacing(2)]"];
 
 export const tableHeaderClasses = ["bg-muted/50 [&_tr]:border-b [&_tr]:hover:bg-transparent"];
 
@@ -14,9 +14,9 @@ export const tableRowClasses = [
 ];
 
 export const tableHeadClasses = [
-  "h-10 px-2 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
+  "h-10 px-(--table-cell-padding) text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
 ];
 
-export const tableCellClasses = ["p-2 align-middle whitespace-nowrap"];
+export const tableCellClasses = ["p-(--table-cell-padding) align-middle whitespace-nowrap"];
 
 export const tableCaptionClasses = ["mt-4 text-sm text-muted-foreground"];
