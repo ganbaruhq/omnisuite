@@ -36,6 +36,7 @@
   },
   "dependencies": {
     "@omnisuite/calendar-core": "^0.2.0",
+    "@omnisuite/ui": "workspace:^",
     "temporal-polyfill": "^1.0.6"
   },
   "devDependencies": {

@@ -1,4 +1,7 @@
 import { agendaOf, agendaPeriodOf, type AgendaView } from "@omnisuite/calendar-core";
+import { Badge } from "@omnisuite/ui/components/badge";
+import { layerCardSecondaryClasses } from "@omnisuite/ui/lib/recipes/layer-card";
+import { tableRowClasses } from "@omnisuite/ui/lib/recipes/table";
 import { useMemo, type ReactNode } from "react";
 import { Temporal } from "temporal-polyfill";
 
@@ -87,7 +90,11 @@ export function Agenda<T extends AgendaEvent>({
   }
 
   return (
-    <div data-agenda-root="" data-agenda-view={view}>
+    <div
+      data-agenda-root=""
+      data-agenda-view={view}
+      className="bg-background text-sm text-foreground"
+    >
       {dates.map((date, index) => {
         const iso = date.toString();
         const current = iso === today;
@@ -107,13 +114,20 @@ export function Agenda<T extends AgendaEvent>({
             <h4
               data-agenda-day={iso}
               aria-current={current ? "date" : undefined}
-              className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border/50 bg-muted/90 px-4 py-2 text-xs font-medium text-muted-foreground backdrop-blur-md aria-[current=date]:text-foreground"
+              className={[
+                ...layerCardSecondaryClasses,
+                "sticky top-0 z-10 justify-between border-b border-border bg-elevated aria-[current=date]:text-foreground",
+              ].join(" ")}
             >
               <time dateTime={iso}>{label}</time>
               {current && (
-                <span className="rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
+                <Badge
+                  variant="color"
+                  size="sm"
+                  className="bg-primary text-primary-foreground ring-transparent"
+                >
                   {todayLabel}
-                </span>
+                </Badge>
               )}
             </h4>
             {entries ? (
@@ -122,7 +136,10 @@ export function Agenda<T extends AgendaEvent>({
                   <li
                     key={event.id}
                     data-event-id={event.id}
-                    className="flex min-h-9 items-start gap-3 border-b border-border/50 px-4 py-2 text-xs leading-5 hover:bg-muted/40"
+                    className={[
+                      ...tableRowClasses,
+                      "flex min-h-10 items-start gap-3 border-border px-4 py-2",
+                    ].join(" ")}
                   >
                     {renderEvent ? (
                       renderEvent(event.original, time)
@@ -140,7 +157,9 @@ export function Agenda<T extends AgendaEvent>({
                 ))}
               </ul>
             ) : (
-              <div className="px-4 py-2 text-xs text-muted-foreground">{emptyDay}</div>
+              <div className="border-b border-border px-4 py-2 text-muted-foreground">
+                {emptyDay}
+              </div>
             )}
           </div>
         );
