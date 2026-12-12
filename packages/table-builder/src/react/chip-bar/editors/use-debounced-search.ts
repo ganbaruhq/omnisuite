@@ -3,7 +3,8 @@ import type { LookupItem, LookupSource } from "../../../core/filters/kinds/looku
 
 /** What the lookup editor shows: one notice, and results only once they answer the typed text. */
 export type SearchView =
-  | { readonly phase: "tooShort" | "searching" | "failed" }
+  | { readonly phase: "tooShort" | "searching" }
+  | { readonly phase: "failed"; readonly message?: string }
   | { readonly phase: "empty"; readonly query: string }
   | { readonly phase: "found"; readonly items: readonly LookupItem[]; readonly hasMore: boolean };
 
@@ -32,7 +33,10 @@ export function useDebouncedSearch(
   const result = source.useSearch(long ? settled : "");
   if (text.length < minLength) return { phase: "tooShort" };
   if (settled !== text || result.status === "loading") return { phase: "searching" };
-  if (result.status === "failed") return { phase: "failed" };
+  if (result.status === "failed")
+    return result.message === undefined
+      ? { phase: "failed" }
+      : { phase: "failed", message: result.message };
   if (result.items.length === 0) return { phase: "empty", query: settled };
   return { phase: "found", items: result.items, hasMore: result.hasMore };
 }

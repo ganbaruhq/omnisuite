@@ -55,7 +55,7 @@ export function FilterChip({ field, value, onChange, valueRef }: FilterChipProps
         {field.default === undefined ? (
           <Button
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label={text("table-builder.filter.remove", { label })}
             onClick={() => onChange(undefined)}
           >

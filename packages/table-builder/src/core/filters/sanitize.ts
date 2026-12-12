@@ -6,9 +6,11 @@ import type { FilterField, FilterOperator, FilterValues } from "./types.ts";
 /** A filter set before it is typed against one config: set fields only. */
 export type AnyFilterValues = Readonly<Record<string, unknown>>;
 
-/** The field's operator: its own choice, or its kind's chip default. */
-export const operatorOf = (field: FilterField): FilterOperator =>
-  field.operator ?? kindOf(field).operators[0];
+/** The field's operator: its own choice, or its kind's default for it. */
+export const operatorOf = (field: FilterField): FilterOperator => {
+  const kind = kindOf(field);
+  return field.operator ?? kind.defaultOperator?.(field) ?? kind.operators[0];
+};
 
 /** The field's default, cleaned, or `undefined` when it has none. */
 export const defaultOf = (field: FilterField): unknown =>

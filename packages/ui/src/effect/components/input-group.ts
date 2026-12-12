@@ -74,7 +74,7 @@ export const InputGroupButton = <Msg, R = never>(
 ) => {
   const { size = "xs", variant = "ghost", ...rest } = options;
   return styledSlot(
-    Button(h, { ...rest, variant }),
+    Button(h, { ...rest, variant, size: "sm" }),
     "button",
     inputGroupButtonVariants({ size }),
   ).attr("data-size", size);

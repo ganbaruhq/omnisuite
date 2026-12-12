@@ -11,7 +11,13 @@ import {
   CommandList,
 } from "@omnisuite/ui/components/command";
 import { Kbd } from "@omnisuite/ui/components/kbd";
-import { Popover, PopoverContent, PopoverTrigger } from "@omnisuite/ui/components/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@omnisuite/ui/components/popover";
 import type { AnyFilterValues } from "../../core/filters/sanitize.ts";
 import type { FilterField } from "../../core/filters/types.ts";
 import { useMessages } from "../provider.tsx";
@@ -76,10 +82,12 @@ export function AddFilterMenu({
         >
           <IconPlus data-icon="inline-start" aria-hidden="true" />
           {text("table-builder.filter.add")}
-          <Kbd aria-hidden="true">F</Kbd>
+          <Kbd data-icon="inline-end" aria-hidden="true" className="h-4 min-w-4 text-[10px]">
+            F
+          </Kbd>
         </PopoverTrigger>
       </ButtonGroup>
-      <PopoverContent anchor={pickedChip} align="start" className={editorPopoverClass}>
+      <PopoverContent anchor={pickedChip} align="start" className={`${editorPopoverClass} gap-0`}>
         {picked === undefined ? (
           <Command label={text("table-builder.filter.addMenu")}>
             <CommandInput
@@ -107,12 +115,19 @@ export function AddFilterMenu({
             </CommandList>
           </Command>
         ) : (
-          <FieldEditor
-            field={picked}
-            value={values[picked.name] as never}
-            onChange={(value) => onChange(picked.name, value)}
-            onDone={close}
-          />
+          <>
+            {values[picked.name] === undefined && (
+              <PopoverHeader className="px-3 pt-2 pb-1">
+                <PopoverTitle>{message(picked.label)}</PopoverTitle>
+              </PopoverHeader>
+            )}
+            <FieldEditor
+              field={picked}
+              value={values[picked.name] as never}
+              onChange={(value) => onChange(picked.name, value)}
+              onDone={close}
+            />
+          </>
         )}
       </PopoverContent>
     </Popover>

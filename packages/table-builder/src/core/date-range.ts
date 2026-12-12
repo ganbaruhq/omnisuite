@@ -68,7 +68,8 @@ function startOfDay(day: string, timeZone: string): number {
  * A dateRange value as the instants an API takes. Call it when the request is built, with the
  * request's `now`, so a preset keeps rolling: it gives only `from = now − hours`. A custom range
  * runs from the start of `from` to the last millisecond of `to`, as days in `timeZone`. A value
- * the field can't use counts as its default.
+ * the field can't use counts as its default; a field without a default must be set (check for
+ * `undefined` before resolving it).
  */
 export function resolveDateRange(
   value: DateRangeValue,
@@ -77,12 +78,17 @@ export function resolveDateRange(
   timeZone: string,
 ): ResolvedDateRange {
   const range =
-    dateRangeKind.sanitize(field, value) ?? dateRangeKind.sanitize(field, field.default);
+    dateRangeKind.sanitize(field, value) ??
+    (field.default === undefined ? undefined : dateRangeKind.sanitize(field, field.default));
   if (range === undefined) {
-    throw new Error(`dateRange "${field.name}": default "${field.default}" is not a preset`);
+    throw new Error(
+      field.default === undefined
+        ? `dateRange "${field.name}": the value is not a range and the field has no default`
+        : `dateRange "${field.name}": default "${field.default}" is not a preset`,
+    );
   }
   if ("preset" in range) {
-    const { hours } = field.presets.find(({ id }) => id === range.preset) ?? { hours: 0 };
+    const { hours } = field.presets?.find(({ id }) => id === range.preset) ?? { hours: 0 };
     return { from: new Date(now.getTime() - hours * HOUR_MS) };
   }
   return {
