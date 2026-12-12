@@ -11,6 +11,7 @@
   table-builder: lookup sources can supply a specific search failure message.
 
   table-builder: an unset filter's editor shows the field name in the popover header.
+
 - Updated dependencies [1d09f1a]
   - @omnisuite/ui@0.5.1
 

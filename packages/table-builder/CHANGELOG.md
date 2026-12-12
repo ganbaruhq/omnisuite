@@ -19,6 +19,7 @@
   React buttons, inputs and input groups use the small size by default. The filter chip's remove button matches the new height.
 
   The Add Filter button uses a compact F keycap with the standard trailing icon spacing.
+
 - Updated dependencies [1d09f1a]
   - @omnisuite/ui@0.5.1
 
