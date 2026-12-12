@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- dd39348: Use compact agenda text and a small modern Badge with a primary dot for today.
+- dd39348: Use compact agenda text and a small green success Badge for today.
 
 ## 0.2.1
 
