@@ -1,5 +1,5 @@
 import { agendaOf, agendaPeriodOf, type AgendaView } from "@omnisuite/calendar-core";
-import { Badge } from "@omnisuite/ui/components/badge";
+import { Badge, BadgeDot } from "@omnisuite/ui/components/badge";
 import { layerCardSecondaryClasses } from "@omnisuite/ui/lib/recipes/layer-card";
 import { tableRowClasses } from "@omnisuite/ui/lib/recipes/table";
 import { useMemo, type ReactNode } from "react";
@@ -93,7 +93,7 @@ export function Agenda<T extends AgendaEvent>({
     <div
       data-agenda-root=""
       data-agenda-view={view}
-      className="bg-background text-sm text-foreground"
+      className="bg-background text-xs text-foreground"
     >
       {dates.map((date, index) => {
         const iso = date.toString();
@@ -107,7 +107,7 @@ export function Agenda<T extends AgendaEvent>({
         return (
           <div key={iso} data-agenda-group={iso}>
             {view === "year" && date.month !== dates[index - 1]?.month && (
-              <h3 className="border-b px-4 py-3 text-sm font-semibold">
+              <h3 className="border-b px-4 py-3 font-semibold">
                 {date.toLocaleString(locale, { month: "long", year: "numeric" })}
               </h3>
             )}
@@ -121,11 +121,8 @@ export function Agenda<T extends AgendaEvent>({
             >
               <time dateTime={iso}>{label}</time>
               {current && (
-                <Badge
-                  variant="color"
-                  size="sm"
-                  className="bg-primary text-primary-foreground ring-transparent"
-                >
+                <Badge variant="modern" size="sm">
+                  <BadgeDot className="bg-primary" />
                   {todayLabel}
                 </Badge>
               )}
