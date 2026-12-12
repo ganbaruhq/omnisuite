@@ -51,3 +51,37 @@ describe("lookup in the URL and the rule group", () => {
     ]);
   });
 });
+
+describe("lookup with multiple", () => {
+  const many = defineTable({
+    columns: [],
+    filters: [
+      {
+        kind: "lookup",
+        name: "teachers",
+        label: "Teachers",
+        multiple: true,
+        max: 2,
+        isValid: (value: string) => /^\d+$/.test(value),
+      },
+    ],
+  });
+  const [teachers] = many.filters;
+
+  it("keeps a de-duplicated list of valid values, at most max", () => {
+    expect(sanitizeValue(teachers, [" 1 ", "1", "x", "2", "3"])).toEqual(["1", "2"]);
+    expect(sanitizeValue(teachers, "4")).toEqual(["4"]);
+    expect(sanitizeValue(teachers, ["", "x"])).toBeUndefined();
+  });
+
+  it("round-trips as a list and filters with in", () => {
+    const state = parseTableSearch(many, { filters: { teachers: ["1", "2"] } });
+    // A multiple field's value is typed as a list.
+    const picked: readonly string[] | undefined = state.filters.teachers;
+    expect(picked).toEqual(["1", "2"]);
+    expect(toTableSearch(many, state)).toEqual({ filters: { teachers: ["1", "2"] } });
+    expect(toRuleGroup(many, { teachers: ["1", "2"] }).rules).toEqual([
+      { field: "teachers", operator: "in", value: ["1", "2"] },
+    ]);
+  });
+});

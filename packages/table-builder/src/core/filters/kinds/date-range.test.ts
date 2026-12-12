@@ -120,3 +120,28 @@ describe("dateRange chip label", () => {
     expect(label({ from: "2026-12-01", to: "2026-12-01" })).toBe("Dec 1, 2026");
   });
 });
+
+describe("dateRange without a default or presets", () => {
+  const open = defineTable({
+    columns: [],
+    filters: [{ kind: "dateRange", name: "day", label: "Day" }],
+  });
+  const [day] = open.filters;
+
+  it("starts unset and drops a bad value instead of falling back", () => {
+    expect(initialState(open).filters).toEqual({});
+    expect(sanitizeValue(day, "7d")).toBeUndefined();
+    expect(sanitizeValue(day, { from: "2026-12-05", to: "2026-12-01" })).toBeUndefined();
+  });
+
+  it("keeps a future range and round-trips it", () => {
+    const state = parseTableSearch(open, {
+      filters: { day: { from: "2030-01-01", to: "2030-01-31" } },
+    });
+    expect(state.filters).toEqual({ day: { from: "2030-01-01", to: "2030-01-31" } });
+    expect(toTableSearch(open, state)).toEqual({
+      filters: { day: { from: "2030-01-01", to: "2030-01-31" } },
+    });
+    expect(toTableSearch(open, setFilter(open, state, "day", undefined).state)).toEqual({});
+  });
+});

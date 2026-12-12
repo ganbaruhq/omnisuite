@@ -9,12 +9,17 @@ export interface DatePreset {
   readonly hours: number;
 }
 
-/** A span of days: a preset, or a custom range picked on a calendar. */
+/**
+ * A span of days: a preset, or a custom range picked on a calendar. Without a `default` the field
+ * starts empty and can be cleared; without presets it is a calendar only, and its range may lie
+ * in the future unless `max` says otherwise.
+ */
 export interface DateRangeField extends FilterFieldBase<"dateRange"> {
   readonly operator?: "between";
-  readonly presets: readonly DatePreset[];
-  /** The preset id the field starts at and resets to. */
-  readonly default: string;
+  /** Rolling windows that end now. None leaves only the calendar. */
+  readonly presets?: readonly DatePreset[];
+  /** The preset id the field starts at and resets to. Without one, the field may be unset. */
+  readonly default?: string;
   /** `"today"` keeps later days out of the picker. A range from a link is not limited by it. */
   readonly max?: "today";
 }
@@ -63,7 +68,7 @@ const isRecord = (raw: unknown): raw is Readonly<Record<string, unknown>> =>
 function sanitizeDateRange(field: DateRangeField, raw: unknown): DateRangeValue | undefined {
   const preset = isRecord(raw) ? raw["preset"] : raw;
   if (typeof preset === "string") {
-    return field.presets.some(({ id }) => id === preset) ? { preset } : undefined;
+    return (field.presets ?? []).some(({ id }) => id === preset) ? { preset } : undefined;
   }
   if (!isRecord(raw)) return undefined;
   const { from, to } = raw;
@@ -80,7 +85,7 @@ export const dateRangeKind: FilterKind<DateRangeField, DateRangeValue> = {
     "preset" in value ? value.preset : { from: value.from, to: value.to },
   label: (field, value, { locale, message }) => {
     if ("preset" in value) {
-      const preset = field.presets.find(({ id }) => id === value.preset);
+      const preset = field.presets?.find(({ id }) => id === value.preset);
       return preset === undefined ? value.preset : message(preset.label);
     }
     return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(

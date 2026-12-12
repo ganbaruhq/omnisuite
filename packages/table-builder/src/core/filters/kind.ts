@@ -24,6 +24,8 @@ export interface LabelContext extends MessageResolver {
 export interface FilterKind<F extends FilterFieldBase, V> {
   /** The operators a field of this kind may choose. The first is the chip's default. */
   readonly operators: readonly [FilterOperator, ...FilterOperator[]];
+  /** The operator a field gets when it names none, where that depends on the field. */
+  defaultOperator?(field: F): FilterOperator;
   /** Typed text: the URL is written after a debounce rather than at once. */
   readonly debounceUrl?: boolean;
   /**

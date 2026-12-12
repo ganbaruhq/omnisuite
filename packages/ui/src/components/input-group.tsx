@@ -19,7 +19,7 @@ import type { ControlSize } from "@omnisuite/ui/lib/recipes/control";
 
 function InputGroup({
   className,
-  size = "default",
+  size = "sm",
   ...props
 }: React.ComponentProps<"div"> & { size?: ControlSize }) {
   return (

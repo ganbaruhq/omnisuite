@@ -200,7 +200,7 @@ function ButtonBase({
   );
 }
 
-function Button({ className, variant = "default", size = "default", ...props }: ButtonProps) {
+function Button({ className, variant = "default", size = "sm", ...props }: ButtonProps) {
   return (
     <ButtonBase size={size} styles={buttonVariants({ variant, size, className })} {...props} />
   );

@@ -116,7 +116,7 @@ export function Agenda<T extends AgendaEvent>({
               aria-current={current ? "date" : undefined}
               className={[
                 ...layerCardSecondaryClasses,
-                "sticky top-0 z-10 justify-between border-b border-border bg-elevated aria-[current=date]:text-foreground",
+                "sticky top-0 z-10 gap-3 border-b border-border bg-elevated aria-[current=date]:text-foreground",
               ].join(" ")}
             >
               <time dateTime={iso}>{label}</time>

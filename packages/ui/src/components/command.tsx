@@ -79,6 +79,7 @@ function CommandInput({
       <InputGroup className="bg-input/20">
         <CommandPrimitive.Input
           data-slot="command-input"
+          data-omnisuite-slot="input-group-control"
           className={cn(
             "w-full text-xs/relaxed outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
             controlTouchTextClasses,

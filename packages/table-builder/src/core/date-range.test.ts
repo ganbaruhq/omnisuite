@@ -99,3 +99,23 @@ describe("resolveDateRange: custom ranges", () => {
     });
   });
 });
+
+describe("resolveDateRange: a field without a default", () => {
+  const [day] = defineTable({
+    columns: [],
+    filters: [{ kind: "dateRange", name: "day", label: "Day" }],
+  }).filters;
+
+  it("resolves a custom range as days in the time zone", () => {
+    expect(
+      resolveDateRange({ from: "2030-01-01", to: "2030-01-02" }, day, now, "Asia/Ho_Chi_Minh"),
+    ).toEqual({
+      from: new Date("2029-12-31T17:00:00.000Z"),
+      to: new Date("2030-01-02T16:59:59.999Z"),
+    });
+  });
+
+  it("throws on a value it can't use, having nothing to fall back to", () => {
+    expect(() => resolveDateRange({ preset: "7d" }, day, now, "UTC")).toThrow(/no default/);
+  });
+});

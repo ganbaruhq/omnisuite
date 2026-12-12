@@ -12,6 +12,7 @@ import { Command, CommandGroup, CommandItem, CommandList } from "@omnisuite/ui/c
 import { dayIn } from "../../../core/date-range.ts";
 import type { DateRangeField } from "../../../core/filters/kinds/date-range.ts";
 import { useMessages } from "../../provider.tsx";
+import { ClearRow } from "./clear-row.tsx";
 import type { EditorProps } from "./types.ts";
 
 /** The month before `day`'s, as `YYYY-MM`, so a range ending on `day` shows in the right month. */
@@ -23,42 +24,71 @@ function monthBefore(day: string): string {
 
 /**
  * The presets beside a two-month calendar. Picking a preset, or both ends of a range, applies it
- * and closes. A dateRange field always has a value, so there is no clear row.
+ * and closes. A field without presets shows the calendar alone; one without a default has a
+ * clear row while it is set.
  */
 export function DateRangeEditor({ field, value, onChange, onDone }: EditorProps<DateRangeField>) {
   const { locale, message, text } = useMessages();
+  const root = React.useRef<HTMLDivElement>(null);
   const presets = React.useRef<HTMLDivElement>(null);
-  // The editor may replace the field list inside an open popover, which moves no focus.
-  React.useEffect(() => presets.current?.focus(), []);
+  // The editor may replace the field list inside an open popover, which moves no focus. Without
+  // a side list, the calendar's focusable day takes it.
+  React.useEffect(
+    () =>
+      (
+        presets.current ?? root.current?.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]')
+      )?.focus(),
+    [],
+  );
   const today = dayIn(new Date());
   const preset = value !== undefined && "preset" in value ? value.preset : undefined;
   const range = value !== undefined && !("preset" in value) ? value : undefined;
   const presetsLabel = text("table-builder.dateRange.presets");
+  const presetList = field.presets ?? [];
+  const clearable = value !== undefined && field.default === undefined;
   return (
-    <div data-editor-width="fit" className="flex flex-col sm:flex-row">
-      {/* The kit's command fills its box; beside the calendar the box keeps to the presets' width. */}
-      <div className="border-b border-border/50 sm:w-40 sm:border-r sm:border-b-0">
-        <Command ref={presets} label={presetsLabel} tabIndex={-1} defaultValue={preset ?? ""} loop>
-          <CommandList label={presetsLabel}>
-            <CommandGroup>
-              {field.presets.map(({ id, label }) => (
-                <CommandItem
-                  key={id}
-                  value={id}
-                  data-checked={id === preset}
-                  aria-checked={id === preset}
-                  onSelect={() => {
-                    onChange({ preset: id });
+    <div ref={root} data-editor-width="fit" className="flex flex-col sm:flex-row">
+      {presetList.length === 0 && !clearable ? null : (
+        // The kit's command fills its box; beside the calendar the box keeps to the presets' width.
+        <div className="border-b border-border/50 sm:w-40 sm:border-r sm:border-b-0">
+          <Command
+            ref={presets}
+            label={presetsLabel}
+            tabIndex={-1}
+            defaultValue={preset ?? ""}
+            loop
+          >
+            <CommandList label={presetsLabel}>
+              {presetList.length === 0 ? null : (
+                <CommandGroup>
+                  {presetList.map(({ id, label }) => (
+                    <CommandItem
+                      key={id}
+                      value={id}
+                      data-checked={id === preset}
+                      aria-checked={id === preset}
+                      onSelect={() => {
+                        onChange({ preset: id });
+                        onDone();
+                      }}
+                    >
+                      {message(label)}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              )}
+              {clearable ? (
+                <ClearRow
+                  onClear={() => {
+                    onChange(undefined);
                     onDone();
                   }}
-                >
-                  {message(label)}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </div>
+                />
+              ) : null}
+            </CommandList>
+          </Command>
+        </div>
+      )}
       <Calendar
         aria-label={text("table-builder.dateRange.calendar")}
         mode="range"

@@ -10,7 +10,7 @@ type InputProps = Omit<React.ComponentProps<typeof InputPrimitive>, "size"> & {
   size?: ControlSize;
 };
 
-function Input({ className, type, size = "default", ...props }: InputProps) {
+function Input({ className, type, size = "sm", ...props }: InputProps) {
   return (
     <InputPrimitive
       type={type}
