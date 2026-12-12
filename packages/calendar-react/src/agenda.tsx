@@ -1,5 +1,5 @@
 import { agendaOf, agendaPeriodOf, type AgendaView } from "@omnisuite/calendar-core";
-import { Badge } from "@omnisuite/ui/components/badge";
+import { Badge, BadgeDot } from "@omnisuite/ui/components/badge";
 import { layerCardSecondaryClasses } from "@omnisuite/ui/lib/recipes/layer-card";
 import { tableRowClasses } from "@omnisuite/ui/lib/recipes/table";
 import { useMemo, type ReactNode } from "react";
@@ -121,7 +121,8 @@ export function Agenda<T extends AgendaEvent>({
             >
               <time dateTime={iso}>{label}</time>
               {current && (
-                <Badge variant="color" color="success" size="sm">
+                <Badge variant="modern" color="success" size="sm">
+                  <BadgeDot />
                   {todayLabel}
                 </Badge>
               )}
