@@ -2,11 +2,12 @@
 
 Shared packages published to npm under the `@omnisuite` scope.
 
-| Package                    | What it is                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `@omnisuite/ui`            | shadcn-based React components and theme (UI SDK, Tabler icons).                           |
-| `@omnisuite/calendar-core` | Headless calendar and resource timeline model (Effect, Temporal).                         |
-| `@omnisuite/table-builder` | Data table and filters on react-querybuilder's model: `/core` without React, `/react` UI. |
+| Package                     | What it is                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `@omnisuite/ui`             | shadcn-based React components and theme (UI SDK, Tabler icons).                           |
+| `@omnisuite/calendar-react` | [React agenda list](packages/calendar-react/README.md) with day groups and custom rows.   |
+| `@omnisuite/calendar-core`  | Headless calendar and resource timeline model (Effect, Temporal).                         |
+| `@omnisuite/table-builder`  | Data table and filters on react-querybuilder's model: `/core` without React, `/react` UI. |
 
 `packages/` holds these published packages and two private workspace packages, which are never
 published (`"private": true`):
