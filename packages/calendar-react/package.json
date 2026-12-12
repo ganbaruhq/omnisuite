@@ -1,0 +1,52 @@
+{
+  "name": "@omnisuite/calendar-react",
+  "version": "0.1.0",
+  "description": "React agenda views for Omnisuite Calendar.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ganbaruhq/omnisuite.git",
+    "directory": "packages/calendar-react"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./styles.css": "./dist/styles.css"
+    },
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/styles.css','dist/styles.css')\"",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@omnisuite/calendar-core": "^0.2.0",
+    "temporal-polyfill": "^1.0.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite-plus": "1.7.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}
