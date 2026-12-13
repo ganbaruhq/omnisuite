@@ -1,6 +1,6 @@
 {
   "name": "@omnisuite/ui",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "shadcn-based React components and theme for Omnisuite.",
   "repository": {
     "type": "git",

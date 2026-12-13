@@ -1,5 +1,12 @@
 # @omnisuite/ui
 
+## 0.5.3
+
+### Patch Changes
+
+- 1c28c8c: Share menu spacing tokens across dropdowns and command popovers. Align inline search, section headings and compact rows with the small button size.
+- 1c28c8c: Keep secondary buttons filled on hover and when expanded, using the secondary theme colors.
+
 ## 0.5.2
 
 ### Patch Changes
