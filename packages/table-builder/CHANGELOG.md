@@ -1,5 +1,11 @@
 # @omnisuite/table-builder
 
+## 0.2.2
+
+### Patch Changes
+
+- Add a gap before the keyboard shortcut hint in the add-filter button.
+
 ## 0.2.1
 
 ### Patch Changes
