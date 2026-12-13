@@ -4,6 +4,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter/opsz.css";
 @import "./typeset.css";
+@import "./menu.css";
 
 /* Fontsource splits Inter by alphabet, and its files can render at different heights: "ờ" came out
    shorter than "o". Draw Latin and Vietnamese from one file (fonts/README.md); declared after

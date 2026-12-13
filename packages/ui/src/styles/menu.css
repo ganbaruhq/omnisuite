@@ -1,0 +1,127 @@
+:root {
+  --menu-padding: var(--spacing);
+  --menu-heading-padding-block: calc(2 * var(--spacing));
+  --menu-input-padding-block: 0px;
+  --menu-divider-width: 1px;
+  --menu-line-height: var(--leading-relaxed);
+  --menu-input-height: calc(8 * var(--spacing));
+  /* Match the small button's h-7, px-2 and vertically centered label. */
+  --menu-item-padding-inline: calc(2 * var(--spacing));
+  --menu-item-padding-block: 0;
+  --menu-item-min-height: calc(7 * var(--spacing));
+}
+
+@layer utilities {
+  [data-slot="menu-content"],
+  [data-slot="menu-sub-content"] {
+    padding: var(--menu-padding);
+  }
+
+  [data-slot="popover-content"] {
+    --menu-divider: var(--menu-divider-width) solid var(--border);
+    --menu-text-inset: calc(var(--menu-padding) + var(--menu-item-padding-inline));
+    --menu-edge-offset: calc(-1 * var(--menu-padding));
+
+    > [data-slot="popover-header"]:has(+ [data-slot="command"]) {
+      padding: 0;
+    }
+
+    > [data-slot="popover-header"]:has(+ [data-slot="command"]) [data-slot="popover-title"],
+    [data-slot="command-group"] > [cmdk-group-heading] {
+      padding: var(--menu-heading-padding-block) var(--menu-text-inset);
+      border-block-end: var(--menu-divider);
+      color: var(--muted-foreground);
+      font-size: var(--text-xs);
+      font-weight: var(--font-weight-medium);
+      line-height: var(--menu-line-height);
+    }
+  }
+
+  [data-slot="popover-content"] > [data-slot="command"] {
+    padding: var(--menu-padding);
+
+    [data-slot="command-input-wrapper"] {
+      margin: var(--menu-edge-offset) var(--menu-edge-offset) 0;
+      padding: var(--menu-input-padding-block) var(--menu-padding);
+      border-block-end: var(--menu-divider);
+    }
+
+    [data-slot="command-input-wrapper"] > [data-slot="input-group"] {
+      height: var(--menu-input-height);
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+
+      [data-slot="input-group-addon"] {
+        display: none;
+      }
+
+      [data-slot="command-input"] {
+        height: 100%;
+        caret-color: var(--ring);
+        line-height: var(--menu-line-height);
+        padding-inline: var(--menu-item-padding-inline);
+      }
+    }
+
+    [data-slot="command-group"] {
+      padding: 0;
+
+      &:has(> [cmdk-group-heading]) {
+        margin-inline: var(--menu-edge-offset);
+        border-block-start: var(--menu-divider);
+
+        > [cmdk-group-items] {
+          padding: var(--menu-padding) var(--menu-padding) 0;
+        }
+      }
+    }
+
+    [data-slot="command-input-wrapper"]
+      + [data-slot="command-list"]:has(
+        [data-slot="command-group"]:first-child > [cmdk-group-heading]
+      ) {
+      padding-top: 0;
+
+      [data-slot="command-group"]:first-child {
+        border-block-start: 0;
+      }
+    }
+
+    [data-slot="command-group"] + [data-slot="command-group"]:not(:has(> [cmdk-group-heading])),
+    [data-slot="command-input-wrapper"] + [data-slot="command-list"] {
+      padding-top: var(--menu-padding);
+    }
+
+    [data-slot="command-group"] + [data-slot="command-group"]:has(> [cmdk-group-heading]) {
+      margin-top: var(--menu-padding);
+    }
+
+    /* Reserve one row so the panel stays still when the first action appears. */
+    [data-slot="command-empty"] {
+      display: grid;
+      align-items: center;
+      min-height: var(--menu-item-min-height);
+      padding: var(--menu-item-padding-block) var(--menu-item-padding-inline);
+      color: var(--muted-foreground);
+    }
+  }
+
+  [data-slot="command-item"],
+  [data-slot="menu-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"] {
+    min-height: var(--menu-item-min-height);
+    padding-block: var(--menu-item-padding-block);
+    line-height: var(--menu-line-height);
+
+    &:not([data-inset]) {
+      padding-inline-start: var(--menu-item-padding-inline);
+    }
+
+    &:not([role="menuitemcheckbox"], [role="menuitemradio"]) {
+      padding-inline-end: var(--menu-item-padding-inline);
+    }
+  }
+}
