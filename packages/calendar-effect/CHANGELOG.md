@@ -1,5 +1,12 @@
 # @omnisuite/calendar-effect
 
+## 0.2.6
+
+### Patch Changes
+
+- Updated dependencies [73f1211]
+  - @omnisuite/ui@0.7.0
+
 ## 0.2.5
 
 ### Patch Changes
