@@ -1,5 +1,11 @@
 # @omnisuite/ui
 
+## 0.8.0
+
+### Minor Changes
+
+- 3ffae5b: Add a `[data-theme]` shadcn token bridge (deriving Omnisuite surface/badge/invert tokens and resetting nested radius/control overrides) and ship the `olive` (Lyra) theme preset.
+
 ## 0.7.0
 
 ### Minor Changes
