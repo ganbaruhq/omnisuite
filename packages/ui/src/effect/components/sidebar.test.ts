@@ -112,7 +112,7 @@ describe("Effect Sidebar", () => {
     expect(link).toMatch(/^<a /);
     expect(link).toMatch(/ data-active[ >]/);
     expect(link).toContain('data-size="default"');
-    expect(link).toContain("data-active:bg-primary/10");
+    expect(link).toContain("data-active:bg-sidebar-primary/10");
     const button = html.match(/<button[^>]*data-slot="sidebar-menu-button"[^>]*>/)?.[0] ?? "";
     expect(button).not.toMatch(/ data-active[ >=]/);
     expect(button).toContain('data-size="lg"');
