@@ -1,6 +1,6 @@
 {
   "name": "@omnisuite/calendar-react",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "React agenda views for Omnisuite Calendar.",
   "repository": {
     "type": "git",
