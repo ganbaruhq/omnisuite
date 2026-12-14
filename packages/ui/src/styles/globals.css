@@ -177,6 +177,17 @@
   --chart-4: oklch(0.5 0.134 242.749);
   --chart-5: oklch(0.443 0.11 240.79);
   --radius: 0.625rem;
+  --control-height-xs: calc(var(--spacing) * 6);
+  --control-height-sm: calc(var(--spacing) * 7);
+  --control-height-default: calc(var(--spacing) * 8);
+  --control-height-md: calc(var(--spacing) * 9);
+  --control-height-lg: calc(var(--spacing) * 10);
+  --control-px-xs: calc(var(--spacing) * 2);
+  --control-px-sm: calc(var(--spacing) * 2);
+  --control-px-default: calc(var(--spacing) * 2.5);
+  --control-px-md: calc(var(--spacing) * 3);
+  --control-px-lg: calc(var(--spacing) * 3.5);
+  --control-font-size: var(--text-xs);
   --shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -274,6 +285,17 @@
   --popover-radius: calc(var(--radius) * 1.8);
   --item-radius: calc(var(--radius) * 1.4);
   --tooltip-radius: calc(var(--radius) * 1.4);
+  --control-height-xs: calc(var(--spacing) * 6);
+  --control-height-sm: calc(var(--spacing) * 8);
+  --control-height-default: calc(var(--spacing) * 9);
+  --control-height-md: calc(var(--spacing) * 10);
+  --control-height-lg: calc(var(--spacing) * 11);
+  --control-px-xs: calc(var(--spacing) * 2);
+  --control-px-sm: calc(var(--spacing) * 3);
+  --control-px-default: calc(var(--spacing) * 3.5);
+  --control-px-md: calc(var(--spacing) * 4);
+  --control-px-lg: calc(var(--spacing) * 4.5);
+  --control-font-size: var(--text-sm);
 
   --badge-modern-foreground: var(--color-neutral-700);
   --badge-modern-ring: var(--color-neutral-300);

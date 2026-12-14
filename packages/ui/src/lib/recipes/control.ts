@@ -15,7 +15,7 @@ export type ControlSize = "xs" | "sm" | "default" | "md" | "lg";
 // The variables inherit, so a wrapper can set them for parts that are not the
 // control itself (NativeSelect's icon, InputGroup's addons and inner input).
 export const controlSizeVars =
-  "[--control-height:calc(var(--spacing)*8)] [--control-px:calc(var(--spacing)*2.5)] data-[size=xs]:[--control-height:calc(var(--spacing)*6)] data-[size=xs]:[--control-px:calc(var(--spacing)*2)] data-[size=sm]:[--control-height:calc(var(--spacing)*7)] data-[size=sm]:[--control-px:calc(var(--spacing)*2)] data-[size=md]:[--control-height:calc(var(--spacing)*9)] data-[size=md]:[--control-px:calc(var(--spacing)*3)] data-[size=lg]:[--control-height:calc(var(--spacing)*10)] data-[size=lg]:[--control-px:calc(var(--spacing)*3.5)]";
+  "[--control-height:var(--control-height-default)] [--control-px:var(--control-px-default)] data-[size=xs]:[--control-height:var(--control-height-xs)] data-[size=xs]:[--control-px:var(--control-px-xs)] data-[size=sm]:[--control-height:var(--control-height-sm)] data-[size=sm]:[--control-px:var(--control-px-sm)] data-[size=md]:[--control-height:var(--control-height-md)] data-[size=md]:[--control-px:var(--control-px-md)] data-[size=lg]:[--control-height:var(--control-height-lg)] data-[size=lg]:[--control-px:var(--control-px-lg)]";
 
 // Height and corner radius. Side padding is left to each control, which reads
 // `--control-px` where its own layout needs it.
