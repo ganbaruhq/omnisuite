@@ -5,6 +5,7 @@ import { initialPage, type PageInput } from "./paging.ts";
 
 /** Everything a table's URL holds: the filter set, the sort and the page. */
 export interface TableState<C extends TableConfig = TableConfig> {
+  readonly view?: string;
   readonly filters: FilterValues<C>;
   readonly sort: readonly SortKey[];
   readonly page: PageInput;

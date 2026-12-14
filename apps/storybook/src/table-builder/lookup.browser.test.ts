@@ -71,7 +71,7 @@ it("applies a pick, closes, and keeps the URL value-only", async () => {
   await userEvent.click(page.getByRole("option", { name: /Grace Hopper/ }));
   await expect.element(search()).not.toBeInTheDocument();
   await expect.element(chip("Recipient")).toHaveTextContent("Grace Hopper");
-  await expect.poll(url).toBe(`?filters={"recipient":"u-1002"}`);
+  await expect.poll(url).toBe(`?recipient=u-1002`);
 });
 
 it("tells the viewer when the search has more, no or failed results", async () => {
@@ -96,7 +96,7 @@ it("offers a pasted id as its own row, labelled by the page once it loads", asyn
   await userEvent.click(typed);
   await expect.element(chip("Recipient")).toHaveTextContent("Loading…");
   await expect.element(chip("Recipient")).toHaveTextContent("Donald Knuth");
-  await expect.poll(url).toBe(`?filters={"recipient":"u-1007"}`);
+  await expect.poll(url).toBe(`?recipient=u-1007`);
 });
 
 it("shows linked values raw until the page's labels and list load", async () => {
@@ -114,9 +114,7 @@ it("shows linked values raw until the page's labels and list load", async () => 
     .element(list.getByRole("option", { name: "wf-legacy" }))
     .toHaveAttribute("aria-checked", "true");
   await userEvent.click(list.getByRole("option", { name: "Welcome email" }));
-  await expect
-    .poll(url)
-    .toBe(`?filters={"recipient":"u-1002","workflow":["wf-1","wf-2","wf-legacy"]}`);
+  await expect.poll(url).toBe(`?recipient=u-1002&workflow=wf-1&workflow=wf-2&workflow=wf-legacy`);
 });
 
 it("says when the loaded list failed", async () => {
@@ -141,7 +139,7 @@ it("remembers a picked label while the table is mounted, and forgets it on unmou
   await userEvent.click(page.getByRole("option", { name: /Alan Turing/ }));
   // The page's label failed, so the chip shows the one remembered from the pick.
   await expect.element(chip("Recipient")).toHaveTextContent("Alan Turing");
-  await expect.poll(url).toBe(`?filters={"recipient":"u-1003"}`);
+  await expect.poll(url).toBe(`?recipient=u-1003`);
   await userEvent.click(page.getByRole("button", { name: "Unmount the table" }));
   await expect.element(bar()).not.toBeInTheDocument();
   await userEvent.click(page.getByRole("button", { name: "Mount the table" }));

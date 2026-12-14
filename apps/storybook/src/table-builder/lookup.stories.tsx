@@ -47,7 +47,7 @@ interface NotificationFiltersProps {
  * loads. The searches the directory ran are listed under the bar.
  */
 function NotificationFilters({ initialUrl = "", sources = "ok" }: NotificationFiltersProps) {
-  const url = useFakeUrl(initialUrl);
+  const url = useFakeUrl(initialUrl, notifications);
   const table = useTableState(notifications, url);
   const [mounted, setMounted] = React.useState(true);
   const [searches, setSearches] = React.useState<readonly string[]>([]);

@@ -23,12 +23,13 @@ export interface PendingBatch {
 }
 
 /**
- * Every batch an infinite table has loaded, in order. `first` is the first loaded page, the one
- * the URL holds; loading more never changes it.
+ * Every batch an infinite table has loaded, in order. `first` is the first loaded page, independent of the visible batch.
  */
 export interface InfiniteList<Row> {
   /** What the rows belong to (the filters and sort); a new key starts a new list. */
   readonly key: string;
+  /** Actual batch boundaries, including short and browser-filtered cursor batches. */
+  readonly batches: readonly { readonly page: PageInput; readonly rows: readonly Row[] }[];
   readonly first: PageInput;
   readonly last: PageInput;
   readonly rows: readonly Row[];
@@ -49,6 +50,7 @@ export const startList = <Row>(key: string, first: PageInput, id: number): Infin
   key,
   first,
   last: first,
+  batches: [],
   rows: [],
   total: undefined,
   loaded: false,
@@ -119,6 +121,8 @@ export function receiveBatch<Row>(
         ? cursorPage(page.size, undefined)
         : page;
   }
+  const entry = { page: end === "earlier" ? first : page, rows: batch.rows };
+  const batches = end === "earlier" ? [entry, ...list.batches] : [...list.batches, entry];
   const rows =
     end === "first"
       ? batch.rows
@@ -139,6 +143,7 @@ export function receiveBatch<Row>(
     next,
     previous,
     rows,
+    batches,
     total,
     loaded: true,
     hasNext: last.kind === "page" ? pageHasNext(last) : next !== undefined,

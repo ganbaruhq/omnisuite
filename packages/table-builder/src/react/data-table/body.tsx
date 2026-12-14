@@ -2,6 +2,7 @@ import type { RowData } from "@tanstack/react-table";
 import type * as React from "react";
 import { Skeleton } from "@omnisuite/ui/components/skeleton";
 import { TableBody, TableCell, TableRow } from "@omnisuite/ui/components/table";
+import type { VirtualWindow } from "./data-table.tsx";
 import type { Table } from "./features.ts";
 
 /** What handles a click itself, so a click on it does not open the row. */
@@ -19,20 +20,38 @@ function opensRow(event: React.MouseEvent<HTMLTableRowElement>): boolean {
   return control === null || control === row || !row.contains(control);
 }
 
+function Spacer({ height, columns }: { height: number; columns: number }) {
+  return height > 0 ? (
+    <tr aria-hidden="true" style={{ height }}>
+      <td colSpan={columns} className="p-0" />
+    </tr>
+  ) : null;
+}
+
 export function Body<Row extends RowData>({
   table,
   onRowClick,
+  virtualWindow,
 }: {
   table: Table<Row>;
+  virtualWindow: VirtualWindow | undefined;
   onRowClick: ((row: Row) => void) | undefined;
 }) {
   return (
     <TableBody>
+      {virtualWindow && (
+        <Spacer height={virtualWindow.paddingTop} columns={table.getVisibleLeafColumns().length} />
+      )}
       {table.getRowModel().rows.map((row) => {
         const open = onRowClick && (() => onRowClick(row.original));
         return (
           <TableRow
             key={row.id}
+            {...(virtualWindow && {
+              ref: virtualWindow.measureRow,
+              "data-index": virtualWindow.start + row.index,
+              "aria-rowindex": virtualWindow.offset + virtualWindow.start + row.index + 2,
+            })}
             {...(open && {
               tabIndex: 0,
               "data-clickable": "",
@@ -54,6 +73,12 @@ export function Body<Row extends RowData>({
           </TableRow>
         );
       })}
+      {virtualWindow && (
+        <Spacer
+          height={virtualWindow.paddingBottom}
+          columns={table.getVisibleLeafColumns().length}
+        />
+      )}
     </TableBody>
   );
 }

@@ -40,7 +40,7 @@ const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
  * instants in the viewer's time zone only when the request is built.
  */
 function ActivityFilters({ initialUrl = "" }: { readonly initialUrl?: string }) {
-  const url = useFakeUrl(initialUrl);
+  const url = useFakeUrl(initialUrl, activity);
   const table = useTableState(activity, url);
   const { filters, now } = table.request;
   return (

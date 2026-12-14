@@ -14,7 +14,7 @@ import {
 import type { PageInput } from "../../../core/paging.ts";
 import { toTableRequest, type TableRequest } from "../../../core/request.ts";
 import type { TableState } from "../../../core/state.ts";
-import { showEarlier } from "../../../core/transitions/infinite.ts";
+import { showBatch } from "../../../core/transitions/infinite.ts";
 import type { MatchSlice } from "../match-slice.ts";
 import type { TableStore } from "../store.ts";
 
@@ -46,16 +46,43 @@ export interface InfiniteSlice<Row> {
   loadMore(): void;
   /** Loads the batch before the rows and moves the URL's page back, replacing the entry. */
   loadEarlier(): void;
+  /** Pass to DataTable.onFirstVisibleRowChange to replace the URL at batch boundaries. */
+  readonly syncVisibleRow: (index: number) => void;
   /** Loads the failed batch again. */
   retry(): void;
 }
 
 const listKey = (state: TableState) => JSON.stringify([state.filters, state.sort]);
-const pageKey = (page: PageInput) => JSON.stringify(page);
+
+export interface InfinitePosition {
+  /** Initial request for this list. A scroll write keeps this stable; a link or Back changes it. */
+  readonly startPage: PageInput;
+  readonly reportPage: (page: PageInput) => void;
+}
+
+export function useInfinitePosition<C extends TableConfig>({
+  state,
+  apply,
+}: TableStore<C>): InfinitePosition {
+  // The store preserves the exact page object we write. External links parse a new one.
+  const written = React.useRef<{ page: PageInput; start: PageInput } | undefined>(undefined);
+  const startPage = written.current?.page === state.page ? written.current.start : state.page;
+  const reportPage = React.useCallback(
+    (page: PageInput) => {
+      apply((now) => {
+        const change = showBatch(now, page);
+        written.current = { page: change.state.page, start: startPage };
+        return change;
+      });
+    },
+    [apply, startPage],
+  );
+  return { startPage, reportPage };
+}
 
 /**
- * Infinite mode: keeps every loaded batch and appends the next one. The URL's page is the first
- * loaded page; a new filter set, sort or URL page (a link, Back) starts a new list there. Its rows
+ * Infinite mode: keeps every loaded batch and appends the next one. An external URL change starts
+ * a new list. Reporting the visible batch keeps the loaded rows and pending request. Its rows
  * go through `match`, so a server table and a browser-filtered one share this path. Without
  * `load`, it does nothing and returns `undefined`.
  */
@@ -63,8 +90,9 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
   store: TableStore<C>,
   load: InfiniteLoad<C, Row> | undefined,
   match: MatchSlice<Row>,
+  position: InfinitePosition,
 ): InfiniteSlice<Row> | undefined {
-  const { state, apply } = store;
+  const { state } = store;
   const ids = React.useRef(0);
   const nextId = React.useCallback(() => ++ids.current, []);
   const [list, setListState] = React.useState(() =>
@@ -78,16 +106,20 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
   }, []);
 
   // The latest values for the request effect, which reruns only for a new pending batch.
-  const latest = React.useRef({ state, apply, load });
-  latest.current = { state, apply, load };
+  const latest = React.useRef({ state, load });
+  latest.current = { state, load };
 
   const key = listKey(state);
-  const page = pageKey(state.page);
+  const { startPage, reportPage } = position;
   React.useLayoutEffect(() => {
-    const now = current.current;
-    if (now.key === key && pageKey(now.first) === page) return;
-    setList(startList(key, latest.current.state.page, nextId()));
-  }, [key, page, nextId, setList]);
+    if (
+      current.current.key === key &&
+      current.current.pending?.page === startPage &&
+      current.current.pending.end === "first"
+    )
+      return;
+    setList(startList(key, startPage, nextId()));
+  }, [key, startPage, nextId, setList]);
 
   const { pending } = list;
   const enabled = load !== undefined;
@@ -103,7 +135,7 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
         if (received === current.current) return;
         setList(received);
         if (pending.end === "earlier") {
-          latest.current.apply((now) => showEarlier(now, received.first));
+          reportPage(received.first);
         }
       },
       () => {
@@ -111,7 +143,22 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
       },
     );
     return () => controller.abort();
-  }, [pending, enabled, setList]);
+  }, [pending, enabled, setList, reportPage]);
+
+  const syncVisibleRow = React.useCallback(
+    (index: number) => {
+      if (list !== current.current || index < 0) return;
+      for (const batch of list.batches) {
+        const count = match.rows(batch.rows).length;
+        if (index < count) {
+          reportPage(batch.page);
+          return;
+        }
+        index -= count;
+      }
+    },
+    [list, match, reportPage],
+  );
 
   const actions = React.useMemo(
     () => ({
@@ -133,9 +180,10 @@ export function useInfiniteSlice<C extends TableConfig, Row>(
             hasEarlier: list.hasEarlier,
             loading: list.pending?.end,
             failed: list.failed,
+            syncVisibleRow,
             ...actions,
           }
         : undefined,
-    [enabled, list, actions, match],
+    [enabled, list, actions, match, syncVisibleRow],
   );
 }

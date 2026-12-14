@@ -1,3 +1,4 @@
+import { parseQueryHash, stringifyQueryHash } from "@omnisuite/table-builder/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 
@@ -42,14 +43,24 @@ const INITIAL_QUERY: RuleGroupType = {
 };
 
 function QueryBuilderDemo({ defaultMode = "plain" }: { defaultMode?: QueryBuilderMode }) {
-  const [query, setQuery] = React.useState(INITIAL_QUERY);
+  const [query, setQuery] = React.useState(
+    () => parseQueryHash(window.location.hash) ?? INITIAL_QUERY,
+  );
+  React.useEffect(() => {
+    const restore = () => setQuery(parseQueryHash(window.location.hash) ?? INITIAL_QUERY);
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <QueryBuilder
         fields={FIELDS}
         query={query}
-        onQueryChange={setQuery}
+        onQueryChange={(next) => {
+          setQuery(next);
+          window.history.replaceState(window.history.state, "", stringifyQueryHash(next));
+        }}
         defaultMode={defaultMode}
         inferFieldDefaults
         inferOperators

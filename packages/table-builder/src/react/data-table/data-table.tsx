@@ -6,17 +6,35 @@ import type { SortSlice } from "../state/sort-slice.ts";
 import { Body, SkeletonBody } from "./body.tsx";
 import { features } from "./features.ts";
 import { HeaderCell } from "./header-cell.tsx";
+import { useVisibleRow } from "./use-visible-row.ts";
 import { useScreen } from "./use-screen.ts";
 import { visibleColumns } from "./visibility.ts";
 
 /** A column declaration whose cell renders React content. */
-export type DataTableColumn<Row> = ColumnDef<Row, React.ReactNode>;
+export type DataTableColumn<Row> = ColumnDef<Row, React.ReactNode> & {
+  readonly headerClassName?: string;
+};
+
+/** A contiguous window of rows measured by the caller's virtualizer. */
+export interface VirtualWindow {
+  readonly total: number;
+  readonly start: number;
+  readonly offset: number;
+  readonly paddingTop: number;
+  readonly paddingBottom: number;
+  readonly measureRow: (row: HTMLTableRowElement | null) => void;
+}
 
 export interface DataTableProps<Row extends RowData> {
   /** The columns, in order. An actions menu is an ordinary last column. */
   readonly columns: readonly DataTableColumn<Row>[];
   /** The rows to show, already filtered, sorted and paged by the server. */
   readonly rows: readonly Row[];
+  /** Pass infinite.syncVisibleRow to keep the current batch in the URL while scrolling. */
+  readonly onFirstVisibleRowChange?: (index: number) => void;
+  /** Render only this window. The outer scroller owns both axes and the sticky header. */
+  readonly virtualWindow?: VirtualWindow;
+  readonly className?: string;
   /** A stable id per row. Defaults to the row's index. */
   readonly getRowId?: (row: Row) => string;
   /**
@@ -63,6 +81,9 @@ export function DataTable<Row extends RowData>({
   columns,
   rows,
   getRowId,
+  onFirstVisibleRowChange,
+  virtualWindow,
+  className,
   onRowClick,
   loading = false,
   skeletonRows = 5,
@@ -73,6 +94,7 @@ export function DataTable<Row extends RowData>({
   sort,
   ...labels
 }: DataTableProps<Row>) {
+  const root = useVisibleRow(virtualWindow ? undefined : onFirstVisibleRowChange);
   const screen = useScreen();
   const tableColumns = React.useMemo(
     () =>
@@ -101,17 +123,29 @@ export function DataTable<Row extends RowData>({
 
   const waiting = loading && rows.length === 0;
   return (
-    <div data-slot="data-table" className="flex w-full min-w-0 flex-col gap-3">
+    <div
+      ref={root}
+      data-slot="data-table"
+      className={`flex w-full min-w-0 flex-col gap-3 ${virtualWindow ? "shrink-0 [&>[data-slot=table-container]]:overflow-visible" : ""}`}
+    >
       {toolbar}
-      <Table aria-busy={loading || undefined} {...labels}>
-        <TableHeader>
+      <Table
+        className={className}
+        aria-rowcount={virtualWindow ? virtualWindow.total + 1 : undefined}
+        aria-busy={loading || undefined}
+        {...labels}
+      >
+        <TableHeader className={virtualWindow ? "sticky top-0 z-10 bg-muted" : undefined}>
           {table.getHeaderGroups().map((group) => (
-            <TableRow key={group.id}>
+            <TableRow key={group.id} aria-rowindex={virtualWindow ? 1 : undefined}>
               {group.headers.map((header) => (
                 <HeaderCell
                   key={header.id}
                   table={table}
                   header={header}
+                  className={
+                    columns.find((column) => column.id === header.column.id)?.headerClassName
+                  }
                   sortable={sortable.has(header.column.id)}
                   sort={sort}
                 />
@@ -122,7 +156,7 @@ export function DataTable<Row extends RowData>({
         {waiting ? (
           <SkeletonBody columns={table.getVisibleLeafColumns().length} rows={skeletonRows} />
         ) : (
-          <Body table={table} onRowClick={onRowClick} />
+          <Body virtualWindow={virtualWindow} table={table} onRowClick={onRowClick} />
         )}
       </Table>
       {!loading && rows.length === 0 && empty}

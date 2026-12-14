@@ -1,6 +1,12 @@
 import type { TableConfig } from "../../core/config.ts";
 import { resolvePaging, type PageInput, type ResolvedPaging } from "../../core/paging.ts";
-import { useInfiniteSlice, type InfiniteLoad, type InfiniteSlice } from "./paging/infinite.ts";
+import {
+  useInfinitePosition,
+  type InfinitePosition,
+  useInfiniteSlice,
+  type InfiniteLoad,
+  type InfiniteSlice,
+} from "./paging/infinite.ts";
 import type { MatchSlice } from "./match-slice.ts";
 import { usePagesPaging, type PagesPaging } from "./paging/pages.ts";
 import type { TableStore } from "./store.ts";
@@ -9,6 +15,8 @@ import type { TableStore } from "./store.ts";
 export interface PagingSlice<Row = unknown> {
   readonly paging: ResolvedPaging;
   readonly page: PageInput;
+  /** Use with an external infinite loader, e.g. a query cache and virtualizer. */
+  readonly position: InfinitePosition;
   /** Infinite mode, when the page passes a `load`: every loaded batch, matched in the browser. */
   readonly infinite: InfiniteSlice<Row> | undefined;
   /** `pages` mode: the footer pager's moves. */
@@ -22,12 +30,19 @@ export function usePagingSlice<C extends TableConfig, Row>(
   match: MatchSlice<Row>,
 ): PagingSlice<Row> {
   const paging = resolvePaging(store.config);
-  const infinite = useInfiniteSlice(store, paging.mode === "infinite" ? load : undefined, match);
+  const position = useInfinitePosition(store);
+  const infinite = useInfiniteSlice(
+    store,
+    paging.mode === "infinite" ? load : undefined,
+    match,
+    position,
+  );
   const pages = usePagesPaging(store);
   return {
     paging,
     page: store.state.page,
     infinite,
+    position,
     pages: paging.mode === "pages" ? pages : undefined,
   };
 }

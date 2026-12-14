@@ -13,6 +13,10 @@ export interface SortKey {
 export interface TableConfig {
   /** Names the table where a page has more than one; the route's pathname otherwise. */
   readonly tableId?: string;
+  /** Saved filters and sort, indexed by the page's stable IDs. */
+  readonly views?: Readonly<
+    Record<string, Pick<import("./url/section.ts").TableSearch, "filters" | "sort">>
+  >;
   /** Any row type: a column's `cell` takes the page's own rows. */
   readonly columns: readonly ColumnDef<never>[];
   /** The filterable fields, in chip order. A field need not be a column. */
@@ -35,7 +39,14 @@ export interface TableConfig {
 }
 
 /** The URL keys a table owns. A filter field name may not be one of them. */
-export const RESERVED_NAMES: readonly string[] = ["filters", "sort", "page", "cursor", "size"];
+export const RESERVED_NAMES: readonly string[] = [
+  "filters",
+  "sort",
+  "page",
+  "cursor",
+  "size",
+  "view",
+];
 
 /**
  * Declares a table, keeping its literal types so `FilterValues<typeof config>` can be inferred.

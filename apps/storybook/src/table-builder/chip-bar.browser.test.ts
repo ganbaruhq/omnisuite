@@ -83,7 +83,7 @@ it("applies typed text on Enter, closes, and writes the URL after the debounce",
   // Applied text waits for the debounce.
   expect(url()).toBe("?tab=people&page=3");
   // Filter changes replace the entry and clear the page, keeping the page's own keys.
-  await expect.poll(url).toBe(`?tab=people&filters={"name":"ada"}`);
+  await expect.poll(url).toBe(`?tab=people&name=ada`);
   await expect.element(history()).toHaveTextContent("1 entry, last write: replace");
 });
 
@@ -94,10 +94,10 @@ it("applies each option toggle at once and shows the first label then +N", async
   const list = page.getByRole("listbox", { name: "Role" });
   await userEvent.click(list.getByRole("option", { name: "Engineer" }));
   await expect.element(chip("Role")).toHaveTextContent("Engineer");
-  await expect.poll(url).toBe(`?tab=people&filters={"role":["engineer"]}`);
+  await expect.poll(url).toBe(`?tab=people&role=engineer`);
   await userEvent.click(list.getByRole("option", { name: "Admin" }));
   await expect.element(chip("Role")).toHaveTextContent("Admin +1");
-  await expect.poll(url).toBe(`?tab=people&filters={"role":["admin","engineer"]}`);
+  await expect.poll(url).toBe(`?tab=people&role=admin&role=engineer`);
   // Still open: a multi-select never closes on a pick.
   await expect.element(list).toBeVisible();
 });
@@ -163,7 +163,7 @@ it("has no clear row in a text field's editor: its chip's × clears it", async (
   await userEvent.keyboard("{Escape}");
   await userEvent.click(remove("Name"));
   await expect.element(chip("Name")).not.toBeInTheDocument();
-  await expect.poll(url).toBe(`?filters={"role":["admin"]}`);
+  await expect.poll(url).toBe(`?role=admin`);
 });
 
 it("removes the last removable chip with Backspace in the empty search", async () => {
@@ -191,9 +191,7 @@ it("returns a defaulted field to its default, and Reset returns every field", as
   await expect.element(chip("Status")).toHaveTextContent("Active +1");
   await userEvent.click(list.getByRole("option", { name: "Suspended" }));
   await expect.element(chip("Status")).toHaveTextContent("Active +2");
-  await expect
-    .poll(url)
-    .toBe(`?filters={"name":"ada","status":["active","invited","suspended"],"role":["admin"]}`);
+  await expect.poll(url).toBe(`?name=ada&role=admin&status=active&status=invited&status=suspended`);
   await userEvent.keyboard("{Escape}");
   await userEvent.click(reset());
   await expect.poll(url).toBe("(empty)");

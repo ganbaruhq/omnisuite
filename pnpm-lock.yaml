@@ -442,6 +442,9 @@ importers:
       cn:
         specifier: 0.5.2
         version: 0.5.2
+      jsurl2:
+        specifier: 2.2.0
+        version: 2.2.0
       react-querybuilder:
         specifier: 8.28.0
         version: 8.28.0(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1)
@@ -3617,6 +3620,9 @@ packages:
 
   jsonfile@6.2.1:
     resolution: {integrity: sha512-zwOTdL3rFQ/lRdBnntKVOX6k5cKJwEc1HdilT71BWEu7J41gXIB2MRp+vxduPSwZJPWBxEzv4yH1wYLJGUHX4Q==}
+
+  jsurl2@2.2.0:
+    resolution: {integrity: sha512-jFwgc2G7eVMF6/uyxsF+7DbNEg7fj7SRWmJuVfu/SAOK0iIH9gOpLK9FL1jLvENCXS7kYsYcmFxRFQFyQEb7jg==}
 
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
@@ -7162,6 +7168,8 @@ snapshots:
       universalify: 2.0.1
     optionalDependencies:
       graceful-fs: 4.2.12
+
+  jsurl2@2.2.0: {}
 
   keyv@5.6.0:
     dependencies:
