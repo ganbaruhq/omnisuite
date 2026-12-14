@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/figtree";
 @import "./typeset.css";
 @import "./menu.css";
 
@@ -119,6 +120,12 @@
   --radius-popover: var(--popover-radius, var(--radius));
   --radius-item: var(--item-radius, calc(var(--radius) * 0.8));
   --radius-tooltip: var(--tooltip-radius, calc(var(--radius) * 0.8));
+  /* `rounded-control` for buttons, inputs, selects, tabs and the like, `rounded-control-lg` for
+     their larger forms and containers, `rounded-card` for cards. `--control-radius` and
+     `--card-radius` change one family (data-theme="maia" makes controls pills). */
+  --radius-control: var(--control-radius, calc(var(--radius) * 0.8));
+  --radius-control-lg: var(--control-radius, var(--radius));
+  --radius-card: var(--card-radius, var(--radius));
   /* The shadow scale as tokens, as shadcn themes give it, so a theme can change elevation as it
        changes `--radius`. The values are Tailwind's own, set in :root. */
   --shadow-2xs: var(--shadow-2xs);
@@ -128,7 +135,8 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
-  --font-sans: "Inter Variable", sans-serif;
+  /* `--font-family-sans` lets a theme (data-theme="maia") swap the typeface per subtree. */
+  --font-sans: var(--font-family-sans, "Inter Variable", sans-serif);
   --color-invert-foreground: var(--invert-foreground);
   --color-invert: var(--invert);
   --color-warning-foreground: var(--warning-foreground);
@@ -253,6 +261,93 @@
   --shadow-lg: 0 0 #0000;
   --shadow-xl: 0 0 #0000;
   --shadow-2xl: 0 0 #0000;
+}
+
+/* Maia (shadcn style): neutral palette, Figtree, pill controls and large-radius cards, popups and
+   rows. Set `data-theme="maia"` on <html>; light and dark (`.dark` on the same element or an
+   ancestor) both follow. Only the tokens change. */
+[data-theme="maia"] {
+  --font-family-sans: "Figtree Variable", "Inter Variable", sans-serif;
+  --radius: 0.625rem;
+  --control-radius: calc(var(--radius) * 2.6);
+  --card-radius: calc(var(--radius) * 2.6);
+  --popover-radius: calc(var(--radius) * 1.8);
+  --item-radius: calc(var(--radius) * 1.4);
+  --tooltip-radius: calc(var(--radius) * 1.4);
+
+  --badge-modern-foreground: var(--color-neutral-700);
+  --badge-modern-ring: var(--color-neutral-300);
+  --background: oklch(1 0 0);
+  --canvas: oklch(0.985 0 0);
+  --elevated: oklch(0.98 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --invert: var(--color-neutral-900);
+  --invert-foreground: var(--color-neutral-50);
+}
+
+.dark[data-theme="maia"],
+.dark [data-theme="maia"] {
+  --badge-modern-foreground: var(--color-neutral-300);
+  --badge-modern-ring: var(--color-neutral-700);
+  --background: oklch(0.145 0 0);
+  --canvas: oklch(0.145 0 0);
+  --elevated: oklch(0.18 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --invert: var(--color-neutral-700);
+  --invert-foreground: var(--color-neutral-50);
 }
 
 @layer base {

@@ -19,7 +19,7 @@ export const controlSizeVars =
 
 // Height and corner radius. Side padding is left to each control, which reads
 // `--control-px` where its own layout needs it.
-export const controlSizeClasses = `${controlSizeVars} h-(--control-height) data-[size=lg]:rounded-lg`;
+export const controlSizeClasses = `${controlSizeVars} h-(--control-height) data-[size=lg]:rounded-control-lg`;
 
 // iOS Safari zooms the page when a field under 16px gets focus, so input-like controls
 // (input, textarea, select triggers, combobox and command inputs) use 16px text on a
