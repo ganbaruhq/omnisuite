@@ -46,7 +46,7 @@ export const badgeVariants = cva(
         size: "sm",
         className: [
           "gap-1 px-1.5",
-          "has-data-[icon]:gap-0.5 has-data-[icon=inline-start]:pr-2 has-data-[icon=inline-end]:pl-2",
+          "has-data-[icon=inline-start]:pr-2 has-data-[icon=inline-end]:pl-2",
           "has-data-[slot=badge-image]:pl-1",
         ],
       },
@@ -74,7 +74,7 @@ export const badgeVariants = cva(
         size: "sm",
         className: [
           "gap-1 px-2 has-[[data-slot$=dot]]:pl-1.5",
-          "has-data-[icon]:gap-0.5 has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5",
+          "has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5",
           "has-data-[slot=badge-image]:pl-0.75",
         ],
       },
