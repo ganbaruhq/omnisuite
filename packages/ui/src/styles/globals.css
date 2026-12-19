@@ -85,6 +85,8 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-ring-neutral: var(--ring-neutral);
+  --color-input-focus: color-mix(in oklab, var(--ring-neutral) 50%, transparent);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -141,6 +143,7 @@
 }
 
 :root {
+  --input-focus-width: 3px;
   --badge-modern-foreground: var(--color-mist-700);
   --badge-modern-ring: var(--color-mist-300);
   --background: oklch(1 0 0);
@@ -162,7 +165,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: var(--color-mist-200);
   --input: var(--color-mist-200);
-  --ring: var(--color-mist-400);
+  --ring-neutral: var(--color-mist-400);
+  --ring: var(--ring-neutral);
   --chart-1: oklch(0.828 0.111 230.318);
   --chart-2: oklch(0.685 0.169 237.323);
   --chart-3: oklch(0.588 0.158 241.966);
@@ -217,7 +221,8 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: var(--color-mist-500);
+  --ring-neutral: var(--color-mist-500);
+  --ring: var(--ring-neutral);
   --chart-1: oklch(0.828 0.111 230.318);
   --chart-2: oklch(0.685 0.169 237.323);
   --chart-3: oklch(0.588 0.158 241.966);
