@@ -43,7 +43,7 @@ async function render(story: ComponentType<{ readonly latency?: number }>) {
   await expect.element(shown()).toBeVisible();
 }
 
-it("appends the next batch as the end scrolls into view, never changing the URL", async () => {
+it("appends the next batch as the end scrolls into view, without changing the URL on prefetch", async () => {
   await render(PageSize);
   await expect.element(shown()).toHaveTextContent("Showing 20 of 134");
   expect(numbers()).toEqual(range(1, 20));
@@ -136,7 +136,7 @@ it("starts again at the first page when a filter changes", async () => {
   await expect.element(shown()).toHaveTextContent("Showing 20 of 27");
   expect(numbers()).toEqual(range(0, 19).map((index) => index * 5 + 1));
   await expect.element(loadEarlier()).not.toBeInTheDocument();
-  await expect.poll(url).toBe(`?tab=open&filters={"title":"login"}`);
+  await expect.poll(url).toBe(`?tab=open&title=login`);
   expect(history()).toBe("1 entry, last write: replace");
 });
 
@@ -165,3 +165,22 @@ it("reaches the end of the list from the keyboard alone", async () => {
   await expect.element(page.getByText("End of list")).toHaveFocus();
   expect(numbers()).toEqual(range(1, 134));
 });
+
+for (const [mode, story, query] of [
+  ["page", PageSize, "?page=2"],
+  ["cursor", Cursor, "?cursor=o20"],
+] as const) {
+  it(`syncs the visible ${mode} in both directions without dropping batches`, async () => {
+    await render(story);
+    footer()?.scrollIntoView();
+    await expect.poll(numbers).toEqual(range(1, 40));
+    const rows = container.querySelectorAll("tbody tr");
+    rows[20]?.scrollIntoView({ block: "start" });
+    await expect.poll(url).toBe(query);
+    expect(history()).toBe("1 entry, last write: replace");
+    rows[0]?.scrollIntoView({ block: "start" });
+    await expect.poll(url).toBe("(empty)");
+    expect(numbers()).toEqual(range(1, 40));
+    expect(requests()).toBe(mode === "page" ? "page 1, page 2" : "cursor (first), cursor o20");
+  });
+}

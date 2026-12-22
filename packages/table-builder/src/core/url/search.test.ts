@@ -121,3 +121,24 @@ describe("parseTableSearch", () => {
 it("names the keys the table owns in the URL", () => {
   expect(TABLE_SEARCH_KEYS).toEqual(expect.arrayContaining(["filters", "page", "cursor"]));
 });
+
+it("reads compact filters and rejects damaged links", () => {
+  expect(
+    parseTableSearch(table, { filters: "(topic~billing~channel~!sms~email)~" }).filters,
+  ).toMatchObject({ topic: "billing", channel: ["sms", "email"] });
+  for (const filters of ["(topic~billing", "(topic~billing)~junk)~", "{broken", "[]"]) {
+    expect(parseTableSearch(table, { filters })).toEqual(initialState(table));
+  }
+});
+
+it("resolves saved views, keeps paging and expands edited filters", () => {
+  const config = { ...table, views: { "123": { filters: { topic: "billing" } } } };
+  const saved = parseTableSearch(config, { view: 123, page: 4 });
+  expect(saved.filters.topic).toBe("billing");
+  expect(toTableSearch(config, saved)).toEqual({ view: "123", page: 4 });
+  expect(toTableSearch(config, { ...saved, filters: { ...saved.filters, topic: "new" } })).toEqual({
+    filters: { topic: "new" },
+    page: 4,
+  });
+  expect(parseTableSearch(config, { view: "unknown" })).toEqual(initialState(config));
+});

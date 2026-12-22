@@ -28,7 +28,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
         data-size={size}
         className={cn(
           controlSizeClasses,
-          "w-full min-w-0 appearance-none rounded-md border border-input bg-input/20 py-0.5 pr-[calc(var(--control-px)+--spacing(5))] pl-(--control-px) text-xs/relaxed transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+          "w-full min-w-0 appearance-none rounded-md border border-input bg-input/20 py-0.5 pr-[calc(var(--control-px)+--spacing(5))] pl-(--control-px) text-xs/relaxed transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring-neutral focus-visible:ring-(length:--input-focus-width) focus-visible:ring-input-focus disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
           controlTouchTextClasses,
         )}
         {...props}

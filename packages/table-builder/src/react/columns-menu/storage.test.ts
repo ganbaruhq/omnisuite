@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ColumnDef } from "../../core/columns.ts";
-import { loadColumnVisibility, saveColumnVisibility } from "./storage.ts";
+import {
+  loadColumnVisibility,
+  saveColumnVisibility,
+  readPreference,
+  writePreference,
+} from "./storage.ts";
 
 const KEY = "table-builder:members:columns";
 
@@ -94,5 +99,25 @@ describe("loadColumnVisibility", () => {
     for (const junk of ["{not json", "[false]", "null", '"email"', "42"]) {
       expect(loadColumnVisibility(memoryStorage({ [KEY]: junk }), KEY, columns)).toEqual(defaults);
     }
+  });
+});
+
+describe("column layout preferences", () => {
+  const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
+  it("distinguishes explicit empty pins from a reset", () => {
+    const store = memoryStorage();
+    writePreference(store, "pins", []);
+    expect(readPreference(store, "pins", Array.isArray)).toEqual([]);
+    writePreference(store, "pins");
+    expect(readPreference(store, "pins", Array.isArray)).toBeUndefined();
+    writePreference(store, "borders", false);
+    expect(readPreference(store, "borders", isFlag)).toBe(false);
+  });
+  it("ignores invalid preferences and unavailable storage", () => {
+    const store = memoryStorage({ pins: "{", borders: '"false"' });
+    expect(readPreference(store, "pins", Array.isArray)).toBeUndefined();
+    expect(readPreference(store, "borders", isFlag)).toBeUndefined();
+    expect(readPreference(failing, "pins", Array.isArray)).toBeUndefined();
+    expect(() => writePreference(failing, "order", ["name"])).not.toThrow();
   });
 });

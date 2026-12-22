@@ -82,7 +82,7 @@ export function AddFilterMenu({
         >
           <IconPlus data-icon="inline-start" aria-hidden="true" />
           {text("table-builder.filter.add")}
-          <Kbd data-icon="inline-end" aria-hidden="true" className="h-4 min-w-4 text-[10px]">
+          <Kbd aria-hidden="true" className="ml-1 h-4 min-w-4 text-[10px]">
             F
           </Kbd>
         </PopoverTrigger>

@@ -35,3 +35,10 @@ export * from "./transitions/pages.ts";
 export * from "./transitions/sort.ts";
 export { parseTableSearch, TABLE_SEARCH_KEYS, toTableSearch } from "./url/search.ts";
 export type { RawSearch, TableSearch } from "./url/section.ts";
+
+export {
+  decodeTableFilters,
+  parseTableQuery,
+  stringifyTableSearch,
+} from "./url/filters-section.ts";
+export { parseQueryHash, stringifyQueryHash } from "./url/query-hash.ts";

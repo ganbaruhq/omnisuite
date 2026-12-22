@@ -7,6 +7,7 @@ import {
   ColumnsMenu,
   DataTable,
   useColumnVisibility,
+  useColumnOrder,
   type DataTableColumn,
 } from "@omnisuite/table-builder/react";
 
@@ -94,3 +95,27 @@ export const Default: Story = {
 export const Unsaved: Story = {
   render: () => <MembersTable columnsStorage={false} />,
 };
+
+function OrderedMembers() {
+  const options = { columns: COLUMNS, tableId: "storybook-ordered-members" };
+  const visibility = useColumnVisibility(options);
+  const order = useColumnOrder({ ...options, defaultPins: ["name"] });
+  return (
+    <div className="mx-auto max-w-md">
+      <DataTable
+        aria-label="Members"
+        columns={order.columns}
+        pinnedIds={order.pinnedIds}
+        columnBorders={order.columnBorders}
+        rows={MEMBERS}
+        getRowId={(member) => member.id}
+        columnVisibility={visibility.columnVisibility}
+        empty={null}
+        toolbar={<ColumnsMenu {...order.menu} {...visibility} />}
+      />
+    </div>
+  );
+}
+
+/** Drag the handles or press Up and Down. Pin a column, then scroll horizontally. */
+export const Ordered: Story = { render: () => <OrderedMembers /> };

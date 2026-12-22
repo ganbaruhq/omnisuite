@@ -12,7 +12,7 @@ import { restyle, stylePart, styleElementPart, styledSlot } from "@omnisuite/ui/
 // kit's `data-focused`. Tailwind reads class names from the source, so the copy can't be derived
 // from the recipe; `recipe-copies.test.ts` holds the two together.
 const slotClasses =
-  "relative flex size-7 items-center justify-center border-y border-r border-input bg-input/20 text-xs/relaxed transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md aria-invalid:border-destructive data-focused:z-10 data-focused:border-ring data-focused:ring-2 data-focused:ring-ring/30 data-focused:aria-invalid:border-destructive data-focused:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-focused:aria-invalid:ring-destructive/40";
+  "relative flex size-7 items-center justify-center border-y border-r border-input bg-input/20 text-xs/relaxed transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md aria-invalid:border-destructive data-focused:z-10 data-focused:border-ring-neutral data-focused:ring-(length:--input-focus-width) data-focused:ring-input-focus data-focused:aria-invalid:border-destructive data-focused:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-focused:aria-invalid:ring-destructive/40";
 
 export const InputOTPGroup = <Msg>(h: Pick<Html.H<Msg>, "div">) =>
   styledSlot(h.div, "input-otp-group", inputOTPGroupClasses);

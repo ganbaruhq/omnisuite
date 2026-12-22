@@ -34,7 +34,7 @@ const buttonVariants = cva(
         outline:
           "border-border bg-background text-foreground hover:bg-muted hover:text-foreground focus-visible:border-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
-          "bg-muted text-muted-foreground hover:border-border hover:bg-background hover:text-foreground hover:shadow-sm focus-visible:border-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:border-border aria-expanded:bg-background aria-expanded:text-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary),var(--secondary-foreground)_5%)] focus-visible:border-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-[color-mix(in_oklab,var(--secondary),var(--secondary-foreground)_5%)]",
         ghost:
           "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:border-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:

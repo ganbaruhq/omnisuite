@@ -6,6 +6,7 @@ import type { TableState } from "../state.ts";
  * numbers already parsed. Every key is optional; a value at its default is left out.
  */
 export interface TableSearch {
+  readonly view?: string;
   /** One object keyed by field name. */
   readonly filters?: Readonly<Record<string, unknown>>;
   /** Sort ids joined by commas, `-` for descending: `-createdAt,name`. */

@@ -58,7 +58,7 @@ function Tickets({
   latency,
   initialUrl = "",
 }: Args & { readonly pageBy: PageBy; readonly initialUrl?: string }) {
-  const url = useFakeUrl(initialUrl);
+  const url = useFakeUrl(initialUrl, TABLES[pageBy]);
   const [failing, setFailing] = React.useState(false);
   const failingRef = React.useRef(failing);
   failingRef.current = failing;
@@ -82,6 +82,7 @@ function Tickets({
           aria-label="Tickets"
           columns={COLUMNS}
           rows={infinite.rows}
+          onFirstVisibleRowChange={infinite.syncVisibleRow}
           getRowId={(ticket) => ticket.id}
           loading={infinite.loading !== undefined}
           // When the first batch fails, the footer shows the error and its retry instead.

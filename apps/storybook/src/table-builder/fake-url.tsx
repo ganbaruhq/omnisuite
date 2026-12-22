@@ -1,5 +1,11 @@
 import * as React from "react";
-import { TABLE_SEARCH_KEYS, type TableSearch } from "@omnisuite/table-builder/core";
+import {
+  parseTableQuery,
+  type TableConfig,
+  stringifyTableSearch,
+  TABLE_SEARCH_KEYS,
+  type TableSearch,
+} from "@omnisuite/table-builder/core";
 import type { TableLocation } from "@omnisuite/table-builder/react";
 
 type Search = Readonly<Record<string, unknown>>;
@@ -20,9 +26,17 @@ const stringifyValue = (value: unknown) =>
     : JSON.stringify(value);
 
 export const parseSearch = (query: string): Search =>
-  Object.fromEntries([...new URLSearchParams(query)].map(([key, raw]) => [key, parseValue(raw)]));
+  parseTableQuery(query, (rawQuery) =>
+    Object.fromEntries(
+      [...new URLSearchParams(rawQuery)].map(([key, raw]) => [key, parseValue(raw)]),
+    ),
+  );
 
 export function stringifySearch(search: Search): string {
+  return stringifyTableSearch(search, serialize);
+}
+
+function serialize(search: Search): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(search)) {
     if (value !== undefined) params.set(key, stringifyValue(value));
@@ -43,29 +57,34 @@ export interface FakeUrl extends TableLocation {
  * An in-memory address bar standing in for the page's router. The page keeps its own keys (here
  * anything but the table's) beside the table's.
  */
-export function useFakeUrl(initial = ""): FakeUrl {
+export function useFakeUrl(initial = "", config?: TableConfig): FakeUrl {
   const [url, setUrl] = React.useState({
     href: initial,
     entries: 1,
     lastWrite: "none" as FakeUrl["lastWrite"],
   });
   const search = React.useMemo(() => parseSearch(url.href), [url.href]);
-  const navigate = React.useCallback((table: TableSearch, { replace }: { replace: boolean }) => {
-    setUrl((current) => {
-      const own = Object.entries(parseSearch(current.href)).filter(
-        ([key]) => !(TABLE_SEARCH_KEYS as readonly string[]).includes(key),
-      );
-      return {
-        href: stringifySearch({ ...Object.fromEntries(own), ...table }),
-        entries: current.entries + (replace ? 0 : 1),
-        lastWrite: replace ? "replace" : "push",
-      };
-    });
-  }, []);
+  const navigate = React.useCallback(
+    (table: TableSearch, { replace }: { replace: boolean }) => {
+      setUrl((current) => {
+        const own = Object.entries(parseSearch(current.href)).filter(
+          ([key]) =>
+            !config?.filters?.some((field) => field.name === key) &&
+            !(TABLE_SEARCH_KEYS as readonly string[]).includes(key),
+        );
+        return {
+          href: stringifySearch({ ...Object.fromEntries(own), ...table }),
+          entries: current.entries + (replace ? 0 : 1),
+          lastWrite: replace ? "replace" : "push",
+        };
+      });
+    },
+    [config],
+  );
   return { ...url, search, navigate };
 }
 
-/** The address bar, decoded so the `filters` JSON reads plainly. */
+/** The address bar, decoded so the `filters` value reads plainly. */
 export function AddressBar({ url }: { readonly url: FakeUrl }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-muted-foreground">

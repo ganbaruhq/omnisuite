@@ -73,8 +73,8 @@ it("opens navigation as a mobile Sheet, traps focus and restores it on close", a
   expect(sidebar()!.dataset.side).toBe("left");
   await expect.poll(() => sidebar()!.getBoundingClientRect().left).toBe(0);
   const bounds = sidebar()!.getBoundingClientRect();
-  // React's sheet width, `data-[side=left]:w-3/4`, outranks the 18rem `--sidebar-width`.
-  expect(bounds.width).toBe(window.innerWidth * 0.75);
+  // The sheet takes the 14rem `--sidebar-width` over the Sheet's own `w-3/4`.
+  expect(bounds.width).toBe(224);
   expect(bounds.height).toBe(window.innerHeight);
   for (let i = 0; i < 7; i++) {
     await userEvent.tab();

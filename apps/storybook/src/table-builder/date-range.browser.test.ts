@@ -73,7 +73,7 @@ it("applies a preset, closes, writes its id to the URL, and Reset returns to the
   await userEvent.click(presets().getByRole("option", { name: "Last 7 days" }));
   await expect.element(presets()).not.toBeInTheDocument();
   await expect.element(chip()).toHaveTextContent("Last 7 days");
-  await expect.poll(url).toBe(`?filters={"time":"7d"}`);
+  await expect.poll(url).toBe(`?time=7d`);
   await userEvent.click(reset());
   await expect.poll(url).toBe("(empty)");
   await expect.element(chip()).toHaveTextContent("Last 30 days");
@@ -90,7 +90,7 @@ it("shows a linked range's days and picks a new range on the two-month calendar"
   );
   await userEvent.click(day("2026-10-05"));
   await userEvent.click(day("2026-10-10"));
-  await expect.poll(url).toBe(`?filters={"time":{"from":"2026-10-05","to":"2026-10-10"}}`);
+  await expect.poll(url).toBe(`?time=2026-10-05~2026-10-10`);
   await expect.poll(chipText).toBe("Oct 5 – 10, 2026");
   await expect.element(presets()).not.toBeInTheDocument();
   // The adapter gets the viewer's local start of the first day and end of the last.

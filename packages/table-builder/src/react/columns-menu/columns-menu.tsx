@@ -1,3 +1,5 @@
+import type { ColumnOrdering } from "./use-column-order.ts";
+import { OrderedColumnsMenu } from "./ordered-columns-menu.tsx";
 import { IconLayoutColumns } from "@tabler/icons-react";
 import { Button } from "@omnisuite/ui/components/button";
 import {
@@ -11,7 +13,9 @@ import type { ColumnDef } from "../../core/columns.ts";
 import { useMessages } from "../provider.tsx";
 
 export interface ColumnsMenuProps {
-  /** The table's columns, in order. Only the hideable ones are listed. */
+  /** Pass the menu props from useColumnOrder to enable dragging and pinning. */
+  readonly ordering?: ColumnOrdering;
+  /** Without ordering only hideable columns are listed. */
   readonly columns: readonly ColumnDef<never>[];
   /** Every column's visibility, from `useColumnVisibility`. A missing id counts as shown. */
   readonly columnVisibility: ColumnVisibility;
@@ -25,10 +29,20 @@ export interface ColumnsMenuProps {
  */
 export function ColumnsMenu({
   columns,
+  ordering,
   columnVisibility,
   onColumnVisibilityChange,
 }: ColumnsMenuProps) {
   const { text } = useMessages();
+  if (ordering)
+    return (
+      <OrderedColumnsMenu
+        columns={columns}
+        ordering={ordering}
+        columnVisibility={columnVisibility}
+        onColumnVisibilityChange={onColumnVisibilityChange}
+      />
+    );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>

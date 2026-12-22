@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 /** The expanded sidebar's starting width, in px. */
 export const sidebarDefaultWidthPx = 224;
 /** The width of the sheet the sidebar opens in below the mobile breakpoint. */
-export const sidebarWidthMobile = "18rem";
+export const sidebarWidthMobile = "14rem";
 /** The width of a sidebar collapsed to its icons. */
 export const sidebarWidthIcon = "3rem";
 // Cloudflare dashboard timing: ease-in-out-quart, so width changes start and land softly.
@@ -25,7 +25,7 @@ export const sidebarStaticClasses =
 
 /** The sheet the sidebar opens in below the mobile breakpoint. */
 export const sidebarMobileClasses =
-  "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden";
+  "data-[side=left]:w-(--sidebar-width) data-[side=right]:w-(--sidebar-width) data-[side=left]:sm:max-w-(--sidebar-width) data-[side=right]:sm:max-w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden";
 
 export const sidebarMobileInnerClasses = "flex h-full w-full flex-col";
 

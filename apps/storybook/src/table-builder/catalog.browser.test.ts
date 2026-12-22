@@ -31,7 +31,7 @@ it("the data table shows its rows, loading and both kinds of empty", () => {
 it("the filter chip bar shows its URL round trip and a translation", () => {
   const module = tableBuilder["./chip-bar.stories.tsx"];
   expect(module?.default.title).toBe("Table Builder/Filter Chip Bar");
-  if (module) expect(stories(module)).toEqual(["Default", "FromLink", "Vietnamese"]);
+  if (module) expect(stories(module)).toEqual(["Default", "FromLink", "SavedView", "Vietnamese"]);
 });
 
 it("the pager shows page/size and cursor tables empty, on one page, on many and loading", () => {
@@ -61,7 +61,7 @@ it("the date range filter shows its default and a linked range", () => {
 it("the columns menu shows saved and unsaved choices", () => {
   const module = tableBuilder["./columns.stories.tsx"];
   expect(module?.default.title).toBe("Table Builder/Columns");
-  if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
+  if (module) expect(stories(module)).toEqual(["Default", "Ordered", "Unsaved"]);
 });
 
 it("the lookup filters show a search, a link and failing sources", () => {

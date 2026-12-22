@@ -117,7 +117,7 @@ function MembersTable({
 }
 
 function BrowserMembers() {
-  const url = useFakeUrl();
+  const url = useFakeUrl("", members);
   const table = useTableState(members, url, { adapter: browserAdapter, load: loadAll });
   return (
     <div className="flex flex-col gap-4">
@@ -128,7 +128,7 @@ function BrowserMembers() {
 }
 
 function MixedMembers() {
-  const url = useFakeUrl();
+  const url = useFakeUrl("", mixed);
   const table = useTableState(mixed, url, { adapter: mixedAdapter, load: loadMixed });
   const params = React.useMemo(() => memberListParams(table.request), [table.request]);
   return (

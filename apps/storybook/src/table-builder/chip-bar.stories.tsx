@@ -15,6 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 const members = defineTable({
   columns: [],
+  views: { admins: { filters: { role: ["admin"] } } },
   filters: [
     { kind: "text", name: "name", label: "Name" },
     {
@@ -51,7 +52,7 @@ const members = defineTable({
 
 /** A page wiring the bar to its URL: what the adapter gets is shown under it. */
 function MembersFilters({ initialUrl = "" }: { readonly initialUrl?: string }) {
-  const url = useFakeUrl(initialUrl);
+  const url = useFakeUrl(initialUrl, members);
   const table = useTableState(members, url);
   return (
     <div className="flex flex-col gap-4">
@@ -105,4 +106,8 @@ export const Vietnamese: Story = {
       <MembersFilters />
     </TableBuilderProvider>
   ),
+};
+
+export const SavedView: Story = {
+  render: () => <MembersFilters initialUrl="?view=admins" />,
 };
