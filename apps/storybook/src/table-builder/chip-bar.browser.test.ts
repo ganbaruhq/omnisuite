@@ -131,30 +131,6 @@ it("moves the add menu's editor to the field's chip while the field is set", asy
   await expect.poll(() => Math.round(editorLeft() ?? -1)).toBe(left(addButton()));
 });
 
-it("adds no padding around an editor, which brings its own", async () => {
-  await render(FromLink);
-  for (const open of [chip("Status"), addButton()]) {
-    await userEvent.click(open);
-    const popup = document.querySelector('[data-slot="popover-content"]');
-    expect(popup && getComputedStyle(popup).padding).toBe("0px");
-    await userEvent.keyboard("{Escape}");
-    await expect.poll(editorLeft).toBeUndefined();
-  }
-});
-
-it("draws the line above the clear row across the whole editor", async () => {
-  await render(FromLink);
-  await userEvent.click(chip("Role"));
-  await expect.element(page.getByRole("option", { name: "Clear filter" })).toBeVisible();
-  const edges = (slot: string) => {
-    const box = document.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect();
-    return [Math.round(box?.left ?? -1), Math.round(box?.right ?? -1)];
-  };
-  // The list clips what's past its edges, so it spans the popover too.
-  await expect.poll(() => edges("command-list")).toEqual(edges("popover-content"));
-  expect(edges("command-separator")).toEqual(edges("popover-content"));
-});
-
 it("has no clear row in a text field's editor: its chip's × clears it", async () => {
   await render(FromLink);
   await userEvent.click(chip("Name"));

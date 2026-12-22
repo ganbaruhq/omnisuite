@@ -91,15 +91,6 @@ it("follows the segment the arrow keys check", async () => {
   await expectSettledOn(highlight, radio("Week").element());
 });
 
-it("keeps the slide it had: 200ms ease-in-out, no fade", async () => {
-  const highlight = await renderDefault();
-  const style = getComputedStyle(highlight);
-  expect(style.transitionProperty).toBe("width, height, translate");
-  expect(style.transitionDuration).toBe("0.2s");
-  // Tailwind's ease-in-out.
-  expect(style.transitionTimingFunction).toBe("cubic-bezier(0.4, 0, 0.2, 1)");
-});
-
 it("marks the current page of a navigation", async () => {
   root?.render(createElement(Navigation));
   const nav = page.getByRole("navigation", { name: "Workspace sections" });

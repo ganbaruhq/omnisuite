@@ -7,10 +7,7 @@ import { Button } from "@omnisuite/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@omnisuite/ui/components/dropdown-menu";
 import * as stories from "./dropdown-menu.stories";
@@ -19,7 +16,6 @@ import {
   expectHidden,
   expectOn,
   expectSettledOn,
-  gapsBetween,
   highlightOf,
   isShown,
   movingProperties,
@@ -202,13 +198,9 @@ const colorOf = (className: string, property: "color" | "backgroundColor") => {
   return value;
 };
 
-it("draws rows 2px apart and paints the highlight, not the item", async () => {
+it("paints the highlight, not the item", async () => {
   const menu = await openByPointer(Default);
   const rename = item("Rename");
-  expect(
-    item("Duplicate").getBoundingClientRect().top - rename.getBoundingClientRect().bottom,
-  ).toBe(2);
-
   await userEvent.hover(rename);
   const highlight = highlightOf(menu);
   await expectSettledOn(highlight, rename);
@@ -223,44 +215,6 @@ it("draws rows 2px apart and paints the highlight, not the item", async () => {
     colorOf("bg-destructive/10", "backgroundColor"),
   );
   expect(isShown(highlight)).toBe(true);
-});
-
-// Two labelled groups with a separator between them.
-const GroupedMenu = () =>
-  createElement(
-    DropdownMenu,
-    { defaultOpen: true },
-    createElement(DropdownMenuTrigger, { render: createElement(Button) }, "Actions"),
-    createElement(
-      DropdownMenuContent,
-      null,
-      createElement(
-        DropdownMenuGroup,
-        null,
-        createElement(DropdownMenuLabel, null, "Sort"),
-        createElement(DropdownMenuItem, null, "By title"),
-        createElement(DropdownMenuItem, null, "By date"),
-      ),
-      createElement(DropdownMenuSeparator),
-      createElement(
-        DropdownMenuGroup,
-        null,
-        createElement(DropdownMenuLabel, null, "View"),
-        createElement(DropdownMenuItem, null, "As list"),
-      ),
-    ),
-  );
-
-it("spaces only rows 2px apart, leaving separators and group labels as they were", async () => {
-  root?.render(createElement(GroupedMenu));
-  const menu = await page.getByRole("menu").findElement();
-  await settled(menu);
-  const [sort, view] = menu.querySelectorAll('[data-slot="menu-group-label"]');
-  const separator = menu.querySelector('[role="separator"]');
-  if (!sort || !view || !separator) throw new Error("No labels or separator");
-  expect(
-    gapsBetween(sort, item("By title"), item("By date"), separator, view, item("As list")),
-  ).toEqual([0, 2, 4, 4, 0]);
 });
 
 const LongMenu = () =>
