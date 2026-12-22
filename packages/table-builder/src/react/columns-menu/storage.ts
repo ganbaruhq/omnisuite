@@ -59,3 +59,31 @@ export function saveColumnVisibility(
     // Quota exceeded or storage denied: the choices last until the page reloads.
   }
 }
+
+/** An empty list explicitly unpins all columns. A missing preference uses the table defaults. */
+export function readPreference<T>(
+  storage: ChoiceStorage | undefined,
+  key: string,
+  valid: (value: unknown) => value is T,
+): T | undefined {
+  try {
+    const value: unknown = JSON.parse(storage?.getItem(key) ?? "null");
+    if (valid(value)) return value;
+  } catch {
+    // Invalid JSON or storage denied.
+  }
+  return undefined;
+}
+
+export function writePreference(
+  storage: ChoiceStorage | undefined,
+  key: string,
+  value?: readonly string[] | boolean,
+): void {
+  try {
+    if (value === undefined) storage?.removeItem(key);
+    else storage?.setItem(key, JSON.stringify(value));
+  } catch {
+    // The in-memory preference still applies.
+  }
+}

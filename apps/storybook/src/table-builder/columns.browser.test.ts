@@ -7,7 +7,7 @@ import { useColumnVisibility } from "@omnisuite/table-builder/react";
 import * as stories from "./columns.stories";
 import "../styles.css";
 
-const { Default, Unsaved } = composeStories(stories);
+const { Default, Ordered, Unsaved } = composeStories(stories);
 const KEY = "table-builder:storybook-members:columns";
 
 let root: Root | undefined;
@@ -119,4 +119,55 @@ it("keys a table without an id by the route's pathname", async () => {
   expect(localStorage.getItem(`table-builder:${location.pathname}:columns`)).toBe(
     '{"email":false}',
   );
+});
+
+it("keeps pinned headers and cells aligned after reordering, scrolling and reloading", async () => {
+  root?.render(createElement(Ordered));
+  await expect.poll(headers).toEqual(DEFAULT_HEADERS);
+  const open = () => userEvent.click(page.getByRole("button", { name: "Columns" }));
+  await open();
+  await userEvent.click(page.getByRole("button", { name: "Pin Role" }));
+  await userEvent.click(page.getByRole("button", { name: "Move Role" }));
+  await userEvent.keyboard("{ArrowUp}");
+  await expect.poll(headers).toEqual(["Role", "Name", "Email", "Status", "Joined", "Actions"]);
+  await userEvent.click(page.getByRole("switch", { name: "Column borders" }));
+  await userEvent.keyboard("{Escape}");
+  reload(Ordered);
+  await expect.poll(headers).toEqual(["Role", "Name", "Email", "Status", "Joined", "Actions"]);
+  const table = container.querySelector("table")!;
+  expect(table.hasAttribute("data-column-borders")).toBe(true);
+  const scroller = table.parentElement!;
+  scroller.style.width = "320px";
+  scroller.scrollLeft = 120;
+  await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+  const pinned = [...table.querySelectorAll("thead th[data-pinned]")];
+  expect(pinned).toHaveLength(2);
+  await expect
+    .poll(() =>
+      Math.abs(pinned[1]!.getBoundingClientRect().left - pinned[0]!.getBoundingClientRect().right),
+    )
+    .toBeLessThan(1);
+  expect(
+    Math.abs(pinned[0]!.getBoundingClientRect().left - scroller.getBoundingClientRect().left),
+  ).toBeLessThan(1);
+  const cells = table.querySelectorAll("tbody tr:first-child td[data-pinned]");
+  expect(cells).toHaveLength(2);
+  expect(cells[1]!.getBoundingClientRect().left).toBe(pinned[1]!.getBoundingClientRect().left);
+  await open();
+  await userEvent.click(page.getByRole("button", { name: "Reset column order" }));
+  await expect.poll(headers).toEqual(DEFAULT_HEADERS);
+  expect(table.querySelectorAll("thead th[data-pinned]")).toHaveLength(1);
+  expect(table.hasAttribute("data-column-borders")).toBe(true);
+});
+
+it("drags a column by its handle and keeps the pinned group at the start", async () => {
+  root?.render(createElement(Ordered));
+  await expect.poll(headers).toEqual(DEFAULT_HEADERS);
+  await userEvent.click(page.getByRole("button", { name: "Columns" }));
+  const handle = (label: string) => page.getByRole("button", { name: "Move " + label });
+  // Cross the pointer activation threshold before reaching the drop target.
+  await userEvent.dragAndDrop(handle("Status"), handle("Name"), { steps: 12 });
+  await expect.poll(headers).toEqual(["Name", "Status", "Email", "Role", "Joined", "Actions"]);
+  reload(Ordered);
+  await expect.poll(headers).toEqual(["Name", "Status", "Email", "Role", "Joined", "Actions"]);
 });

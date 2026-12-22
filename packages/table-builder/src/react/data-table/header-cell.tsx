@@ -1,3 +1,4 @@
+import type { PinColumn } from "./use-pinned-columns.ts";
 import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import type { Header, RowData } from "@tanstack/react-table";
 import { Button } from "@omnisuite/ui/components/button";
@@ -8,11 +9,13 @@ import type { Table, features } from "./features.ts";
 export function HeaderCell<Row extends RowData>({
   table,
   header,
+  pinned,
   sortable,
   className,
   sort,
 }: {
   table: Table<Row>;
+  pinned: ReturnType<PinColumn>;
   header: Header<typeof features, Row, unknown>;
   /** The column is declared `sortable`. */
   sortable: boolean;
@@ -23,7 +26,7 @@ export function HeaderCell<Row extends RowData>({
   const content = header.isPlaceholder ? null : <table.FlexRender header={header} />;
   if (!sortable || sort === undefined || header.isPlaceholder) {
     return (
-      <TableHead scope="col" className={className}>
+      <TableHead {...pinned} scope="col" className={className}>
         {content}
       </TableHead>
     );
@@ -35,6 +38,7 @@ export function HeaderCell<Row extends RowData>({
   const Arrow = desc ? IconArrowDown : IconArrowUp;
   return (
     <TableHead
+      {...pinned}
       scope="col"
       className={className}
       aria-sort={desc === undefined ? undefined : desc ? "descending" : "ascending"}

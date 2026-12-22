@@ -4,6 +4,28 @@
 @source "./**/*.{js,ts,tsx}";
 
 @layer components {
+  :where(
+    [data-slot="table"][data-column-borders]
+      > :is(thead, tbody)
+      > tr
+      > :is(th, td):not(:last-child),
+    [data-slot="table"] [data-pinned="end"]
+  ) {
+    box-shadow: inset -1px 0 var(--border);
+  }
+  :where([data-slot="table"] th[data-pinned]) {
+    background-color: var(--muted);
+  }
+  :where([data-slot="table"] td[data-pinned]) {
+    background-color: var(--card);
+    transition: background-color var(--default-transition-duration)
+      var(--default-transition-timing-function);
+  }
+  /* The row's `hover:bg-muted/50`, made opaque so scrolled cells stay hidden behind it. */
+  :where([data-slot="table"] tr:hover td[data-pinned]) {
+    background-color: color-mix(in oklab, var(--muted) 50%, var(--card));
+  }
+
   [data-slot="query-builder"] .queryBuilder {
     --rqb-spacing: calc(var(--spacing) * 2);
     --rqb-background-color: color-mix(in oklab, var(--muted) 45%, transparent);

@@ -6,6 +6,7 @@ import type { SortSlice } from "../state/sort-slice.ts";
 import { Body, SkeletonBody } from "./body.tsx";
 import { features } from "./features.ts";
 import { HeaderCell } from "./header-cell.tsx";
+import { usePinnedColumns } from "./use-pinned-columns.ts";
 import { useVisibleRow } from "./use-visible-row.ts";
 import { useScreen } from "./use-screen.ts";
 import { visibleColumns } from "./visibility.ts";
@@ -28,6 +29,9 @@ export interface VirtualWindow {
 export interface DataTableProps<Row extends RowData> {
   /** The columns, in order. An actions menu is an ordinary last column. */
   readonly columns: readonly DataTableColumn<Row>[];
+  /** Leading pinned column ids, as returned by useColumnOrder. */
+  readonly pinnedIds?: readonly string[];
+  readonly columnBorders?: boolean;
   /** The rows to show, already filtered, sorted and paged by the server. */
   readonly rows: readonly Row[];
   /** Pass infinite.syncVisibleRow to keep the current batch in the URL while scrolling. */
@@ -91,6 +95,8 @@ export function DataTable<Row extends RowData>({
   toolbar,
   footer,
   columnVisibility,
+  pinnedIds,
+  columnBorders,
   sort,
   ...labels
 }: DataTableProps<Row>) {
@@ -121,6 +127,7 @@ export function DataTable<Row extends RowData>({
     state: { columnVisibility: visibility },
   });
 
+  const { tableRef, pin } = usePinnedColumns(table.getVisibleLeafColumns(), pinnedIds);
   const waiting = loading && rows.length === 0;
   return (
     <div
@@ -130,6 +137,8 @@ export function DataTable<Row extends RowData>({
     >
       {toolbar}
       <Table
+        ref={tableRef}
+        data-column-borders={columnBorders || undefined}
         className={className}
         aria-rowcount={virtualWindow ? virtualWindow.total + 1 : undefined}
         aria-busy={loading || undefined}
@@ -138,8 +147,9 @@ export function DataTable<Row extends RowData>({
         <TableHeader className={virtualWindow ? "sticky top-0 z-10 bg-muted" : undefined}>
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id} aria-rowindex={virtualWindow ? 1 : undefined}>
-              {group.headers.map((header) => (
+              {group.headers.map((header, index) => (
                 <HeaderCell
+                  pinned={pin(index, true)}
                   key={header.id}
                   table={table}
                   header={header}
@@ -154,9 +164,13 @@ export function DataTable<Row extends RowData>({
           ))}
         </TableHeader>
         {waiting ? (
-          <SkeletonBody columns={table.getVisibleLeafColumns().length} rows={skeletonRows} />
+          <SkeletonBody
+            pin={pin}
+            columns={table.getVisibleLeafColumns().length}
+            rows={skeletonRows}
+          />
         ) : (
-          <Body virtualWindow={virtualWindow} table={table} onRowClick={onRowClick} />
+          <Body pin={pin} virtualWindow={virtualWindow} table={table} onRowClick={onRowClick} />
         )}
       </Table>
       {!loading && rows.length === 0 && empty}

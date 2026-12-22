@@ -1,3 +1,4 @@
+import type { PinColumn } from "./use-pinned-columns.ts";
 import type { RowData } from "@tanstack/react-table";
 import type * as React from "react";
 import { Skeleton } from "@omnisuite/ui/components/skeleton";
@@ -30,9 +31,11 @@ function Spacer({ height, columns }: { height: number; columns: number }) {
 
 export function Body<Row extends RowData>({
   table,
+  pin,
   onRowClick,
   virtualWindow,
 }: {
+  pin: PinColumn;
   table: Table<Row>;
   virtualWindow: VirtualWindow | undefined;
   onRowClick: ((row: Row) => void) | undefined;
@@ -65,8 +68,8 @@ export function Body<Row extends RowData>({
               },
             })}
           >
-            {row.getVisibleCells().map((cell) => (
-              <TableCell key={cell.id}>
+            {row.getVisibleCells().map((cell, index) => (
+              <TableCell {...pin(index)} key={cell.id}>
                 <table.FlexRender cell={cell} />
               </TableCell>
             ))}
@@ -84,13 +87,21 @@ export function Body<Row extends RowData>({
 }
 
 /** Placeholder rows, one skeleton per visible column, while the first rows load. */
-export function SkeletonBody({ columns, rows }: { columns: number; rows: number }) {
+export function SkeletonBody({
+  columns,
+  rows,
+  pin,
+}: {
+  pin: PinColumn;
+  columns: number;
+  rows: number;
+}) {
   return (
     <TableBody aria-hidden>
       {Array.from({ length: rows }, (_, row) => (
         <TableRow key={row}>
           {Array.from({ length: columns }, (_, column) => (
-            <TableCell key={column}>
+            <TableCell {...pin(column)} key={column}>
               <Skeleton className="h-4 w-full" />
             </TableCell>
           ))}

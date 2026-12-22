@@ -61,7 +61,7 @@ it("the date range filter shows its default and a linked range", () => {
 it("the columns menu shows saved and unsaved choices", () => {
   const module = tableBuilder["./columns.stories.tsx"];
   expect(module?.default.title).toBe("Table Builder/Columns");
-  if (module) expect(stories(module)).toEqual(["Default", "Unsaved"]);
+  if (module) expect(stories(module)).toEqual(["Default", "Ordered", "Unsaved"]);
 });
 
 it("the lookup filters show a search, a link and failing sources", () => {
