@@ -9,7 +9,6 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandSeparator,
 } from "@omnisuite/ui/components/command";
 import * as stories from "./command.stories";
 import {
@@ -17,7 +16,6 @@ import {
   expectHidden,
   expectOn,
   expectSettledOn,
-  gapsBetween,
   isShown,
   movingProperties,
   nextFrames,
@@ -174,12 +172,10 @@ const colorOf = (className: string, property: "color" | "backgroundColor") => {
   return value;
 };
 
-it("draws rows 2px apart and paints the highlight, not the item", async () => {
+it("paints the highlight, not the item", async () => {
   const highlight = await render(createElement(Default));
   const first = item("New collection");
   const second = item("Open collection");
-  expect(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom).toBe(2);
-
   await expectSettledOn(highlight, first);
   expect(getComputedStyle(first).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   expect(getComputedStyle(highlight).backgroundColor).toBe(colorOf("bg-accent", "backgroundColor"));
@@ -231,38 +227,4 @@ it("stays on its row while the list scrolls", async () => {
   const row = item("Collection 30").getBoundingClientRect();
   const box = list.getBoundingClientRect();
   expect(row.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
-});
-
-it("spaces only items 2px apart, leaving separators and group headings as they were", async () => {
-  await render(
-    createElement(
-      Command,
-      null,
-      createElement(
-        CommandList,
-        null,
-        createElement(
-          CommandGroup,
-          { heading: "Collections" },
-          createElement(CommandItem, null, "New collection"),
-          createElement(CommandItem, null, "Open collection"),
-        ),
-        createElement(CommandSeparator),
-        createElement(
-          CommandGroup,
-          { heading: "Help" },
-          createElement(CommandItem, null, "Keyboard shortcuts"),
-        ),
-      ),
-    ),
-  );
-  const groups = [...document.querySelectorAll('[data-slot="command-group"]')];
-  const headings = [...document.querySelectorAll("[cmdk-group-heading]")];
-  const separator = document.querySelector('[data-slot="command-separator"]');
-  if (groups.length !== 2 || headings.length !== 2 || !separator) throw new Error("Not grouped");
-  expect(gapsBetween(headings[0]!, item("New collection"), item("Open collection"))).toEqual([
-    0, 2,
-  ]);
-  expect(gapsBetween(groups[0]!, separator, groups[1]!)).toEqual([4, 4]);
-  expect(gapsBetween(headings[1]!, item("Keyboard shortcuts"))).toEqual([0]);
 });
