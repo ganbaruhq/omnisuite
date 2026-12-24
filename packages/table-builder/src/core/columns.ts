@@ -28,4 +28,17 @@ export interface ColumnDef<Row, Cell = unknown> {
   readonly sortable?: boolean;
   /** The narrowest screen the column shows on. Defaults to `sm`, every screen. */
   readonly minScreen?: Screen;
+  /**
+   * The starting width in pixels, padding included. Without it the column fits its content.
+   * Leave at least one column without a width, so the table still fills its container.
+   */
+  readonly width?: number;
+  /** The narrowest the column gets, in pixels. Without it a viewer can resize down to 64. */
+  readonly minWidth?: number;
+  /** The widest its content or a viewer makes the column, in pixels. Resizing stops at 1000 without it. */
+  readonly maxWidth?: number;
+  /** Whether the viewer may resize the column, in a table with a `columnSizing`. Defaults to `true`. */
+  readonly resizable?: boolean;
+  /** Whether the cells' text wraps until the viewer chooses otherwise. Defaults to `false`. */
+  readonly wrap?: boolean;
 }

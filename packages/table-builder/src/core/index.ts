@@ -2,6 +2,7 @@
 export { formatQuery } from "@react-querybuilder/core";
 export { matchRows, type FilterAdapter } from "./adapter.ts";
 export * from "./breakpoints.ts";
+export * from "./column-sizing.ts";
 export * from "./column-visibility.ts";
 export type * from "./columns.ts";
 export * from "./config.ts";

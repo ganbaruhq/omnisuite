@@ -43,7 +43,7 @@ export function usePinnedColumns(
       },
     };
   }
-  return { tableRef, pin };
+  return { tableRef, pin, count };
 }
 
 export type PinColumn = ReturnType<typeof usePinnedColumns>["pin"];

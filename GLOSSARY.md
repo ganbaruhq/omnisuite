@@ -89,6 +89,14 @@ _Avoid_: provider, loader
 The page's `{request?, match?}` pair for one table. `request` turns the **table request** (filters, sort, page and `now`) into the API's params; `match(row, filters)` keeps a loaded row when it passes the fields filtered in the browser. A mixed table sends some fields through `request` and matches the rest.
 _Avoid_: mapper, query builder
 
+**Column layout**
+Everything the viewer chose about one table's columns: visibility, order, pins, borders and **column sizing**. `useTableColumns` holds it, and it is saved in the browser only.
+_Avoid_: column settings, column state
+
+**Column sizing**
+The part of a column layout that covers widths and wrapping, held by `useColumnSizing`. It has its own reset.
+_Avoid_: column dimensions
+
 **Paging mode**
 How the viewer moves through rows: `infinite` (the default) loads the next **batch** at the end of the list; `pages` shows a footer pager. It is separate from the **page source**.
 _Avoid_: pagination type

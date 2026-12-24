@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { IconCopy } from "@tabler/icons-react";
 import { cn } from "cn";
 import { Button } from "@omnisuite/ui/components/button";
@@ -29,6 +29,9 @@ export function InlineCopyText(props: InlineCopyTextProps) {
     toast({ type: "success", title: labels?.copied ?? "Copied" });
   };
 
+  // Bare text can't be cut short inside a flex row; an element around it can (see table-builder).
+  const bare = Children.toArray(children).every((child) => typeof child !== "object");
+
   return (
     <span
       data-slot="inline-copy-text"
@@ -37,7 +40,7 @@ export function InlineCopyText(props: InlineCopyTextProps) {
         className,
       )}
     >
-      {children}
+      {bare ? <span>{children}</span> : children}
       <Button
         type="button"
         variant="ghost"
