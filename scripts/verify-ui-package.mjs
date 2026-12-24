@@ -162,4 +162,6 @@ assert.match(css, /padding:\s*37px/, "Consumer utilities must be generated.");
 assert.match(css, /\.inline-flex\s*\{/, "Packaged UI utilities must be generated.");
 assert.match(css, /--menu-item-min-height:/, "Menu tokens must reach the consumer.");
 assert.match(css, /command-input-wrapper/, "Inline menu search styles must reach the consumer.");
+assert.match(css, /\[data-theme="olive"\]/, "Olive theme tokens must reach the consumer.");
+assert.match(css, /\[data-theme\]:where/, "Shadcn theme bridge must reach the consumer.");
 console.log(`Packed UI consumer passed. Fixture retained at ${fixture}`);

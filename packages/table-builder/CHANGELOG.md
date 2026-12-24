@@ -1,10 +1,27 @@
 # @omnisuite/table-builder
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies [3ffae5b]
+  - @omnisuite/ui@0.8.0
+
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [73f1211]
+  - @omnisuite/ui@0.7.0
+
 ## 0.2.2
 
 ### Patch Changes
 
 - Add a gap before the keyboard shortcut hint in the add-filter button.
+- Updated dependencies [899bfc0]
+- Updated dependencies [0339b36]
+  - @omnisuite/ui@0.6.0
 
 ## 0.2.1
 

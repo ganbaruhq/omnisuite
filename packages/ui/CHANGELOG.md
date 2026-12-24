@@ -1,5 +1,24 @@
 # @omnisuite/ui
 
+## 0.8.0
+
+### Minor Changes
+
+- 3ffae5b: Add a `[data-theme]` shadcn token bridge (deriving Omnisuite surface/badge/invert tokens and resetting nested radius/control overrides) and ship the `olive` (Lyra) theme preset.
+
+## 0.7.0
+
+### Minor Changes
+
+- 73f1211: Extract button and control size scale into CSS design tokens (`--control-height-{xs,sm,default,md,lg}`, `--control-px-{xs,sm,default,md,lg}`, and `--control-font-size`), preserving default dimensions while allowing themes such as `data-theme="maia"` or apps to scale buttons and form controls together.
+
+## 0.6.0
+
+### Minor Changes
+
+- 899bfc0: Add an opt-in shadcn Maia theme (`data-theme="maia"`): neutral palette, Figtree, pill controls and large-radius cards. New `rounded-control`, `rounded-control-lg` and `rounded-card` radius tokens (default look unchanged), and `--font-family-sans` to swap the typeface per subtree.
+- 0339b36: Add `WorkspaceSwitcher` (`@omnisuite/ui/components/workspace-switcher`) for switching workspaces from a sidebar header, and use the `sidebar-primary` token for active sidebar menu and sub-menu items.
+
 ## 0.5.3
 
 ### Patch Changes

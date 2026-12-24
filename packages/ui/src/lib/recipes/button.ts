@@ -18,7 +18,7 @@ import { cva } from "class-variance-authority";
 
 const buttonVariants = cva(
   [
-    "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding font-medium whitespace-nowrap select-none",
+    "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control border border-transparent bg-clip-padding font-medium whitespace-nowrap select-none",
     "outline-none transition duration-200 ease-out",
     "disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground/60 disabled:border-transparent disabled:shadow-none",
     "aria-invalid:border-destructive",
@@ -47,15 +47,17 @@ const buttonVariants = cva(
       // sm = xxsmall (28); xs (24) is ours. Text is base-mira's text-xs/relaxed at
       // every size, as on the form controls, so a button beside a field reads alike.
       size: {
-        default: "h-8 gap-1.5 px-2.5 text-xs/relaxed",
-        xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-7 gap-1 px-2 text-xs/relaxed",
-        md: "h-9 gap-1.5 px-3 text-xs/relaxed [&_svg:not([class*='size-'])]:size-4.5",
-        lg: "h-10 gap-2 rounded-lg px-3.5 text-xs/relaxed [&_svg:not([class*='size-'])]:size-5",
-        icon: "size-8",
-        "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-7",
-        "icon-lg": "size-10 rounded-lg [&_svg:not([class*='size-'])]:size-5",
+        default:
+          "h-(--control-height-default) gap-1.5 px-(--control-px-default) text-(length:--control-font-size)/relaxed",
+        xs: "h-(--control-height-xs) gap-1 px-(--control-px-xs) text-xs [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-(--control-height-sm) gap-1 px-(--control-px-sm) text-(length:--control-font-size)/relaxed",
+        md: "h-(--control-height-md) gap-1.5 px-(--control-px-md) text-(length:--control-font-size)/relaxed [&_svg:not([class*='size-'])]:size-4.5",
+        lg: "h-(--control-height-lg) gap-2 rounded-control-lg px-(--control-px-lg) text-(length:--control-font-size)/relaxed [&_svg:not([class*='size-'])]:size-5",
+        icon: "size-(--control-height-default)",
+        "icon-xs": "size-(--control-height-xs) [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "size-(--control-height-sm)",
+        "icon-lg":
+          "size-(--control-height-lg) rounded-control-lg [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
