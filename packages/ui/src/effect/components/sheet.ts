@@ -2,6 +2,7 @@ import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 import { Drawer as KitDrawer, type DrawerSwipeDirection } from "@effect/ui-kit/Drawer";
 import {
+  sheetBleedClasses,
   sheetContentClasses,
   sheetContentScrollClasses,
   sheetFooterClasses,
@@ -34,7 +35,7 @@ const backdropSwipeClasses = "opacity-[calc(1-var(--drawer-swipe-progress,0))]";
 
 /**
  * React's `Sheet`, on the kit's `Drawer` so it also swipes away: called as the kit's, with our
- * styled parts in `view`, `header` and `footer` for React's `SheetHeader` and `SheetFooter`, and
+ * styled parts in `view`, `header`, `footer` and `bleed` for React's `SheetHeader`, `SheetFooter` and `SheetBleed`, and
  * `content`, which draws what React's `SheetContent` does: the portal, the backdrop and the popup,
  * with a close button. The kit's `swipeDirection` picks the edge, `right` by default as React's
  * `side`, and the popup carries React's `data-side` for it (`up` is `top`, `down` is `bottom`).
@@ -94,6 +95,7 @@ export const Sheet = restyle(
       ),
       header: <B>(builder: B) => styledSlot(builder, "sheet-header", sheetHeaderClasses),
       footer: <B>(builder: B) => styledSlot(builder, "sheet-footer", sheetFooterClasses),
+      bleed: <B>(builder: B) => styledSlot(builder, "sheet-bleed", sheetBleedClasses),
       /** The ghost icon button in the popup's corner that closes the sheet. */
       closeButton,
       /**

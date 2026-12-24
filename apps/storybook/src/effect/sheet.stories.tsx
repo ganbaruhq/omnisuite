@@ -30,3 +30,6 @@ export const Bottom: Story = {
 export const Left: Story = {
   args: { mount: (element) => BrowserHost.mount(sheetDemo("Left"), {}, element) },
 };
+export const Bleed: Story = {
+  args: { mount: (element) => BrowserHost.mount(sheetDemo("Bleed"), {}, element) },
+};
