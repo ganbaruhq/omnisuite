@@ -9,6 +9,7 @@ import {
   sheetContentScrollClasses,
   sheetHeaderClasses,
   sheetFooterClasses,
+  sheetBleedClasses,
 } from "@omnisuite/ui/lib/recipes/sheet";
 import { textVariants } from "@omnisuite/ui/components/text";
 
@@ -84,6 +85,14 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn(sheetFooterClasses, className)} {...props} />;
 }
 
+/**
+ * A full-width row inside a sheet body padded with the sheet's gutter (`px-6`): its background
+ * and borders reach both edges while its content stays aligned with the rest of the body.
+ */
+function SheetBleed({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sheet-bleed" className={cn(sheetBleedClasses, className)} {...props} />;
+}
+
 function SheetTitle({
   className,
   ...props
@@ -117,6 +126,7 @@ export {
   SheetContent,
   SheetHeader,
   SheetFooter,
+  SheetBleed,
   SheetTitle,
   SheetDescription,
 };

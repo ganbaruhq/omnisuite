@@ -5,7 +5,9 @@ import { Sheet } from "@omnisuite/ui/effect/components/sheet";
 import { Button } from "@omnisuite/ui/effect/components/button";
 
 const Message = UiSchema.TaggedEnum({ SetOpen: { open: Schema.Boolean } });
-export const sheetDemo = (example: "Default" | "Open" | "Disabled" | "Top" | "Bottom" | "Left") =>
+export const sheetDemo = (
+  example: "Default" | "Open" | "Disabled" | "Top" | "Bottom" | "Left" | "Bleed",
+) =>
   Html.component({
     name: "SheetDemo",
     model: Schema.Struct({ open: Schema.Boolean }),
@@ -46,11 +48,27 @@ export const sheetDemo = (example: "Default" | "Open" | "Disabled" | "Top" | "Bo
                   .header(h.div)
                   .children(
                     parts.title(h.h2).children("Collection details"),
-                    parts.description(h.p).children("Additional information for this collection."),
+                    parts
+                      .description(h.p)
+                      .children(
+                        example === "Bleed"
+                          ? "A row that reaches both edges of the sheet."
+                          : "Additional information for this collection.",
+                      ),
                   ),
-                parts
-                  .footer(h.div)
-                  .children(parts.close(Button(h, { variant: "outline" })).children("Close")),
+                example === "Bleed"
+                  ? h.div
+                      .class("flex flex-col gap-4 px-6")
+                      .children(
+                        parts
+                          .bleed(h.div)
+                          .class("border-y bg-muted py-2")
+                          .children("Full-width row"),
+                        h.p.children("Body content stays on the gutter."),
+                      )
+                  : parts
+                      .footer(h.div)
+                      .children(parts.close(Button(h, { variant: "outline" })).children("Close")),
               ]),
             ),
       });

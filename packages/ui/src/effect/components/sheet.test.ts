@@ -40,6 +40,7 @@ const filters = (name: string, open: boolean, swipeDirection?: DrawerSwipeDirect
                   sheet.title(h.h2).children("Filters"),
                   sheet.description(h.p).children("Narrow the list."),
                 ),
+              sheet.bleed(h.div).children("Full-width row"),
               sheet
                 .footer(h.div)
                 .children(sheet.close(Button(h, { variant: "outline" })).children("Done")),
@@ -70,6 +71,7 @@ describe("Effect Sheet", () => {
     expect(popup).toContain("--drawer-swipe-movement-x");
     expect(tag(html, "sheet-overlay")).toContain("bg-black/80");
     expect(tag(html, "sheet-header")).toContain("flex flex-col gap-1.5 p-6");
+    expect(tag(html, "sheet-bleed")).toContain("-mx-6 px-6");
     expect(tag(html, "sheet-footer")).toContain("mt-auto flex flex-col gap-2 p-6");
     expect(tag(html, "sheet-title")).toContain("font-semibold");
     const close = tag(html, "sheet-close");
