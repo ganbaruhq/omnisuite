@@ -1,5 +1,19 @@
 # @omnisuite/ui
 
+## 0.9.0
+
+### Minor Changes
+
+- c196f91: Add InlineCopyText for copying plain or formatted values with a button that appears on hover and keyboard focus and stays visible on touchscreens.
+- 0bfb65a: Add SheetBleed for full-width rows, such as a sticky tab bar, inside a padded sheet body.
+
+### Patch Changes
+
+- 5a59fb3: Render InlineCopyText's plain text in its own element, so a narrow container can shorten it while the copy button stays visible.
+- 96b74ab: Open the mobile sidebar sheet at 14rem and keep it at the sidebar width on small screens.
+- df1d070: Use a neutral 3px focus ring for form controls, including select triggers and grouped inputs. Customize the light and dark colors with `--ring-neutral` and the width with `--input-focus-width`.
+- ca4484a: Give small badges a 4px gap between icon and label, the same as medium and large badges.
+
 ## 0.8.0
 
 ### Minor Changes

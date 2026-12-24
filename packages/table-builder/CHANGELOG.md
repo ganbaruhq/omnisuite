@@ -1,5 +1,29 @@
 # @omnisuite/table-builder
 
+## 0.3.0
+
+### Minor Changes
+
+- 6488933: Write readable table filters, resolve saved views and share nested query drafts in URL fragments. Keep JSON and JSURL2 links readable.
+- 9d4a4c1: Add optional drag and keyboard reordering, pinned columns and saved layouts to ColumnsMenu. DataTable and custom tables can share the same sticky column offsets.
+- 5a59fb3: Show a "Columns" button by default on a `DataTable` with a `tableId`. `useTableColumns` returns the same choices as one `layout`, so a page can place `ColumnsMenu` anywhere; `layout={false}` hides the button. Tables without a `tableId` are unchanged.
+
+  Add a wrap choice per column and resizable columns, turned on with "Resize columns" in the menu. Choices are saved in `localStorage`. Columns can declare `width`, `minWidth`, `maxWidth`, `resizable` and `wrap`; `useColumnSizing` provides this part alone.
+
+- 6488933: Pass `onFirstVisibleRowChange={infinite.syncVisibleRow}` to DataTable to keep the visible page or cursor in the URL without adding history entries or discarding loaded rows.
+
+  DataTable also accepts a measured virtual window with spacer heights, absolute row numbers and a sticky header. External query caches can use `paging.position` to keep their opening request stable while the reader scrolls.
+
+### Patch Changes
+
+- Updated dependencies [5a59fb3]
+- Updated dependencies [c196f91]
+- Updated dependencies [96b74ab]
+- Updated dependencies [df1d070]
+- Updated dependencies [0bfb65a]
+- Updated dependencies [ca4484a]
+  - @omnisuite/ui@0.9.0
+
 ## 0.2.4
 
 ### Patch Changes
