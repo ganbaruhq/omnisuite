@@ -8,6 +8,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetClose,
+  SheetBleed,
 } from "@omnisuite/ui/components/sheet";
 import { Button } from "@omnisuite/ui/components/button";
 
@@ -132,6 +133,27 @@ export const Left: Story = {
           <SheetFooter>
             <SheetClose render={<Button variant="outline" />}>Close</SheetClose>
           </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    </div>
+  ),
+};
+export const Bleed: Story = {
+  render: () => (
+    <div className="p-10">
+      <Sheet defaultOpen={true}>
+        <SheetTrigger disabled={false} render={<Button variant="outline" />}>
+          Open sheet
+        </SheetTrigger>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Collection details</SheetTitle>
+            <SheetDescription>A row that reaches both edges of the sheet.</SheetDescription>
+          </SheetHeader>
+          <div className="flex flex-col gap-4 px-6">
+            <SheetBleed className="border-y bg-muted py-2">Full-width row</SheetBleed>
+            <p>Body content stays on the gutter.</p>
+          </div>
         </SheetContent>
       </Sheet>
     </div>

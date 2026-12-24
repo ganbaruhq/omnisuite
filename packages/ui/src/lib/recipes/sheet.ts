@@ -10,3 +10,6 @@ export const sheetContentScrollClasses =
 export const sheetHeaderClasses = "flex flex-col gap-1.5 p-6";
 
 export const sheetFooterClasses = "mt-auto flex flex-col gap-2 p-6";
+
+/** Cancels the `p-6` gutter of the sheet's parts, then pads the content back into line. */
+export const sheetBleedClasses = "-mx-6 px-6";
