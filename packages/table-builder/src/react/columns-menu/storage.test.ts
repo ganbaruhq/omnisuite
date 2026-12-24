@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ColumnDef } from "../../core/columns.ts";
 import {
+  isFlag,
+  isRecord,
   loadColumnVisibility,
   saveColumnVisibility,
   readPreference,
@@ -103,7 +105,6 @@ describe("loadColumnVisibility", () => {
 });
 
 describe("column layout preferences", () => {
-  const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
   it("distinguishes explicit empty pins from a reset", () => {
     const store = memoryStorage();
     writePreference(store, "pins", []);
@@ -112,6 +113,16 @@ describe("column layout preferences", () => {
     expect(readPreference(store, "pins", Array.isArray)).toBeUndefined();
     writePreference(store, "borders", false);
     expect(readPreference(store, "borders", isFlag)).toBe(false);
+  });
+  it("round-trips choices by column and removes them on reset", () => {
+    const store = memoryStorage();
+    writePreference(store, "widths", { name: 120 });
+    expect(readPreference(store, "widths", isRecord)).toEqual({ name: 120 });
+    writePreference(store, "widths");
+    expect(store.items.size).toBe(0);
+    for (const junk of ["[120]", "null", "120", "{"]) {
+      expect(readPreference(memoryStorage({ widths: junk }), "widths", isRecord)).toBeUndefined();
+    }
   });
   it("ignores invalid preferences and unavailable storage", () => {
     const store = memoryStorage({ pins: "{", borders: '"false"' });

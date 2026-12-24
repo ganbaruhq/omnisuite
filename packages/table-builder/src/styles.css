@@ -26,6 +26,24 @@
     background-color: color-mix(in oklab, var(--muted) 50%, var(--card));
   }
 
+  /*
+   * A cell cuts its own text short. These carry that into the parts a cell is usually built
+   * from, and let the value beside a copy button give way so the button stays in view.
+   */
+  :where([data-slot="table"] td:is([data-truncate], [data-wrap]))
+    :where([data-slot="text"], [data-slot="inline-copy-text"] > :not(button, svg)) {
+    min-width: 0;
+  }
+  :where([data-slot="table"] td[data-truncate])
+    :where(
+      [data-slot="text"],
+      [data-slot="inline-copy-text"] > :not(button, svg),
+      td > :is(div, p):not(:has(*))
+    ) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   [data-slot="query-builder"] .queryBuilder {
     --rqb-spacing: calc(var(--spacing) * 2);
     --rqb-background-color: color-mix(in oklab, var(--muted) 45%, transparent);

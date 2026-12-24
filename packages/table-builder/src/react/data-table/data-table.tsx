@@ -2,10 +2,15 @@ import { useTable, type DisplayColumnDef, type RowData } from "@tanstack/react-t
 import * as React from "react";
 import { Table, TableHeader, TableRow } from "@omnisuite/ui/components/table";
 import type { ColumnDef } from "../../core/columns.ts";
+import type { ColumnSizing } from "../columns-menu/use-column-sizing.ts";
+import { ColumnsMenu } from "../columns-menu/columns-menu.tsx";
+import { useTableColumns, type TableColumnsLayout } from "../columns-menu/use-table-columns.ts";
 import type { SortSlice } from "../state/sort-slice.ts";
 import { Body, SkeletonBody } from "./body.tsx";
 import { features } from "./features.ts";
 import { HeaderCell } from "./header-cell.tsx";
+import { useColumnSizes } from "./use-column-sizes.ts";
+import { useMeasuredRows } from "./use-measured-rows.ts";
 import { usePinnedColumns } from "./use-pinned-columns.ts";
 import { useVisibleRow } from "./use-visible-row.ts";
 import { useScreen } from "./use-screen.ts";
@@ -29,9 +34,22 @@ export interface VirtualWindow {
 export interface DataTableProps<Row extends RowData> {
   /** The columns, in order. An actions menu is an ordinary last column. */
   readonly columns: readonly DataTableColumn<Row>[];
+  /**
+   * Gives the table a "Columns" button in its own row under `toolbar`, and saves the viewer's
+   * column choices in `localStorage` under this id. Ignored when the page manages the columns
+   * itself, through `layout`, `columnVisibility`, `pinnedIds`, `columnBorders` or `columnSizing`.
+   */
+  readonly tableId?: string;
+  /** `false` leaves out the "Columns" button and the saved choices of a table with a `tableId`. */
+  readonly layout?: false;
   /** Leading pinned column ids, as returned by useColumnOrder. */
   readonly pinnedIds?: readonly string[];
   readonly columnBorders?: boolean;
+  /**
+   * The viewer's column widths and wrap choices, from `useColumnSizing`. While its
+   * `resizing` is on, each `resizable` header has a resize handle. Without it the columns' declared widths and wrapping still apply.
+   */
+  readonly columnSizing?: ColumnSizing;
   /** The rows to show, already filtered, sorted and paged by the server. */
   readonly rows: readonly Row[];
   /** Pass infinite.syncVisibleRow to keep the current batch in the URL while scrolling. */
@@ -70,6 +88,22 @@ export interface DataTableProps<Row extends RowData> {
   readonly "aria-labelledby"?: string;
 }
 
+/** The props `useTableColumns` takes the place of. */
+type LayoutKeys =
+  | "columns"
+  | "columnVisibility"
+  | "pinnedIds"
+  | "columnBorders"
+  | "columnSizing"
+  | "tableId"
+  | "layout";
+
+/** A table whose columns the page manages with `useTableColumns`. */
+export type DataTableLayoutProps<Row extends RowData> = Omit<DataTableProps<Row>, LayoutKeys> & {
+  /** The columns and the viewer's choices. The page renders `ColumnsMenu` where it wants it. */
+  readonly layout: TableColumnsLayout<DataTableColumn<Row>>;
+} & { readonly [Key in Exclude<LayoutKeys, "layout">]?: never };
+
 function renderCell<Row>(column: DataTableColumn<Row>, row: Row): React.ReactNode {
   if (column.cell) return column.cell(row);
   const value: unknown = (row as Record<string, unknown>)[column.id];
@@ -79,9 +113,64 @@ function renderCell<Row>(column: DataTableColumn<Row>, row: Row): React.ReactNod
 /**
  * A table driven by column declarations. TanStack Table runs in manual mode: it never filters,
  * sorts or pages `rows`. A column shows only on screens from its `minScreen` up, and a
- * `sortable` column's header sorts through `sort`.
+ * `sortable` column's header sorts through `sort`. With a `tableId` it also shows the "Columns"
+ * button; with a `layout` the page places that button.
  */
-export function DataTable<Row extends RowData>({
+export function DataTable<Row extends RowData>(
+  props: DataTableProps<Row> | DataTableLayoutProps<Row>,
+) {
+  if (props.layout) {
+    const { layout, tableId: _, ...rest } = props;
+    return <TableView {...rest} {...tableProps(layout)} />;
+  }
+  const { layout, tableId, ...rest } = props;
+  const managed =
+    layout === undefined &&
+    rest.columnVisibility === undefined &&
+    rest.pinnedIds === undefined &&
+    rest.columnBorders === undefined &&
+    rest.columnSizing === undefined;
+  // An id is required: falling back to the page's path would mix up two tables on one page.
+  return managed && tableId ? (
+    <ManagedTable {...rest} tableId={tableId} />
+  ) : (
+    <TableView {...rest} />
+  );
+}
+
+type TableViewProps<Row extends RowData> = Omit<DataTableProps<Row>, "tableId" | "layout">;
+
+function tableProps<Row extends RowData>({
+  columns,
+  columnVisibility,
+  pinnedIds,
+  columnBorders,
+  columnSizing,
+}: TableColumnsLayout<DataTableColumn<Row>>) {
+  return { columns, columnVisibility, pinnedIds, columnBorders, columnSizing };
+}
+
+/** A table that keeps its own column choices, with the menu to make them. */
+function ManagedTable<Row extends RowData>({
+  tableId,
+  columns,
+  ...props
+}: TableViewProps<Row> & { readonly tableId: string }) {
+  const layout = useTableColumns({ tableId, columns });
+  return (
+    <TableView
+      {...props}
+      {...tableProps(layout)}
+      menu={
+        <div className="flex justify-end">
+          <ColumnsMenu layout={layout} />
+        </div>
+      }
+    />
+  );
+}
+
+function TableView<Row extends RowData>({
   columns,
   rows,
   getRowId,
@@ -93,13 +182,15 @@ export function DataTable<Row extends RowData>({
   skeletonRows = 5,
   empty,
   toolbar,
+  menu,
   footer,
   columnVisibility,
   pinnedIds,
   columnBorders,
+  columnSizing,
   sort,
   ...labels
-}: DataTableProps<Row>) {
+}: TableViewProps<Row> & { readonly menu?: React.ReactNode }) {
   const root = useVisibleRow(virtualWindow ? undefined : onFirstVisibleRowChange);
   const screen = useScreen();
   const tableColumns = React.useMemo(
@@ -127,7 +218,16 @@ export function DataTable<Row extends RowData>({
     state: { columnVisibility: visibility },
   });
 
-  const { tableRef, pin } = usePinnedColumns(table.getVisibleLeafColumns(), pinnedIds);
+  const visible = table.getVisibleLeafColumns();
+  const { tableRef, pin, count } = usePinnedColumns(visible, pinnedIds);
+  const { sizes, tableStyle, signature, resize } = useColumnSizes(
+    columns,
+    visible,
+    columnSizing,
+    // Pinned columns stay in view together, so on a small screen they share one column's room.
+    screen === "sm" ? count : 0,
+  );
+  useMeasuredRows(root, virtualWindow?.measureRow, signature);
   const waiting = loading && rows.length === 0;
   return (
     <div
@@ -136,10 +236,12 @@ export function DataTable<Row extends RowData>({
       className={`flex w-full min-w-0 flex-col gap-3 ${virtualWindow ? "shrink-0 [&>[data-slot=table-container]]:overflow-visible" : ""}`}
     >
       {toolbar}
+      {menu}
       <Table
         ref={tableRef}
         data-column-borders={columnBorders || undefined}
         className={className}
+        style={tableStyle}
         aria-rowcount={virtualWindow ? virtualWindow.total + 1 : undefined}
         aria-busy={loading || undefined}
         {...labels}
@@ -150,6 +252,8 @@ export function DataTable<Row extends RowData>({
               {group.headers.map((header, index) => (
                 <HeaderCell
                   pinned={pin(index, true)}
+                  size={sizes[index]}
+                  resize={resize}
                   key={header.id}
                   table={table}
                   header={header}
@@ -164,13 +268,15 @@ export function DataTable<Row extends RowData>({
           ))}
         </TableHeader>
         {waiting ? (
-          <SkeletonBody
-            pin={pin}
-            columns={table.getVisibleLeafColumns().length}
-            rows={skeletonRows}
-          />
+          <SkeletonBody pin={pin} columns={visible.length} rows={skeletonRows} />
         ) : (
-          <Body pin={pin} virtualWindow={virtualWindow} table={table} onRowClick={onRowClick} />
+          <Body
+            pin={pin}
+            sizes={sizes}
+            virtualWindow={virtualWindow}
+            table={table}
+            onRowClick={onRowClick}
+          />
         )}
       </Table>
       {!loading && rows.length === 0 && empty}

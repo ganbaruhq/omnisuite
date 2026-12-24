@@ -30,6 +30,37 @@ For an external query cache, start the query at `paging.position.startPage` and 
 
 Pass only the mounted rows to `DataTable` with a stable `getRowId` and a `virtualWindow`. Its `start` is the first mounted index in the loaded rows, including overscan. Its `offset` counts rows before the loaded range. Supply the full row count in `total`, the measured spacer heights in `paddingTop` and `paddingBottom`, and the virtualizer's `measureRow` ref. The parent scroll container owns both axes.
 
+The table calls `measureRow` again for each mounted row when a column's width or wrapping changes, so the virtualizer sees the new heights.
+
+## Place the Columns button
+
+| Table                                              | Button                                      |
+| -------------------------------------------------- | ------------------------------------------- |
+| `tableId`                                          | Right-aligned row between toolbar and table |
+| `layout={useTableColumns(...)}`                    | Wherever the page renders `ColumnsMenu`     |
+| `layout={false}`, or no `tableId`                  | None                                        |
+| `columnVisibility`, `pinnedIds` or the other hooks | Whatever the page renders, as before        |
+
+The default button needs a `tableId` because the page's path can't tell two tables apart. `useTableColumns` combines `useColumnVisibility`, `useColumnOrder` and `useColumnSizing` and keeps their storage keys, so moving to it keeps saved choices. With a `layout`, leave `columns` off `DataTable`: the layout holds them.
+
+## Resize and wrap columns
+
+Pass the result of `useColumnSizing({ columns, tableId })` as `columnSizing` to `DataTable` and `ColumnsMenu`. Declare `width`, `minWidth`, `maxWidth`, `resizable` and `wrap` on a column to set its starting point and limits.
+
+**Resize.** The handles are hidden until the viewer turns on "Resize columns" in the menu; widths already set still apply. Then drag a header's right edge, or focus it and press Left or Right. Hold Shift for larger steps; Home and End go to the limits. Double-click or Enter fits the column to its header and the rows on screen, within its limits, and Escape cancels a drag. "Reset widths and wrapping" in the menu goes back to the declared widths. None of these sort the table.
+
+**Spare space.** A column with a width keeps it exactly. Columns without one share the space that is left. During a drag the other columns hold still, then they share the space again on release. When every visible column has a width, the table is as wide as their sum, so leave one without a `width` to fill the container.
+
+**Text.** A column on one line ends in an ellipsis when its text doesn't fit its width or `maxWidth`. A wrapped column without a width keeps at least 160 pixels, or its `minWidth`.
+
+**Small screens.** No width takes more than 60% of the window, unless the column's `minWidth` asks for it. Below 768 pixels the pinned columns divide that 60% between them, so the rest of the table can still scroll into view. The saved width doesn't change, so it returns on a larger window.
+
+**Storage.** Whether the handles show is saved under `table-builder:<tableId>:resizing`. Choices that differ from the declared columns are saved under `table-builder:<tableId>:widths` and `table-builder:<tableId>:wraps`. Unknown columns and invalid values are ignored, and widths are brought back within the column's limits. `columnsStorage: false` keeps them out of `localStorage`. "Reset widths and wrapping" in the menu clears both; it leaves order, pins and visibility alone.
+
+**Cells with components.** The ellipsis works for plain text, a plain `div` or `p`, `Text` and `InlineCopyText`, whose copy button stays in view. In your own flex or grid cell, give the element that holds the text `min-w-0 truncate`, or it is clipped without an ellipsis.
+
+**Translations.** The new messages are `wrapLabel`, `wrap`, `noWrap`, `resetSizing`, `resizing`, `resize`, `resizeHint` and `width`, under `table-builder.columns.`.
+
 ## Verify a reset
 
 Open a filtered URL, clear the filter, then reload. The filter should remain cleared and unrelated query parameters should survive. Run `pnpm --filter @omnisuite/table-builder typecheck` for the package types.

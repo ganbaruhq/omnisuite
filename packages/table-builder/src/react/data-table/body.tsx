@@ -1,3 +1,4 @@
+import type { ColumnSize } from "./use-column-sizes.ts";
 import type { PinColumn } from "./use-pinned-columns.ts";
 import type { RowData } from "@tanstack/react-table";
 import type * as React from "react";
@@ -32,10 +33,12 @@ function Spacer({ height, columns }: { height: number; columns: number }) {
 export function Body<Row extends RowData>({
   table,
   pin,
+  sizes,
   onRowClick,
   virtualWindow,
 }: {
   pin: PinColumn;
+  sizes: readonly ColumnSize[];
   table: Table<Row>;
   virtualWindow: VirtualWindow | undefined;
   onRowClick: ((row: Row) => void) | undefined;
@@ -68,11 +71,20 @@ export function Body<Row extends RowData>({
               },
             })}
           >
-            {row.getVisibleCells().map((cell, index) => (
-              <TableCell {...pin(index)} key={cell.id}>
-                <table.FlexRender cell={cell} />
-              </TableCell>
-            ))}
+            {row.getVisibleCells().map((cell, index) => {
+              const pinned = pin(index);
+              const size = sizes[index]?.cell;
+              return (
+                <TableCell
+                  {...pinned}
+                  {...size}
+                  {...(size?.style && { style: { ...pinned.style, ...size.style } })}
+                  key={cell.id}
+                >
+                  <table.FlexRender cell={cell} />
+                </TableCell>
+              );
+            })}
           </TableRow>
         );
       })}

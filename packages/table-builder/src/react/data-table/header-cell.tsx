@@ -1,3 +1,6 @@
+import { cn } from "cn";
+import { ResizeHandle } from "./resize-handle.tsx";
+import type { ColumnResize, ColumnSize } from "./use-column-sizes.ts";
 import type { PinColumn } from "./use-pinned-columns.ts";
 import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import type { Header, RowData } from "@tanstack/react-table";
@@ -10,12 +13,17 @@ export function HeaderCell<Row extends RowData>({
   table,
   header,
   pinned,
+  size,
+  resize,
   sortable,
   className,
   sort,
 }: {
   table: Table<Row>;
   pinned: ReturnType<PinColumn>;
+  size: ColumnSize | undefined;
+  /** The viewer may resize columns. */
+  resize: ColumnResize | undefined;
   header: Header<typeof features, Row, unknown>;
   /** The column is declared `sortable`. */
   sortable: boolean;
@@ -23,11 +31,26 @@ export function HeaderCell<Row extends RowData>({
   /** The table's sort; without it no header sorts. */
   sort: SortSlice | undefined;
 }) {
-  const content = header.isPlaceholder ? null : <table.FlexRender header={header} />;
+  const text = header.isPlaceholder ? null : <table.FlexRender header={header} />;
+  const handle = resize && size && size.column.resizable !== false && (
+    <ResizeHandle column={size.column} resize={resize} />
+  );
+  // A header that can be narrower than its label cuts the label short instead of spilling over.
+  const cut = Boolean(handle) || size?.sized === true;
+  const content = cut ? <span className="block min-w-0 truncate">{text}</span> : text;
+  const cell = {
+    ...pinned,
+    scope: "col",
+    className: handle ? cn("relative", className) : className,
+    style: { ...pinned.style, ...size?.headStyle },
+    // Keeps the handle's name out of the column's.
+    "aria-label": handle ? size.column.label : undefined,
+  };
   if (!sortable || sort === undefined || header.isPlaceholder) {
     return (
-      <TableHead {...pinned} scope="col" className={className}>
+      <TableHead {...cell}>
         {content}
+        {handle}
       </TableHead>
     );
   }
@@ -38,18 +61,22 @@ export function HeaderCell<Row extends RowData>({
   const Arrow = desc ? IconArrowDown : IconArrowUp;
   return (
     <TableHead
-      {...pinned}
-      scope="col"
-      className={className}
+      {...cell}
       aria-sort={desc === undefined ? undefined : desc ? "descending" : "ascending"}
     >
       {/* Pulls the button's padding back, so its text lines up with the column's cells. */}
-      <span className="-ml-2 inline-flex">
-        <Button variant="ghost" size="sm" onClick={() => sort.toggle(id)}>
+      <span className={cut ? "-ml-2 flex" : "-ml-2 inline-flex"}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cut ? "min-w-0 shrink" : undefined}
+          onClick={() => sort.toggle(id)}
+        >
           {content}
           {desc !== undefined && <Arrow data-icon="inline-end" aria-hidden="true" />}
         </Button>
       </span>
+      {handle}
     </TableHead>
   );
 }
