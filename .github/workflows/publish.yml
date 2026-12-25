@@ -1,15 +1,16 @@
 name: Publish
-# Push a tag to publish: `v0.2.0` publishes every package whose version is not on npm yet,
+# Push a tag on main to publish: `v0.2.0` publishes every package whose version is not on npm yet,
 # and changesets' per-package tags (`@omnisuite/ui@0.2.0`, from `pnpm changeset tag`) publish only that version.
+# Only tags reach this workflow, and the job refuses a tag whose commit is not on main, so a feature
+# branch cannot publish. A failed run leaves its tag without an npm version: re-run the failed job
+# for that tag until it succeeds instead of moving or re-creating the tag (README "Release").
 # Auth is npm trusted publishing (OIDC): no token, no 2FA prompt. Each package must list this
 # repo and workflow as its trusted publisher on npmjs.com.
 on:
   push:
     tags: ["v*", "@omnisuite/*@*"]
-  workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 concurrency:
   group: publish
   queue: max
@@ -17,8 +18,22 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Holds the OIDC publish: restrict the environment to tags (Settings > Environments > npm).
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check the tag is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME points at $GITHUB_SHA, which is not on main. Tag a commit of main."
+            exit 1
+          fi
       - uses: pnpm/action-setup@v4
         with:
           version: 12.21.0
@@ -58,9 +73,29 @@ jobs:
             out="$RUNNER_TEMP/pack/$(basename "$dir")"
             mkdir -p "$out"
             (cd "$dir" && pnpm pack --pack-destination "$out")
+            # A re-run for an older tag must not move `latest` back.
+            dist_tag=latest
+            latest=$(cd "$RUNNER_TEMP" && npm view "$name" dist-tags.latest 2>/dev/null || true)
+            if [[ -n "$latest" && "$(printf '%s\n' "$latest" "$version" | sort -V | tail -n1)" != "$version" ]]; then
+              dist_tag=backport
+            fi
             # Run npm outside the repo: the root devEngines requires pnpm.
-            if ! (cd "$out" && npm publish ./*.tgz --access public); then
-              echo "::error::Failed to publish $spec. For ENEEDAUTH, verify the npm trusted publisher for $GITHUB_REPOSITORY and publish.yml."
+            if ! (cd "$out" && npm publish ./*.tgz --access public --tag "$dist_tag"); then
+              echo "::error::Failed to publish $spec. For ENEEDAUTH, verify the npm trusted publisher for $GITHUB_REPOSITORY and publish.yml (and its environment, if one is set there). Then re-run this job."
+              failed=1
+              continue
+            fi
+            # The tag counts as released only once npm serves its version.
+            published=false
+            for _ in 1 2 3 4 5 6; do
+              if [[ "$(cd "$RUNNER_TEMP" && npm view "$spec" version 2>/dev/null)" == "$version" ]]; then
+                published=true
+                break
+              fi
+              sleep 10
+            done
+            if [[ "$published" != true ]]; then
+              echo "::error::npm does not serve $spec after publishing. Re-run this job."
               failed=1
             fi
           done
