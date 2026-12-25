@@ -1,5 +1,12 @@
 # @omnisuite/ui
 
+## 0.9.1
+
+### Patch Changes
+
+- Make FancyButton respect the theme's control radius, including large and icon buttons and their inner highlights.
+- dc61757: Draw the `SidebarMenuSubButton` focus ring inside the button, so the sub-menu's collapsing wrappers no longer clip it.
+
 ## 0.9.0
 
 ### Minor Changes
