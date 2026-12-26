@@ -14,6 +14,7 @@ export const COLUMNS_MESSAGES = {
   "table-builder.columns.noWrap": "Keep text on one line",
   "table-builder.columns.resetSizing": "Reset widths and wrapping",
   "table-builder.columns.resizing": "Resize columns",
+  "table-builder.columns.fit": "Fit to content",
   "table-builder.columns.resize": "Resize {label}",
   "table-builder.columns.resizeHint":
     "Drag, or press the left and right arrow keys. Double-click or press Enter to fit the content.",

@@ -220,12 +220,13 @@ function TableView<Row extends RowData>({
 
   const visible = table.getVisibleLeafColumns();
   const { tableRef, pin, count } = usePinnedColumns(visible, pinnedIds);
-  const { sizes, tableStyle, signature, resize } = useColumnSizes(
+  const { sizes, cells, tableStyle, signature, resize } = useColumnSizes(
     columns,
     visible,
     columnSizing,
     // Pinned columns stay in view together, so on a small screen they share one column's room.
     screen === "sm" ? count : 0,
+    root,
   );
   useMeasuredRows(root, virtualWindow?.measureRow, signature);
   const waiting = loading && rows.length === 0;
@@ -246,7 +247,7 @@ function TableView<Row extends RowData>({
         aria-busy={loading || undefined}
         {...labels}
       >
-        <TableHeader className={virtualWindow ? "sticky top-0 z-10 bg-muted" : undefined}>
+        <TableHeader className={virtualWindow ? "sticky top-0 z-20 bg-muted" : undefined}>
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id} aria-rowindex={virtualWindow ? 1 : undefined}>
               {group.headers.map((header, index) => (
@@ -272,7 +273,7 @@ function TableView<Row extends RowData>({
         ) : (
           <Body
             pin={pin}
-            sizes={sizes}
+            cells={cells}
             virtualWindow={virtualWindow}
             table={table}
             onRowClick={onRowClick}

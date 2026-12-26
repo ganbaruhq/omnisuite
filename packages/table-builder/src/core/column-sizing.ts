@@ -19,7 +19,9 @@ export const COLUMN_MAX_WIDTH = 1000;
 export function columnSizingStorageKeys(tableId: string) {
   return {
     widths: `table-builder:${tableId}:widths`,
+    held: `table-builder:${tableId}:held`,
     wraps: `table-builder:${tableId}:wraps`,
+    fit: `table-builder:${tableId}:fit`,
     resizing: `table-builder:${tableId}:resizing`,
   } as const;
 }
@@ -39,14 +41,12 @@ export function clampColumnWidth(column: Column, width: number): number {
 const own = (choices: Readonly<Record<string, unknown>>, id: string) =>
   Object.hasOwn(choices, id) ? choices[id] : undefined;
 
+const isWidth = (width: unknown): width is number =>
+  typeof width === "number" && Number.isFinite(width) && width > 0;
+
 function chosenWidth(column: Column, choices: Readonly<Record<string, unknown>>) {
   const width = own(choices, column.id);
-  return column.resizable !== false &&
-    typeof width === "number" &&
-    Number.isFinite(width) &&
-    width > 0
-    ? clampColumnWidth(column, width)
-    : undefined;
+  return column.resizable !== false && isWidth(width) ? clampColumnWidth(column, width) : undefined;
 }
 
 const declaredWidth = (column: Column) =>
@@ -65,6 +65,22 @@ export function applyColumnWidths(
   for (const column of columns) {
     const width = chosenWidth(column, choices) ?? declaredWidth(column);
     if (width !== undefined) widths[column.id] = width;
+  }
+  return widths;
+}
+
+/**
+ * The valid widths in `held`, which columns keep while another is resized. They are what the
+ * browser drew, so the columns' limits don't apply, nor does `resizable`.
+ */
+export function heldColumnWidths(
+  columns: readonly Pick<Column, "id">[],
+  held: Readonly<Record<string, unknown>>,
+): Record<string, number> {
+  const widths: Record<string, number> = {};
+  for (const { id } of columns) {
+    const width = own(held, id);
+    if (isWidth(width)) widths[id] = width;
   }
   return widths;
 }

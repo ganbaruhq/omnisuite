@@ -7,6 +7,8 @@ export * from "./columns-menu/use-column-order.ts";
 export * from "./columns-menu/use-column-visibility.ts";
 export * from "./columns-menu/use-table-columns.ts";
 export * from "./data-table/data-table.tsx";
+export * from "./data-table/resize-handle.tsx";
+export * from "./data-table/use-column-sizes.ts";
 export * from "./data-table/use-screen.ts";
 export * from "./infinite/infinite-footer.tsx";
 export * from "./infinite/load-earlier.tsx";
