@@ -65,7 +65,7 @@ exports[`preserves React class output during recipe extraction > BreadcrumbSepar
 
 exports[`preserves React class output during recipe extraction > ButtonGroup 1`] = `
 [
-  "class="flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[&gt;[data-slot=button-group]]:gap-1.5 has-[select[aria-hidden=true]:last-child]:[&amp;&gt;[data-slot=select-trigger]:last-of-type]:rounded-r-md [&amp;&gt;[data-slot=select-trigger]:not([class*=&#x27;w-&#x27;])]:w-fit [&amp;&gt;input]:flex-1 child:data-slot:rounded-r-none [&amp;&gt;[data-slot]:not([popover],[hidden],[type=hidden],[data-slot$=form-input]):not(:has(~[data-slot]:not([popover],[hidden],[type=hidden],[data-slot$=form-input])))]:rounded-r-md! [&amp;&gt;[data-slot]~[data-slot]:not([popover])]:rounded-l-none [&amp;&gt;[data-slot]~[data-slot]:not([popover])]:border-l-0"",
+  "class="flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[&gt;[data-slot=button-group]]:gap-1.5 has-[select[aria-hidden=true]:last-child]:[&amp;&gt;[data-slot=select-trigger]:last-of-type]:rounded-r-control [&amp;&gt;[data-slot=select-trigger]:not([class*=&#x27;w-&#x27;])]:w-fit [&amp;&gt;input]:flex-1 child:data-slot:rounded-r-none [&amp;&gt;[data-slot]:not([popover],[hidden],[type=hidden],[data-slot$=form-input]):not(:has(~[data-slot]:not([popover],[hidden],[type=hidden],[data-slot$=form-input])))]:rounded-r-control! [&amp;&gt;[data-slot]~[data-slot]:not([popover])]:rounded-l-none [&amp;&gt;[data-slot]~[data-slot]:not([popover])]:border-l-0"",
 ]
 `;
 
@@ -77,7 +77,7 @@ exports[`preserves React class output during recipe extraction > ButtonGroupSepa
 
 exports[`preserves React class output during recipe extraction > ButtonGroupText 1`] = `
 [
-  "class="flex items-center gap-2 rounded-md border bg-muted px-2.5 text-xs/relaxed font-medium [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4"",
+  "class="flex items-center gap-2 rounded-control border bg-muted px-2.5 text-xs/relaxed font-medium [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4"",
 ]
 `;
 
