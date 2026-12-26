@@ -22,6 +22,7 @@ export function columnSizingStorageKeys(tableId: string) {
     held: `table-builder:${tableId}:held`,
     wraps: `table-builder:${tableId}:wraps`,
     fit: `table-builder:${tableId}:fit`,
+    fits: `table-builder:${tableId}:fits`,
     resizing: `table-builder:${tableId}:resizing`,
   } as const;
 }
@@ -112,6 +113,30 @@ export function applyColumnWraps(
       return [column.id, typeof wrap === "boolean" ? wrap : column.wrap === true];
     }),
   );
+}
+
+/** Whether each column fits its content: the viewer's `choices` over the switch for all, `fit`. */
+export function applyColumnFits(
+  columns: readonly Pick<Column, "id">[],
+  choices: Readonly<Record<string, unknown>>,
+  fit: boolean,
+): Record<string, boolean> {
+  return Object.fromEntries(
+    columns.map(({ id }) => {
+      const choice = own(choices, id);
+      return [id, typeof choice === "boolean" ? choice : fit];
+    }),
+  );
+}
+
+/** Only the fit choices that differ from the switch for all columns. */
+export function columnFitChoices(
+  columns: readonly Pick<Column, "id">[],
+  fits: Readonly<Record<string, boolean>>,
+  fit: boolean,
+): Record<string, boolean> {
+  const applied = applyColumnFits(columns, fits, fit);
+  return Object.fromEntries(columns.flatMap(({ id }) => (applied[id] === fit ? [] : [[id, !fit]])));
 }
 
 /** Only the wrap choices that differ from the column's declared `wrap`. */

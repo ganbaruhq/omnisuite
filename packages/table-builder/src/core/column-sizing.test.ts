@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   applyColumnWidths,
+  applyColumnFits,
   applyColumnWraps,
+  columnFitChoices,
   clampColumnWidth,
   columnSizingStorageKeys,
   columnWidthChoices,
@@ -97,12 +99,25 @@ describe("column wrapping", () => {
   });
 });
 
+it("lets a column differ from the switch for all, and stores only those", () => {
+  const columns = [{ id: "name" }, { id: "email" }];
+  expect(applyColumnFits(columns, { email: false, name: "no" }, true)).toEqual({
+    name: true,
+    email: false,
+  });
+  expect(columnFitChoices(columns, { name: true, email: false, removed: false }, true)).toEqual({
+    email: false,
+  });
+  expect(columnFitChoices(columns, { name: true }, false)).toEqual({ name: true });
+});
+
 it("stores a table's layout under its id", () => {
   expect(columnSizingStorageKeys("members")).toEqual({
     widths: "table-builder:members:widths",
     held: "table-builder:members:held",
     wraps: "table-builder:members:wraps",
     fit: "table-builder:members:fit",
+    fits: "table-builder:members:fits",
     resizing: "table-builder:members:resizing",
   });
 });
