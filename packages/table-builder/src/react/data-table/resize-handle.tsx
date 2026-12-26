@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { ColumnDef } from "../../core/columns.ts";
 import { useMessages } from "../provider.tsx";
+import { contentWidths } from "./content-width.ts";
 import type { ColumnResize } from "./use-column-sizes.ts";
 
-/** How far the pointer moves before a press resizes, so a double-click never does. */
+/** How far the pointer moves before a press is a drag. */
 const DRAG_DISTANCE = 3;
 const STEP = 10;
 const LARGE_STEP = 50;
@@ -13,32 +14,12 @@ const tableOf = (handle: HTMLElement) => handle.closest("table")!;
 const widthOf = (handle: HTMLElement) => headOf(handle).getBoundingClientRect().width;
 
 /**
- * The width at which the column's header and mounted cells fit on one line. Lifts the widths for
- * one synchronous measurement, so nothing is painted in between.
+ * A header's right border: drag it, or focus it and use the arrow keys. `styles.css` draws it:
+ * the column border, thicker and darker while in use, with a short bar on each side during a drag.
+ *
+ * It reaches as far past the border as before it. Where the headers are sticky one by one, give each
+ * a higher `z-index` than the next, which would otherwise cover that half.
  */
-function contentWidth(handle: HTMLElement): number {
-  const head = headOf(handle);
-  const table = tableOf(handle);
-  const cells = Array.from(table.tBodies)
-    .flatMap((body) => Array.from(body.rows))
-    .map((row) => row.cells[head.cellIndex])
-    // A virtual table's spacer is one cell across every column.
-    .filter((cell) => cell !== undefined && cell.colSpan === 1);
-  const elements = [table, head, ...cells] as HTMLElement[];
-  const before = elements.map((element) => element.style.cssText);
-  for (const element of elements) {
-    element.style.width = element === table ? "max-content" : "auto";
-    element.style.minWidth = "0";
-    element.style.maxWidth = "none";
-  }
-  const width = Math.ceil(widthOf(handle));
-  elements.forEach((element, index) => {
-    element.style.cssText = before[index]!;
-  });
-  return width;
-}
-
-/** A header's right border: drag it, or focus it and use the arrow keys. */
 export function ResizeHandle({
   column,
   resize,
@@ -49,6 +30,11 @@ export function ResizeHandle({
   const { text } = useMessages();
   const ref = React.useRef<HTMLDivElement>(null);
   const press = React.useRef<{ x: number; from: number; width?: number }>(undefined);
+  const frame = React.useRef(0);
+  React.useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  // Presses in a row that didn't drag: the browser also calls two quick drags a double-click.
+  const clicks = React.useRef(0);
+  const [dragging, setDragging] = React.useState(false);
   const [width, setWidth] = React.useState<number>();
   React.useEffect(() => {
     const head = headOf(ref.current!);
@@ -63,13 +49,34 @@ export function ResizeHandle({
     const { min, max } = resize.limits(column);
     return Math.min(max, Math.max(min, Math.round(next)));
   };
-  const fit = (handle: HTMLElement) => resize.set(column.id, clamp(contentWidth(handle)));
+  /** A column drawn outside its limits starts from there and can only move towards them. */
+  const dragWidth = (from: number, distance: number) => {
+    if (distance === 0) return from;
+    const { min, max } = resize.limits(column);
+    return Math.min(
+      Math.max(max, from),
+      Math.max(Math.min(min, from), Math.round(from + distance)),
+    );
+  };
+  const fit = (handle: HTMLElement) =>
+    resize.set(
+      column.id,
+      tableOf(handle),
+      clamp(contentWidths(tableOf(handle), [headOf(handle).cellIndex])[0]!),
+    );
   function release(handle: HTMLElement, save: boolean) {
-    const moved = press.current?.width;
+    if (!press.current) return;
+    const { width: moved, from } = press.current;
     press.current = undefined;
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    clicks.current = moved === undefined && save ? clicks.current + 1 : 0;
     if (moved === undefined) return;
-    if (save) resize.set(column.id, moved);
-    resize.drop(tableOf(handle));
+    setDragging(false);
+    // Back where it started, there is nothing to save.
+    const changed = save && moved !== from;
+    if (changed) resize.drag(column.id, tableOf(handle), moved);
+    resize.drop(changed);
   }
   function keyWidth(event: React.KeyboardEvent<HTMLElement>): number | undefined {
     const step = event.shiftKey ? LARGE_STEP : STEP;
@@ -104,8 +111,9 @@ export function ResizeHandle({
         width === undefined ? undefined : text("table-builder.columns.width", { width })
       }
       aria-keyshortcuts="ArrowLeft ArrowRight Enter"
-      title={text("table-builder.columns.resizeHint")}
-      className="absolute inset-y-0 -right-1.5 z-10 w-3.5 cursor-col-resize touch-none outline-none select-none pointer-coarse:w-5 after:absolute after:inset-y-3 after:right-1.5 after:w-px after:translate-x-1/2 after:rounded-full after:bg-border after:transition-all after:duration-moderate after:ease-out-fluid motion-reduce:after:transition-none hover:after:inset-y-1.5 hover:after:w-[3px] hover:after:bg-foreground/40 focus-visible:after:inset-y-1.5 focus-visible:after:w-[3px] focus-visible:after:bg-foreground/70 active:after:inset-y-1.5 active:after:w-[3px] active:after:bg-foreground/70 [th:last-child>&]:right-0 [th:last-child>&]:after:right-0 [th:last-child>&]:after:translate-x-0"
+      data-dragging={dragging ? "" : undefined}
+      title={dragging ? undefined : text("table-builder.columns.resizeHint")}
+      className="absolute inset-y-0 -right-4 z-10 w-8 cursor-col-resize touch-none outline-none select-none pointer-coarse:w-12 [th:last-child>&]:right-0"
       onPointerDown={(event) => {
         if (event.button !== 0 || !event.isPrimary) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -115,14 +123,27 @@ export function ResizeHandle({
         const { current } = press;
         if (!current) return;
         const distance = event.clientX - current.x;
-        if (current.width === undefined && Math.abs(distance) < DRAG_DISTANCE) return;
-        current.width = clamp(current.from + distance);
-        resize.drag(column.id, tableOf(event.currentTarget), current.width);
+        if (current.width === undefined) {
+          if (Math.abs(distance) < DRAG_DISTANCE) return;
+          // Starts from the border as it is, not `DRAG_DISTANCE` further.
+          current.x += Math.sign(distance) * DRAG_DISTANCE;
+          setDragging(true);
+        }
+        current.width = dragWidth(current.from, event.clientX - current.x);
+        const handle = event.currentTarget;
+        // The pointer can move several times between two paints.
+        frame.current ||= requestAnimationFrame(() => {
+          frame.current = 0;
+          const width = press.current?.width;
+          if (width !== undefined) resize.drag(column.id, tableOf(handle), width);
+        });
       }}
       onPointerUp={(event) => release(event.currentTarget, true)}
       // Also follows a cancelled pointer; after an ordinary release there is nothing left to do.
       onLostPointerCapture={(event) => release(event.currentTarget, false)}
-      onDoubleClick={(event) => fit(event.currentTarget)}
+      onDoubleClick={(event) => {
+        if (clicks.current >= 2) fit(event.currentTarget);
+      }}
       onKeyDown={(event) => {
         if (press.current) {
           if (event.key !== "Escape") return;
@@ -140,7 +161,7 @@ export function ResizeHandle({
         const next = keyWidth(event);
         if (next === undefined) return;
         event.preventDefault();
-        resize.set(column.id, clamp(next));
+        resize.set(column.id, tableOf(event.currentTarget), clamp(next));
       }}
     />
   );

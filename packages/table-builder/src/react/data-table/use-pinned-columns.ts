@@ -32,17 +32,22 @@ export function usePinnedColumns(
     [keys],
   );
 
-  function pin(index: number, header = false) {
-    if (index >= count) return {};
-    return {
-      "data-pinned": index === count - 1 && count < visible.length ? "end" : "",
-      style: {
-        position: "sticky" as const,
-        left: `var(--pin-${index}, 0px)`,
-        zIndex: header ? 30 : 10,
-      },
-    };
-  }
+  const total = visible.length;
+  const pin = React.useCallback(
+    (index: number, header = false) => {
+      if (index >= count) return {};
+      return {
+        "data-pinned": index === count - 1 && count < total ? "end" : "",
+        style: {
+          position: "sticky" as const,
+          left: `var(--pin-${index}, 0px)`,
+          // Each header over the next: its resize handle reaches past its right border.
+          zIndex: header ? 30 + count - index : 10,
+        },
+      };
+    },
+    [count, total],
+  );
   return { tableRef, pin, count };
 }
 

@@ -27,14 +27,98 @@
   }
 
   /*
+   * The resize handle shows only while in use, as a thicker, darker column border: 3px, so the
+   * 1px border is its exact middle. It is opaque, so that border doesn't show through.
+   */
+  :where([data-slot="column-resize-handle"]) {
+    --column-resize-edge: calc(var(--spacing) * 4 - 1px);
+  }
+  /* The last column has nothing on its right: a line sticking out would make the table scroll. */
+  :where(th:last-child > [data-slot="column-resize-handle"]) {
+    --column-resize-edge: 0px;
+  }
+  :where([data-slot="column-resize-handle"])::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    right: var(--column-resize-edge);
+    width: 3px;
+    background-color: color-mix(in oklab, var(--foreground) 22%, var(--card));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--transition-duration-moderate) var(--ease-out-fluid),
+      background-color var(--transition-duration-fast) linear;
+  }
+  :where([data-slot="column-resize-handle"]:is(:hover, :focus-visible, :active))::after {
+    opacity: 1;
+  }
+  :where([data-slot="column-resize-handle"]:is(:focus-visible, :active))::after {
+    background-color: color-mix(in oklab, var(--foreground) 36%, var(--card));
+  }
+  /* A drag adds a short bar on each side of the line, as a spreadsheet does. */
+  :where([data-slot="column-resize-handle"])::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(var(--column-resize-edge) - 4px);
+    width: 11px;
+    height: min(50%, calc(var(--spacing) * 4));
+    border: solid color-mix(in oklab, var(--foreground) 55%, var(--card));
+    border-width: 0 2px;
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.5);
+    pointer-events: none;
+    transition:
+      opacity var(--transition-duration-fast) var(--ease-out-fluid),
+      transform var(--transition-duration-moderate) var(--ease-out-fluid);
+  }
+  /* Only the left bar fits beside the table's outer edge. */
+  :where(th:last-child > [data-slot="column-resize-handle"])::before {
+    right: 0;
+    width: 7px;
+    border-right-width: 0;
+  }
+  :where([data-slot="column-resize-handle"][data-dragging])::before {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="column-resize-handle"])::before,
+    :where([data-slot="column-resize-handle"])::after {
+      transition: none;
+    }
+  }
+
+  /* A drag can make a column narrower than its content before React has rendered it as cut. */
+  :where([data-slot="table"]) td[data-column-dragged] {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Keeps the scroll position while a drag makes a scrolled table narrower. */
+  [data-slot="table"][data-column-drag] {
+    position: relative;
+  }
+  [data-slot="table"][data-column-drag]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(var(--column-drag-extent, 1px) - 1px);
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  /*
    * A cell cuts its own text short. These carry that into the parts a cell is usually built
    * from, and let the value beside a copy button give way so the button stays in view.
    */
-  :where([data-slot="table"] td:is([data-truncate], [data-wrap]))
+  :where([data-slot="table"] td:is([data-truncate], [data-wrap], [data-column-dragged]))
     :where([data-slot="text"], [data-slot="inline-copy-text"] > :not(button, svg)) {
     min-width: 0;
   }
-  :where([data-slot="table"] td[data-truncate])
+  :where([data-slot="table"] td:is([data-truncate], [data-column-dragged]:not([data-wrap])))
     :where(
       [data-slot="text"],
       [data-slot="inline-copy-text"] > :not(button, svg),

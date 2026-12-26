@@ -7,6 +7,7 @@ import {
   columnWidthChoices,
   columnWidthLimits,
   columnWrapChoices,
+  heldColumnWidths,
 } from "./column-sizing.ts";
 import type { ColumnDef } from "./columns.ts";
 
@@ -66,6 +67,12 @@ describe("applyColumnWidths", () => {
   });
 });
 
+it("holds any drawn width of a known column, whatever its limits", () => {
+  const held = { name: 40.5, notes: 900, actions: 44, removed: 90 };
+  expect(heldColumnWidths(columns, held)).toEqual({ name: 40.5, notes: 900, actions: 44 });
+  expect(heldColumnWidths(columns, { name: "120", notes: 0, actions: NaN })).toEqual({});
+});
+
 it("saves only the widths that differ from the declared ones", () => {
   expect(columnWidthChoices(columns, { name: 120, notes: 200, actions: 80, removed: 90 })).toEqual({
     name: 120,
@@ -93,7 +100,9 @@ describe("column wrapping", () => {
 it("stores a table's layout under its id", () => {
   expect(columnSizingStorageKeys("members")).toEqual({
     widths: "table-builder:members:widths",
+    held: "table-builder:members:held",
     wraps: "table-builder:members:wraps",
+    fit: "table-builder:members:fit",
     resizing: "table-builder:members:resizing",
   });
 });

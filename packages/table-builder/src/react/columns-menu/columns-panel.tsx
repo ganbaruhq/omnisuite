@@ -84,6 +84,13 @@ export function ColumnsPanel({
               onChange={columnSizing.onResizingChange}
             />
           )}
+          {columnSizing?.onFitChange && (
+            <Toggle
+              label={text("table-builder.columns.fit")}
+              checked={columnSizing.fit === true}
+              onChange={columnSizing.onFitChange}
+            />
+          )}
         </div>
         {ordering && (
           <Button variant="outline" size="sm" onClick={ordering.onReset}>

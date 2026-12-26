@@ -91,7 +91,8 @@ function MembersTable({ columnsStorage }: { columnsStorage?: false }) {
 
 /**
  * Turn on "Resize columns" in the "Columns" menu, then drag a header's right edge, or focus it and press Left and Right (Shift for larger steps, Home
- * and End for the limits). Double-click it or press Enter to fit the content. Wrap a column's text from the
+ * and End for the limits). Double-click it or press Enter to fit the content, or
+ * turn on "Fit to content" in the menu for every column. Wrap a column's text from the
  * "Columns" menu. Status can't be resized.
  */
 export const Default: Story = { render: () => <MembersTable /> };
