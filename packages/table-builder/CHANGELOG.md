@@ -1,5 +1,34 @@
 # @omnisuite/table-builder
 
+## 0.4.0
+
+### Minor Changes
+
+- dffadc5: Resizing a column no longer moves the others: each keeps the width it had, also after a reload,
+  and only the last one takes the spare space. The resize handles are also wider, above all on
+  touch screens.
+- dffadc5: Add "Fit to content" to the "Columns" menu, which makes a column as wide as its header and rows: a
+  switch for all columns, and a button on each one. It is on by default with `useColumnSizing`, and
+  resizing a column turns it off for that column only.
+- dffadc5: Export `useColumnSizes` and `ResizeHandle`, so a table that draws its own rows can resize and wrap
+  its columns as `DataTable` does.
+
+### Patch Changes
+
+- dffadc5: Dragging a column no longer renders the rows: the widths go straight to the header cells, at most
+  once per frame, and saving the width renders only rows whose cells change. A drag starts from the
+  border without a jump, also below the column's minimum width, and keeps a scrolled table in place.
+  `useColumnSizes` also returns `cells`, a stable array for memoized rows. `ColumnResize.drop` now
+  takes whether to save.
+- dffadc5: Show a column's resize handle only while it is hovered, focused or dragged, as a slightly thicker
+  and darker header border, instead of an always visible line half a pixel beside the border. A drag adds a short bar
+  on each side of it, and two quick drags no longer count as the double-click that fits the column.
+- dffadc5: In a virtualised `DataTable`, pinned body cells no longer paint over the sticky header while scrolling.
+- Updated dependencies [f2091ee]
+- Updated dependencies [b6e2771]
+- Updated dependencies [1a7e46d]
+  - @omnisuite/ui@0.10.0
+
 ## 0.3.0
 
 ### Minor Changes
