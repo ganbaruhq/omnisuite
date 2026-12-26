@@ -3,7 +3,7 @@ import { IconAlertTriangle, IconInfoCircle } from "@tabler/icons-react";
 import { Callout } from "@omnisuite/ui/components/callout";
 
 const meta = {
-  title: "React/Callout",
+  title: "React/Components/Callout",
   component: Callout,
 } satisfies Meta<typeof Callout>;
 
