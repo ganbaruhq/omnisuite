@@ -65,6 +65,24 @@ export const Avatar: Story = {
   ),
 };
 
+export const NoIcon: Story = {
+  render: () => (
+    <Button
+      variant="outline"
+      onClick={() =>
+        toast({
+          title: "Collection archived",
+          description: "You can find it in the archive for 30 days.",
+          data: { variant: "no-icon" },
+          action: { label: "Undo" },
+        })
+      }
+    >
+      Show toast without icon
+    </Button>
+  ),
+};
+
 export const Types: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">
@@ -83,20 +101,40 @@ export const Types: Story = {
 
 export const WithAction: Story = {
   render: () => (
-    <Button
-      variant="outline"
-      onClick={() => {
-        toast({
-          title: "Collection archived",
-          action: {
-            label: "Undo",
-            onAction: () => {},
-          },
-        });
-      }}
-    >
-      Archive
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <Button
+        variant="outline"
+        onClick={() => {
+          toast({
+            title: "Collection archived",
+            action: {
+              label: "Undo",
+              // A promise keeps the toast open, and the button pending, until it settles.
+              onAction: async () => {
+                await new globalThis.Promise((resolve) => setTimeout(resolve, 1000));
+                toast({ type: "success", title: "Collection restored" });
+              },
+            },
+          });
+        }}
+      >
+        Archive
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast({
+            type: "success",
+            title: "Đã chuyển buổi học",
+            description:
+              "IELTS Intensive Writing & Speaking K7: Phòng 203 · Thứ 6, 25/12/2026 · 18:00–20:00.",
+            action: { label: "Hoàn tác", onAction: () => {} },
+          })
+        }
+      >
+        Move
+      </Button>
+    </div>
   ),
 };
 

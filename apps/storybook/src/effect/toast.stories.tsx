@@ -18,6 +18,9 @@ export const Default: Story = {
 export const Avatar: Story = {
   args: { mount: (element) => BrowserHost.mount(toastDemo("Avatar"), {}, element) },
 };
+export const NoIcon: Story = {
+  args: { mount: (element) => BrowserHost.mount(toastDemo("NoIcon"), {}, element) },
+};
 export const Types: Story = {
   args: { mount: (element) => BrowserHost.mount(toastDemo("Types"), {}, element) },
 };

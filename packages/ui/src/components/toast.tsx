@@ -55,7 +55,9 @@ function ToastDescription({
 }
 
 function ToastAction(props: React.ComponentProps<typeof ToastPrimitive.ToastAction>) {
-  return <ToastPrimitive.ToastAction render={<Button variant="link" />} {...props} />;
+  return (
+    <ToastPrimitive.ToastAction render={<Button variant="outline" size="default" />} {...props} />
+  );
 }
 
 function ToastClose({
@@ -163,16 +165,15 @@ function Toaster({ toaster = toast, ...props }: Omit<ToastPrimitive.ToastRegionP
           React.isValidElement(data.icon)
             ? data.icon
             : undefined;
+        const variant =
+          data !== null && typeof data === "object" && "variant" in data ? data.variant : undefined;
         return (
           <Toast>
             <div className="relative flex items-start gap-4 p-4 pr-10">
-              {data !== null &&
-              typeof data === "object" &&
-              "variant" in data &&
-              data.variant === "avatar" ? (
+              {variant === "avatar" ? (
                 <ToastAvatar data={data} />
               ) : (
-                <ToastIcon type={item.type} icon={customIcon} />
+                variant !== "no-icon" && <ToastIcon type={item.type} icon={customIcon} />
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <ToastTitle />
@@ -185,7 +186,7 @@ function Toaster({ toaster = toast, ...props }: Omit<ToastPrimitive.ToastRegionP
                     </span>
                   )}
                 <ToastDescription />
-                {item.action && <ToastAction />}
+                {item.action && <ToastAction className="mt-3 self-start px-3" />}
               </div>
               <ToastClose className="absolute top-3 right-3" />
             </div>

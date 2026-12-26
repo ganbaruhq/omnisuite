@@ -7,8 +7,9 @@ export const toastContentClasses =
 export const toastCloseClasses =
   "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground";
 
+// As tall as the title's first line, so the icon is centred on it.
 export const toastIconClasses =
-  "flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5";
+  "flex h-5 shrink-0 items-center text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5";
 
 export const toastRootClasses = [
   "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-xl border bg-popover text-popover-foreground will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
