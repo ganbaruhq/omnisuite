@@ -7,7 +7,7 @@ import { Avatar } from "@omnisuite/ui/effect/components/avatar";
 import { Icon } from "@omnisuite/ui/effect/lib/icons";
 import { AVATAR_IMAGE } from "../react/story-data";
 
-const Example = Schema.Literals(["Default", "Avatar", "Types", "WithAction", "Promise"]);
+const Example = Schema.Literals(["Default", "Avatar", "NoIcon", "Types", "WithAction", "Promise"]);
 type Example = typeof Example.Type;
 const Message = UiSchema.TaggedEnum({
   Show: { type: Schema.String },
@@ -44,6 +44,15 @@ const Actions = Html.component({
               id,
               title: "Alex Morgan",
               description: "The collection is ready for your review. Let me know what you think!",
+            },
+          });
+        case "NoIcon":
+          return step.send(ToastProvider.kit, {
+            _tag: "RequestedAdd",
+            toast: {
+              id,
+              title: "Collection archived",
+              description: "You can find it in the archive for 30 days.",
             },
           });
         case "Types":
@@ -86,11 +95,13 @@ const Actions = Html.component({
       : Button(h, { variant: "outline", onPress: Message.Show({ type: "info" }) }).children(
           h.props.example === "Avatar"
             ? "Show avatar toast"
-            : h.props.example === "WithAction"
-              ? "Archive"
-              : h.props.example === "Promise"
-                ? "Sync now"
-                : "Show toast",
+            : h.props.example === "NoIcon"
+              ? "Show toast without icon"
+              : h.props.example === "WithAction"
+                ? "Archive"
+                : h.props.example === "Promise"
+                  ? "Sync now"
+                  : "Show toast",
         ),
 });
 
@@ -148,7 +159,9 @@ export const toastDemo = (example: Example) =>
                                   ].map((d) => h.path.attr("d", d)),
                                 ),
                             )
-                        : provider.icon(h, toast),
+                        : example === "NoIcon"
+                          ? null
+                          : provider.icon(h, toast),
                     h.div.class("flex min-w-0 flex-1 flex-col gap-1").children(
                       h.div
                         .class("flex flex-wrap items-baseline gap-x-2 gap-y-1")
@@ -162,12 +175,12 @@ export const toastDemo = (example: Example) =>
                         ? null
                         : provider.description({ element: h.p, toast }).children(toast.description),
                       h.div.class("mt-2 flex flex-wrap items-center gap-3").children(
-                        example === "Default" || example === "Avatar" || example === "WithAction"
+                        example !== "Types" && example !== "Promise"
                           ? provider
                               .close({ element: Button(h, { variant: "link" }), toast })
                               .attr("data-slot", "toast-action")
                               .children(
-                                example === "WithAction"
+                                example === "WithAction" || example === "NoIcon"
                                   ? "Undo"
                                   : example === "Avatar"
                                     ? "View collection"

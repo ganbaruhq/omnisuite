@@ -1,5 +1,16 @@
 # @omnisuite/ui
 
+## 0.10.0
+
+### Minor Changes
+
+- b6e2771: Add `Callout`, a borderless tinted notice box with `neutral`, `info`, `warning` and `destructive` tones.
+
+### Patch Changes
+
+- f2091ee: `ButtonGroup` and `ButtonGroupText` round their outer corners with `rounded-control`, so a theme's control radius reaches grouped buttons such as the table's filter chips.
+- 1a7e46d: A toast's action is an outlined button under the text, lined up with it. The toast icon has no frame and lines up with the title. `data: { variant: "no-icon" }` shows a toast without an icon.
+
 ## 0.9.1
 
 ### Patch Changes
