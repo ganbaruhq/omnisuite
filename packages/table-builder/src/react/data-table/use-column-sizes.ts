@@ -112,10 +112,19 @@ export function useColumnSizes(
   const shareOf = (index: number) => (index < sharing ? WINDOW_SHARE / sharing : WINDOW_SHARE);
   const byId = new Map(columns.map((column) => [column.id, column]));
   const shown = visible.map(({ id }) => byId.get(id)!);
-  const fitted = useFittedWidths(root, layout?.fit === true, shown, wraps);
+  const fitting = new Set(
+    shown.filter(({ id }) => layout?.fits?.[id] ?? layout?.fit === true).map(({ id }) => id),
+  );
+  const measured = useFittedWidths(root, fitting, shown, wraps);
+  // A column just taken off the fit is still in the last measurement.
+  const fitted = Object.fromEntries(
+    Object.entries(measured ?? {}).filter(([id]) => fitting.has(id)),
+  );
   // Fitted columns are held ones: a width set by hand counts again once the fit is off.
-  const widths = fitted ? {} : (layout ?? declared).widths;
-  const held = fitted ?? layout?.held ?? {};
+  const widths = Object.fromEntries(
+    Object.entries((layout ?? declared).widths).filter(([id]) => fitted[id] === undefined),
+  );
+  const held = { ...layout?.held, ...fitted };
   const hasWidth = (id: string) => widths[id] !== undefined;
   const { drag, drop } = useColumnDrag(shown, widths, layout);
   const spare = Object.keys(held).length > 0 ? spareColumn(shown, hasWidth) : undefined;
@@ -135,7 +144,7 @@ export function useColumnSizes(
       heldWidth(id, share),
       id === spare,
       share,
-      id === spare ? fitted?.[id] : undefined,
+      id === spare ? fitted[id] : undefined,
     );
   });
   // With no column left to take the spare space, a full-width table would stretch them all.
@@ -167,6 +176,6 @@ export function useColumnSizes(
     resize,
     tableStyle: exact ? { width: "max-content" } : undefined,
     /** Changes when a width or a wrap choice does, which can change the rows' heights. */
-    signature: JSON.stringify([widths, wraps, fitted ?? layout?.held]),
+    signature: JSON.stringify([widths, wraps, held]),
   };
 }

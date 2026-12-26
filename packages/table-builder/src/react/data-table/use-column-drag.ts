@@ -112,7 +112,9 @@ export function useColumnDrag(
     if (!drag) return;
     const { released } = drag;
     const done = released
-      ? layout?.widths !== released.widths || layout.held !== released.held
+      ? layout?.widths !== released.widths ||
+        layout.held !== released.held ||
+        layout.fits !== released.fits
       : !shown.some(({ id }) => id === drag.id);
     if (done) {
       current.current = undefined;

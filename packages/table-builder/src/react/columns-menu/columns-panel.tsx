@@ -23,6 +23,7 @@ import {
 import { Switch } from "@omnisuite/ui/components/switch";
 import { Text } from "@omnisuite/ui/components/text";
 import {
+  IconArrowAutofitWidth,
   IconGripVertical,
   IconLayoutColumns,
   IconPin,
@@ -56,7 +57,7 @@ export function ColumnsPanel({
         <IconLayoutColumns data-icon="inline-start" aria-hidden="true" />
         {text("table-builder.columns.menu")}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 gap-2">
+      <PopoverContent align="end" className="w-72 gap-2">
         <PopoverTitle className="text-xs">{text("table-builder.columns.manage")}</PopoverTitle>
         {ordering ? (
           <SortableColumns columns={columns} ordering={ordering} choices={choices} />
@@ -144,7 +145,7 @@ interface ColumnChoicesProps {
   readonly sizing: ColumnSizing | undefined;
 }
 
-/** What every row offers: whether the column shows and, with column sizing, whether its text wraps. */
+/** What every row offers: whether the column shows and, with column sizing, whether its text wraps and it fits. */
 function ColumnChoices({
   column: { id, label, hideable },
   visible,
@@ -153,6 +154,7 @@ function ColumnChoices({
 }: ColumnChoicesProps) {
   const { text } = useMessages();
   const wrap = sizing?.wraps[id] === true;
+  const fit = sizing?.fits?.[id] ?? sizing?.fit === true;
   return (
     <>
       <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1.5 ps-2">
@@ -181,6 +183,19 @@ function ColumnChoices({
           ) : (
             <IconTextWrapDisabled aria-hidden="true" />
           )}
+        </Button>
+      )}
+      {sizing?.onColumnFitChange && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="w-6"
+          aria-label={text("table-builder.columns.fitLabel", { label })}
+          aria-pressed={fit}
+          title={text(fit ? "table-builder.columns.unfit" : "table-builder.columns.fit")}
+          onClick={() => sizing.onColumnFitChange?.(id, !fit)}
+        >
+          <IconArrowAutofitWidth className={fit ? "text-primary" : undefined} aria-hidden="true" />
         </Button>
       )}
     </>

@@ -11,6 +11,7 @@ const { Default, Declared, Unsaved, WithoutOrdering } = composeStories(stories);
 const WIDTHS = "table-builder:storybook-column-sizing:widths";
 const WRAPS = "table-builder:storybook-column-sizing:wraps";
 const FIT = "table-builder:storybook-column-sizing:fit";
+const FITS = "table-builder:storybook-column-sizing:fits";
 const RESIZING = "table-builder:storybook-column-sizing:resizing";
 
 let root: Root | undefined;
@@ -26,6 +27,8 @@ const unmount = () => {
 beforeEach(async () => {
   localStorage.clear();
   localStorage.setItem(RESIZING, "true");
+  // Most tests are about the declared widths, so turn the default fit off.
+  localStorage.setItem(FIT, "false");
   await page.viewport(1280, 900);
   mount();
 });
@@ -272,6 +275,7 @@ it("renders no row while a column is dragged, nor when the others already have w
   }));
   const rows = [{ a: "1" }, { a: "2" }];
   localStorage.setItem("table-builder:renders:resizing", "true");
+  localStorage.setItem("table-builder:renders:fit", "false");
   function Counted() {
     const columnSizing = useColumnSizing({ columns, tableId: "renders" });
     // A new handler on each render, as pages often pass.
@@ -445,7 +449,7 @@ it("fits every column to its content from the menu, and goes back", async () => 
   // Within its declared limit.
   expect(width("Notes")).toBe(400);
   for (const label of ["Name", "Email", "Role"]) expect(isCut(cell(label))).toBe(false);
-  expect(saved(FIT)).toBe(true);
+  expect(localStorage.getItem(FIT)).toBeNull();
   const fitted = labels.map(width);
 
   await reload(Default);
@@ -453,12 +457,12 @@ it("fits every column to its content from the menu, and goes back", async () => 
   await openMenu();
   await userEvent.click(toggle);
   await expect.poll(() => labels.map(width)).toEqual(before);
-  expect(localStorage.getItem(FIT)).toBeNull();
+  expect(saved(FIT)).toBe(false);
 });
 
-it("turns the fit off when a column is resized, and keeps the others as fitted", async () => {
+it("turns the fit off for a resized column only", async () => {
   localStorage.setItem(WIDTHS, '{"email":80}');
-  localStorage.setItem(FIT, "true");
+  localStorage.removeItem(FIT);
   await show(Default);
   await expect.poll(() => width("Notes")).toBe(400);
   const email = width("Email");
@@ -466,8 +470,33 @@ it("turns the fit off when a column is resized, and keeps the others as fitted",
   expect(email).toBeGreaterThan(100);
   (await drag("Name", 40))();
   await expect.poll(() => width("Name")).toBe(name + 40);
-  await expect.poll(() => localStorage.getItem(FIT)).toBeNull();
+  await expect.poll(() => saved(FITS)).toEqual({ name: false });
+  expect(saved(FIT)).toBeNull();
   expect([width("Email"), width("Notes")]).toEqual([email, 400]);
+});
+
+it("fits one column from the menu, and the switch for all clears that", async () => {
+  localStorage.setItem(WIDTHS, '{"email":80}');
+  await show(Default);
+  await expect.poll(() => width("Email")).toBe(80);
+  await openMenu();
+  const one = page.getByRole("button", { name: "Fit Email to content" });
+  await expect.element(one).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(one);
+  await expect.poll(() => width("Email")).toBeGreaterThan(100);
+  expect(saved(FITS)).toEqual({ email: true });
+  expect(saved(FIT)).toBe(false);
+  await userEvent.click(one);
+  await expect.poll(() => width("Email")).toBe(80);
+  expect(localStorage.getItem(FITS)).toBeNull();
+
+  await userEvent.click(one);
+  const all = page.getByRole("switch", { name: "Fit to content" });
+  await userEvent.click(all);
+  expect(localStorage.getItem(FITS)).toBeNull();
+  await userEvent.click(all);
+  await expect.poll(() => width("Email")).toBe(80);
+  await expect.element(one).toHaveAttribute("aria-pressed", "false");
 });
 
 it("fits rows that arrive later, without narrowing for shorter ones", async () => {
@@ -475,7 +504,6 @@ it("fits rows that arrive later, without narrowing for shorter ones", async () =
     { id: "text", label: "Text" },
     { id: "rest", label: "Rest" },
   ];
-  localStorage.setItem("table-builder:late:fit", "true");
   function Late({ texts, loading }: { texts: string[]; loading?: boolean }) {
     return createElement(DataTable<{ text: string }>, {
       columns,
@@ -583,7 +611,7 @@ it("wraps a column from the menu, keeps it across a reload and resets everything
 });
 
 it("shows the resize handles only while the viewer has them turned on", async () => {
-  localStorage.clear();
+  localStorage.removeItem(RESIZING);
   localStorage.setItem(WIDTHS, '{"notes":300}');
   await show(Default);
   await expect.poll(() => width("Notes")).toBe(300);
@@ -609,13 +637,15 @@ it("keeps choices out of storage when the table turns it off", async () => {
   await openMenu();
   await userEvent.click(page.getByRole("switch", { name: "Resize columns" }));
   await userEvent.keyboard("{Escape}");
-  (await drag("Notes", 50))();
-  await expect.poll(() => width("Notes")).toBe(270);
+  // Fitted by default, at the column's limit.
+  const fitted = width("Notes");
+  (await drag("Notes", -50))();
+  await expect.poll(() => width("Notes")).toBe(fitted - 50);
   await openMenu();
   await userEvent.click(page.getByRole("button", { name: "Wrap text in Name" }));
   expect(localStorage.length).toBe(0);
   await reload(Unsaved);
-  await expect.poll(() => width("Notes")).toBe(220);
+  await expect.poll(() => width("Notes")).toBe(fitted);
 });
 
 it("ignores saved values that don't fit the table", async () => {
@@ -727,7 +757,8 @@ it("measures virtual rows again when a width or a wrap choice changes", async ()
     return createElement(DataTable<{ text: string }>, {
       columns,
       rows,
-      columnSizing: layout,
+      // Fitting measures the rows once more.
+      columnSizing: { ...layout, fit: false, fits: {} },
       empty: null,
       virtualWindow: {
         total: 1,
