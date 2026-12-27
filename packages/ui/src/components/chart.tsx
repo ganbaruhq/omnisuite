@@ -92,7 +92,7 @@ function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
   return <style dangerouslySetInnerHTML={{ __html: rules.join("\n") }} />;
 }
 
-const ChartTooltip = RechartsPrimitive.Tooltip;
+const ChartTooltip: typeof RechartsPrimitive.Tooltip = RechartsPrimitive.Tooltip;
 
 function ChartTooltipContent({
   active,
@@ -233,7 +233,7 @@ function ChartTooltipContent({
   );
 }
 
-const ChartLegend = RechartsPrimitive.Legend;
+const ChartLegend: typeof RechartsPrimitive.Legend = RechartsPrimitive.Legend;
 
 function ChartLegendContent({
   className,
