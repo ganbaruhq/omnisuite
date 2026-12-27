@@ -1,17 +1,5 @@
 # @omnisuite/calendar-react
 
-## 0.3.0
-
-### Minor Changes
-
-- a8bae08: Add `CapacityTimeline`, a timeline of resources with a limit on how many events run at once. Events over a resource's limit show in a separate hatched row under it. Set `onEventMove` to move events by drag and drop or keyboard.
-
-### Patch Changes
-
-- Updated dependencies [6de6ce7]
-- Updated dependencies [15680b1]
-  - @omnisuite/ui@0.11.0
-
 ## 0.2.8
 
 ### Patch Changes
