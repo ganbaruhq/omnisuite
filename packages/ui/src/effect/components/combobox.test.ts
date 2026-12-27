@@ -112,7 +112,7 @@ it("Combobox disables both input and trigger while keeping their visual state", 
           .expect(input)
           .toHaveAttribute("data-disabled", "")
           .expect(input)
-          .toHaveAttribute("class", /disabled:opacity-50/)
+          .toHaveAttribute("class", /disabled:text-muted-foreground/)
           .expect(HtmlLocator.role("button", { name: "Show Disabled team options" }))
           .toHaveAttribute("disabled", "");
       }),

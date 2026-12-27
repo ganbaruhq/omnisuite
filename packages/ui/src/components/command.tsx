@@ -76,7 +76,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="bg-input/20">
+      <InputGroup className="bg-input/20 shadow-none">
         <CommandPrimitive.Input
           data-slot="command-input"
           data-omnisuite-slot="input-group-control"

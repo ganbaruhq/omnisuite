@@ -89,6 +89,11 @@
   --color-ring-neutral: var(--ring-neutral);
   --color-input-focus: color-mix(in oklab, var(--ring-neutral) 50%, transparent);
   --color-input: var(--input);
+  /* Form field surfaces: `bg-field` at rest, `bg-field-disabled` when disabled and
+     `border-input-hover` under the pointer. */
+  --color-input-hover: var(--input-hover);
+  --color-field: var(--field);
+  --color-field-disabled: var(--field-disabled);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -264,6 +269,22 @@
   --warning-foreground: var(--color-yellow-600);
   --invert: var(--color-mist-700);
   --invert-foreground: var(--color-mist-50);
+}
+
+/* Field surfaces follow the palette of the theme they sit in, so they are set again on every
+   themed subtree. */
+:root,
+.dark,
+[data-theme] {
+  --input-hover: color-mix(in oklab, var(--input), var(--foreground) 18%);
+  --field: var(--background);
+  --field-disabled: var(--muted);
+}
+
+.dark,
+.dark [data-theme] {
+  --field: color-mix(in oklab, var(--input) 30%, transparent);
+  --field-disabled: color-mix(in oklab, var(--input) 12%, transparent);
 }
 
 /* Flat: square corners and no elevation, in light and dark. Set `data-theme="flat"` on an
