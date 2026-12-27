@@ -1,3 +1,4 @@
 @import "@omnisuite/ui/globals.css";
 @import "@omnisuite/table-builder/styles.css";
+@import "@omnisuite/calendar-react/styles.css";
 @source "./**/*.{ts,tsx}";
