@@ -24,14 +24,20 @@ function DialogContent({
       <DialogPrimitive.DialogContent
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-border outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-(--dialog-padding) text-popover-foreground shadow-lg ring-1 ring-border outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
           className,
         )}
         {...props}
       >
         {children}
         <DialogClose
-          render={<Button variant="ghost" size="icon-sm" className="absolute top-4 right-4" />}
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="absolute top-[calc(var(--dialog-padding)/2)] right-[calc(var(--dialog-padding)/2)]"
+            />
+          }
         >
           <IconX />
           <span className="sr-only">Close</span>
@@ -42,7 +48,7 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1.5 pr-8", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-1 pr-8", className)} {...props} />;
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {

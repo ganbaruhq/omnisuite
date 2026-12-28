@@ -2,7 +2,7 @@ export const toastViewportClasses =
   "pointer-events-none fixed inset-x-4 bottom-4 z-100 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full";
 
 export const toastContentClasses =
-  "relative flex h-full items-start gap-4 overflow-hidden p-4 pr-10 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100";
+  "relative flex h-full items-start gap-4 overflow-hidden p-(--surface-padding) pr-10 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100";
 
 export const toastCloseClasses =
   "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground";

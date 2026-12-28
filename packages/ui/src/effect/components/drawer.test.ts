@@ -92,7 +92,9 @@ describe("Effect Drawer", () => {
     expect(viewport).toContain("data-[modal=true]:pointer-events-auto");
     expect(tag(html, "drawer-swipe-handle")).toContain('aria-hidden="true"');
     expect(tag(html, "drawer-content")).toContain("group/drawer-content");
-    expect(tag(html, "drawer-header")).toContain("flex shrink-0 flex-col gap-1 p-4 pb-0");
+    expect(tag(html, "drawer-header")).toContain(
+      "flex shrink-0 flex-col gap-1 p-(--surface-padding) pb-0",
+    );
     expect(tag(html, "drawer-body")).toContain("content-scrollbar min-h-0 flex-1");
     expect(tag(html, "drawer-footer")).toContain("mt-auto flex shrink-0");
     expect(tag(html, "drawer-description")).toContain("text-balance");

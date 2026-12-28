@@ -76,7 +76,7 @@ export const Sheet = restyle(
       drawer
         .close(
           Button(h, { variant: "ghost", size: "icon-sm" })
-            .class("absolute top-4 right-4")
+            .class("absolute top-(--surface-padding) right-(--surface-padding)")
             .attr("data-slot", "sheet-close"),
         )
         .children(Icon(h, "x"), h.span.class("sr-only").children("Close"));

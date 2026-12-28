@@ -3,9 +3,9 @@ export const layerCardClasses = [
 ];
 
 export const layerCardPrimaryClasses = [
-  "relative flex shrink-0 flex-col gap-2 overflow-hidden rounded-lg bg-background p-4 pr-3 ring ring-border transition-colors duration-100",
+  "relative flex shrink-0 flex-col gap-2 overflow-hidden rounded-lg bg-background p-(--surface-padding) pr-[calc(var(--surface-padding)*0.75)] ring ring-border transition-colors duration-100",
 ];
 
 export const layerCardSecondaryClasses = [
-  "flex h-10 min-w-0 shrink-0 items-center gap-2 px-4 font-medium text-muted-foreground",
+  "flex h-10 min-w-0 shrink-0 items-center gap-2 px-(--surface-padding) font-medium text-muted-foreground",
 ];
