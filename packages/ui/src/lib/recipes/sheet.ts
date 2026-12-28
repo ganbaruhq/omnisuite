@@ -7,9 +7,9 @@ export const sheetContentClasses =
 export const sheetContentScrollClasses =
   "content-scrollbar max-h-dvh overflow-y-auto overscroll-contain";
 
-export const sheetHeaderClasses = "flex flex-col gap-1.5 p-6";
+export const sheetHeaderClasses = "flex flex-col gap-1.5 p-(--sheet-padding)";
 
-export const sheetFooterClasses = "mt-auto flex flex-col gap-2 p-6";
+export const sheetFooterClasses = "mt-auto flex flex-col gap-2 p-(--sheet-padding)";
 
-/** Cancels the `p-6` gutter of the sheet's parts, then pads the content back into line. */
-export const sheetBleedClasses = "-mx-6 px-6";
+/** Cancels the `--sheet-padding` gutter of the sheet's parts, then pads the content back into line. */
+export const sheetBleedClasses = "-mx-(--sheet-padding) px-(--sheet-padding)";

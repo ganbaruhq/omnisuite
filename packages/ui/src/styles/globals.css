@@ -157,6 +157,12 @@
 
 :root {
   --input-focus-width: 3px;
+  /* Space inside a surface's edge: cards, layer cards, drawers and toasts use it as is, dialogs and
+     sheets through their own token. A theme sets `--surface-padding` to change them all, or
+     `--dialog-padding` or `--sheet-padding` to change one. `--spacing` scales everything. */
+  --surface-padding: calc(4 * var(--spacing));
+  --dialog-padding: var(--surface-padding);
+  --sheet-padding: calc(1.5 * var(--surface-padding));
   --badge-modern-foreground: var(--color-mist-700);
   --badge-modern-ring: var(--color-mist-300);
   --background: oklch(1 0 0);
@@ -276,6 +282,8 @@
 :root,
 .dark,
 [data-theme] {
+  --dialog-padding: var(--surface-padding);
+  --sheet-padding: calc(1.5 * var(--surface-padding));
   --input-hover: color-mix(in oklab, var(--input), var(--foreground) 18%);
   --field: var(--background);
   --field-disabled: var(--muted);

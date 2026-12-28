@@ -66,7 +66,13 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.DialogClose
             data-slot="sheet-close"
-            render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-(--surface-padding) right-(--surface-padding)"
+                size="icon-sm"
+              />
+            }
           >
             <IconX />
             <span className="sr-only">Close</span>
@@ -86,7 +92,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * A full-width row inside a sheet body padded with the sheet's gutter (`px-6`): its background
+ * A full-width row inside a sheet body padded with the sheet's gutter (`px-(--sheet-padding)`): its background
  * and borders reach both edges while its content stays aligned with the rest of the body.
  */
 function SheetBleed({ className, ...props }: React.ComponentProps<"div">) {

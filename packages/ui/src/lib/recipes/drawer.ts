@@ -11,12 +11,13 @@ export const drawerContentClasses =
   "group/drawer-content content-scrollbar flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text has-data-[slot=drawer-body]:overflow-y-hidden has-data-[slot=drawer-body]:[scrollbar-gutter:auto] group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none";
 
 export const drawerHeaderClasses =
-  "flex shrink-0 flex-col gap-1 p-4 pb-0 group-has-data-[slot=drawer-body]/drawer-content:border-b group-has-data-[slot=drawer-body]/drawer-content:pb-4 group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left";
+  "flex shrink-0 flex-col gap-1 p-(--surface-padding) pb-0 group-has-data-[slot=drawer-body]/drawer-content:border-b group-has-data-[slot=drawer-body]/drawer-content:pb-(--surface-padding) group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left";
 
-export const drawerBodyClasses = "content-scrollbar min-h-0 flex-1 overflow-y-auto p-4";
+export const drawerBodyClasses =
+  "content-scrollbar min-h-0 flex-1 overflow-y-auto p-(--surface-padding)";
 
 export const drawerFooterClasses =
-  "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0 group-has-data-[slot=drawer-body]/drawer-content:border-t group-has-data-[slot=drawer-body]/drawer-content:pt-4";
+  "mt-auto flex shrink-0 flex-col gap-2 p-(--surface-padding) pt-0 group-has-data-[slot=drawer-body]/drawer-content:border-t group-has-data-[slot=drawer-body]/drawer-content:pt-(--surface-padding)";
 
 export const drawerPopupClasses = [
   // Base.

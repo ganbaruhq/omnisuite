@@ -70,12 +70,12 @@ describe("Effect Sheet", () => {
     // The kit moves the popup through these while a swipe runs.
     expect(popup).toContain("--drawer-swipe-movement-x");
     expect(tag(html, "sheet-overlay")).toContain("bg-black/80");
-    expect(tag(html, "sheet-header")).toContain("flex flex-col gap-1.5 p-6");
-    expect(tag(html, "sheet-bleed")).toContain("-mx-6 px-6");
-    expect(tag(html, "sheet-footer")).toContain("mt-auto flex flex-col gap-2 p-6");
+    expect(tag(html, "sheet-header")).toContain("flex flex-col gap-1.5 p-(--sheet-padding)");
+    expect(tag(html, "sheet-bleed")).toContain("-mx-(--sheet-padding) px-(--sheet-padding)");
+    expect(tag(html, "sheet-footer")).toContain("mt-auto flex flex-col gap-2 p-(--sheet-padding)");
     expect(tag(html, "sheet-title")).toContain("font-semibold");
     const close = tag(html, "sheet-close");
-    expect(close).toContain("absolute top-4 right-4");
+    expect(close).toContain("absolute top-(--surface-padding) right-(--surface-padding)");
     expect(html).toContain('<span class="sr-only">Close</span>');
   });
 

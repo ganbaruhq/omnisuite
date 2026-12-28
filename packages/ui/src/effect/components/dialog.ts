@@ -10,7 +10,7 @@ import { Button } from "@omnisuite/ui/effect/components/button";
 // popup for that, so the viewport is the fixed grid and the popup sits in it.
 const viewportClasses = "fixed inset-0 z-50 grid place-items-center p-4";
 const popupClasses =
-  "relative grid w-full max-w-md gap-4 rounded-xl bg-popover p-6 text-popover-foreground shadow-lg ring-1 ring-border outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+  "relative grid w-full max-w-sm gap-4 rounded-xl bg-popover p-(--dialog-padding) text-popover-foreground shadow-lg ring-1 ring-border outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
 const backdropClasses =
   "fixed inset-0 z-50 bg-black/80 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none";
 
@@ -37,7 +37,11 @@ export const Dialog = restyle(KitDialog, (dialog) => {
   const popup = stylePart(dialog.popup, "dialog-content", popupClasses);
   const closeButton = <Msg>(h: Pick<Html.H<Msg>, "button" | "span" | "svg" | "path">) =>
     dialog
-      .close(Button(h, { variant: "ghost", size: "icon-sm" }).class("absolute top-4 right-4"))
+      .close(
+        Button(h, { variant: "ghost", size: "icon-sm" }).class(
+          "absolute top-[calc(var(--dialog-padding)/2)] right-[calc(var(--dialog-padding)/2)]",
+        ),
+      )
       .children(Icon(h, "x"), h.span.class("sr-only").children("Close"));
   return {
     ...dialog,
@@ -50,7 +54,7 @@ export const Dialog = restyle(KitDialog, (dialog) => {
       "dialog-description",
       textVariants({ variant: "secondary" }),
     ),
-    header: <B>(builder: B) => styledSlot(builder, "dialog-header", "flex flex-col gap-1.5 pr-8"),
+    header: <B>(builder: B) => styledSlot(builder, "dialog-header", "flex flex-col gap-1 pr-8"),
     footer: <B>(builder: B) => styledSlot(builder, "dialog-footer", "flex justify-end gap-2"),
     /** The ghost icon button in the popup's corner that closes the dialog. */
     closeButton,

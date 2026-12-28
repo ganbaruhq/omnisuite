@@ -169,7 +169,7 @@ function Toaster({ toaster = toast, ...props }: Omit<ToastPrimitive.ToastRegionP
           data !== null && typeof data === "object" && "variant" in data ? data.variant : undefined;
         return (
           <Toast>
-            <div className="relative flex items-start gap-4 p-4 pr-10">
+            <div className="relative flex items-start gap-4 p-(--surface-padding) pr-10">
               {variant === "avatar" ? (
                 <ToastAvatar data={data} />
               ) : (
