@@ -1,8 +1,8 @@
 import { cva } from "class-variance-authority";
 export const badgeVariants = cva(
   [
-    "group/badge relative inline-flex w-fit shrink-0 items-center font-medium whitespace-nowrap ring-1 ring-inset",
-    "bg-(--badge-bg) text-(--badge-fg) ring-(--badge-ring)",
+    "group/badge relative inline-flex w-fit shrink-0 items-center font-medium whitespace-nowrap",
+    "bg-(--badge-bg) text-(--badge-fg)",
     "outline-ring outline-offset-2 focus-visible:outline-2",
     "[&>svg]:pointer-events-none [&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:stroke-3 [&>svg]:text-(--badge-addon)",
     // StatusDot gets the same 8px box / 6px dot as BadgeDot.
@@ -15,9 +15,9 @@ export const badgeVariants = cva(
       variant: {
         "pill-color": "rounded-full",
         color: "rounded-sm",
-        // Only the dot/icon takes the colour.
+        // Only the dot/icon takes the colour. No tinted fill, so it keeps an outline.
         modern:
-          "rounded-sm bg-background text-badge-modern-foreground shadow-xs ring-badge-modern-ring",
+          "rounded-sm bg-background text-badge-modern-foreground shadow-xs ring-1 ring-badge-modern-ring ring-inset",
       },
       color: {
         gray: "",
@@ -113,6 +113,6 @@ export const badgeImageClasses = ["size-4 max-w-none shrink-0 rounded-full objec
 
 export const badgeWithButtonClasses = [
   "flex shrink-0 cursor-pointer items-center justify-center rounded-[3px] p-0.5 text-(--badge-button) transition duration-100 ease-linear group-data-[variant=pill-color]/badge:rounded-full",
-  "outline-ring hover:bg-(--badge-button-hover) hover:text-(--badge-addon) focus-visible:outline-2",
+  "outline-ring hover:bg-(--badge-button-hover) hover:text-(--badge-fg) focus-visible:outline-2",
   "disabled:pointer-events-none disabled:opacity-50",
 ];

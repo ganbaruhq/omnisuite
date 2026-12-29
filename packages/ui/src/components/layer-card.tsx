@@ -22,6 +22,9 @@ import { cn } from "cn";
  *
  * Without `LayerCardPrimary`, render content directly in `LayerCard` with your
  * own padding for a plain surface.
+ *
+ * For a clickable card, put `data-stretched-link` on the title link: hovering
+ * it strengthens the shell's border and fades in a shadow.
  */
 function LayerCard({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="layer-card" className={cn(...layerCardClasses, className)} {...props} />;
