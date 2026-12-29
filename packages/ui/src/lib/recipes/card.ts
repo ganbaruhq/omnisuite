@@ -1,6 +1,6 @@
 import { textVariants } from "@omnisuite/ui/lib/recipes/text";
 export const cardClasses = [
-  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:var(--surface-padding)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:calc(var(--surface-padding)*0.75)] *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card",
+  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-border [--card-spacing:var(--surface-padding)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:calc(var(--surface-padding)*0.75)] *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card",
 ];
 
 export const cardHeaderClasses = [

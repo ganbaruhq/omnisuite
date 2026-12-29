@@ -1,5 +1,7 @@
 export const layerCardClasses = [
-  "flex w-full min-w-0 flex-col overflow-hidden rounded-lg bg-elevated text-sm shadow-xs ring ring-border",
+  "flex w-full min-w-0 flex-col overflow-hidden rounded-lg bg-elevated text-sm ring ring-border",
+  // Clickable card: a `data-stretched-link` inside strengthens the border and lifts it on hover.
+  "transition-shadow duration-150 ease-out has-[[data-stretched-link]:hover]:shadow-md has-[[data-stretched-link]:hover]:ring-foreground/20 motion-reduce:transition-none",
 ];
 
 export const layerCardPrimaryClasses = [

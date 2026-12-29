@@ -1,5 +1,13 @@
 # @omnisuite/calendar-react
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies [3df74ce]
+  - @omnisuite/ui@0.12.0
+
 ## 0.3.0
 
 ### Minor Changes

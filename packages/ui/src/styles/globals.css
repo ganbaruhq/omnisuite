@@ -587,20 +587,20 @@
  */
 @layer components {
   [data-slot="badge"] {
-    --badge-bg: var(--badge-50);
-    --badge-ring: var(--badge-200);
+    /* No outline: the fill alone has to separate the badge from its surface. */
+    --badge-bg: var(--badge-100);
     --badge-fg: var(--badge-700);
     --badge-addon: var(--badge-500);
-    --badge-button: var(--badge-400);
-    --badge-button-hover: var(--badge-100);
+    --badge-button: var(--badge-700);
+    --badge-button-hover: var(--badge-200);
   }
 
   .dark [data-slot="badge"] {
-    --badge-bg: var(--badge-950);
-    --badge-ring: var(--badge-800);
+    /* Translucent, so it stays visible on background, card and elevated alike. */
+    --badge-bg: color-mix(in oklab, var(--badge-500) 18%, transparent);
     --badge-fg: var(--badge-300);
-    --badge-button: var(--badge-600);
-    --badge-button-hover: var(--badge-900);
+    --badge-button: var(--badge-400);
+    --badge-button-hover: color-mix(in oklab, var(--badge-500) 30%, transparent);
   }
 
   [data-slot="badge"][data-color="gray"] {
