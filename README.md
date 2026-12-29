@@ -45,11 +45,17 @@ the same file; available rules: https://github.com/shadcn-ui/lint#rules.
 ## Release
 
 1. In each PR that changes a published package, add a changeset: `pnpm changeset`.
-2. To release, run `pnpm version-packages` and commit, then run `pnpm changeset tag` and `git push --follow-tags`.
-3. A package tag such as `@omnisuite/ui@0.5.0` publishes only that exact package version.
-   A `v*` tag or manual Publish run publishes all missing versions. The workflow uses npm trusted
-   publishing, so it needs no token. Each package lists `ganbaruhq/omnisuite` and `publish.yml`
+2. To release, run `pnpm version-packages` on a release branch and merge it into `main` through a PR.
+3. On the updated `main`, run `pnpm changeset tag` and `git push --follow-tags`. Only maintainers can
+   push release tags, and Publish refuses a tag whose commit is not on `main`.
+4. A package tag such as `@omnisuite/ui@0.5.0` publishes only that exact package version.
+   A `v*` tag publishes all missing versions. The workflow uses npm trusted publishing in the `npm`
+   environment, so it needs no token. Each package lists `ganbaruhq/omnisuite` and `publish.yml`
    as its trusted publisher on npmjs.com.
+5. A tag is released only when its Publish run is green. If it fails, fix the cause (for ENEEDAUTH,
+   the package's trusted publisher) and re-run the failed job for that tag. Do not delete, move or
+   re-create release tags. A re-run for a version older than npm's `latest` publishes under the
+   `backport` dist-tag.
 
 ## Consuming `@omnisuite/ui`
 
