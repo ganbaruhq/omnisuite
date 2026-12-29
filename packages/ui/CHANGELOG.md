@@ -1,5 +1,17 @@
 # @omnisuite/ui
 
+## 0.12.0
+
+### Minor Changes
+
+- 3df74ce: Match the Mira dialog: 24rem default width, 1rem padding, and a tighter header and close button.
+
+  Add `--surface-padding`, the padding of cards, layer cards, drawers and toasts. `--dialog-padding` and `--sheet-padding` follow it and can be set on their own.
+
+### Patch Changes
+
+- Remove the outline from `pill-color` and `color` badges and strengthen their fill. Flatten `Card` and `LayerCard` to a hairline border, and lift a `LayerCard` when its `data-stretched-link` is hovered.
+
 ## 0.11.0
 
 ### Minor Changes
