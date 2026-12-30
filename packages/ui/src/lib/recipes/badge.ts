@@ -100,7 +100,7 @@ export const badgeVariants = cva(
     defaultVariants: {
       variant: "pill-color",
       color: "gray",
-      size: "md",
+      size: "sm",
     },
   },
 );

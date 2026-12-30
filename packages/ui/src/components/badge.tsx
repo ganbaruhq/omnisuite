@@ -40,7 +40,7 @@ function Badge({
   className,
   variant = "pill-color",
   color = "gray",
-  size = "md",
+  size = "sm",
   render,
   ...props
 }: BadgeProps) {

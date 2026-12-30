@@ -19,7 +19,7 @@ import {
 const meta = {
   title: "React/Components/Badge",
   component: Badge,
-  args: { children: "Label", variant: "pill-color", color: "brand", size: "md" },
+  args: { children: "Label", variant: "pill-color", color: "brand", size: "sm" },
 } satisfies Meta<typeof Badge>;
 export default meta;
 type Story = StoryObj<typeof meta>;
