@@ -2,7 +2,7 @@
 
 exports[`preserves React class output during recipe extraction > Badge 1`] = `
 [
-  "class="group/badge relative inline-flex w-fit shrink-0 items-center font-medium whitespace-nowrap bg-(--badge-bg) text-(--badge-fg) outline-ring outline-offset-2 focus-visible:outline-2 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 [&amp;&gt;svg]:shrink-0 [&amp;&gt;svg]:stroke-3 [&amp;&gt;svg]:text-(--badge-addon) [&amp;&gt;[data-slot=status-dot]]:size-2 [&amp;&gt;[data-slot=status-dot]]:border [&amp;&gt;[data-slot=status-dot]]:border-transparent [&amp;&gt;[data-slot=status-dot]]:bg-clip-padding has-data-[slot=badge-button]:gap-0.5 rounded-full py-0.5 text-sm/5 has-data-[slot=badge-button]:pr-1 has-data-[icon=only]:p-1.5 gap-1.5 px-2.5 has-[[data-slot$=dot]]:pl-2 has-data-[icon]:gap-1 has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2 has-data-[slot=badge-image]:pl-1"",
+  "class="group/badge relative inline-flex w-fit shrink-0 items-center font-medium whitespace-nowrap bg-(--badge-bg) text-(--badge-fg) outline-ring outline-offset-2 focus-visible:outline-2 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 [&amp;&gt;svg]:shrink-0 [&amp;&gt;svg]:stroke-3 [&amp;&gt;svg]:text-(--badge-addon) [&amp;&gt;[data-slot=status-dot]]:size-2 [&amp;&gt;[data-slot=status-dot]]:border [&amp;&gt;[data-slot=status-dot]]:border-transparent [&amp;&gt;[data-slot=status-dot]]:bg-clip-padding has-data-[slot=badge-button]:gap-0.5 rounded-full py-0.5 text-xs/4.5 has-data-[slot=badge-button]:pr-0.75 has-data-[icon=only]:p-1.25 gap-1 px-2 has-[[data-slot$=dot]]:pl-1.5 has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5 has-data-[slot=badge-image]:pl-0.75"",
 ]
 `;
 

@@ -35,7 +35,7 @@ export const Badge = <Msg>(
     element?: Html.H<Msg>["span"];
   } = {},
 ) => {
-  const { variant = "pill-color", color = "gray", size = "md" } = options;
+  const { variant = "pill-color", color = "gray", size = "sm" } = options;
   return styledSlot(
     options.element ?? h.span,
     "badge",
