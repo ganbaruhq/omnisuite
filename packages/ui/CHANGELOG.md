@@ -1,5 +1,12 @@
 # @omnisuite/ui
 
+## 0.13.0
+
+### Minor Changes
+
+- ee93752: `Badge` now defaults to the `sm` size. Pass `size="md"` to keep the previous size.
+- 8b8472e: Add AlignUI-style vertical resize wrapper and corner handle to `Textarea` (with `simple`, `containerClassName`, and `footer` props), keeping `InputGroupTextarea` plain. Add `ghost-destructive`, `ghost-success`, and `success` `Button` variants plus `--shadow-button-success-focus`.
+
 ## 0.12.0
 
 ### Minor Changes
