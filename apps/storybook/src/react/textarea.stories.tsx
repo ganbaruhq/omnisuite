@@ -35,9 +35,7 @@ export const ReadOnly: Story = {
   ),
 };
 export const Simple: Story = {
-  render: () => (
-    <Textarea simple aria-label="Description" placeholder="Describe your collection" />
-  ),
+  render: () => <Textarea simple aria-label="Description" placeholder="Describe your collection" />,
 };
 export const WithFooter: Story = {
   render: () => (

@@ -21,5 +21,4 @@ export const textareaFooterClasses =
 export const textareaResizerClasses =
   "col-start-1 row-start-1 min-h-full max-h-full resize-y overflow-hidden opacity-0 group-has-[textarea:disabled]/textarea:hidden";
 
-export const textareaResizeHandleClasses =
-  "pointer-events-none size-3 shrink-0 cursor-s-resize";
+export const textareaResizeHandleClasses = "pointer-events-none size-3 shrink-0 cursor-s-resize";

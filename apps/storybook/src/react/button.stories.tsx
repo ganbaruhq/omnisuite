@@ -26,11 +26,10 @@ export const Variants: Story = {
           "link",
         ] as const
       ).map((variant) => (
-          <Button key={variant} variant={variant}>
-            {variant}
-          </Button>
-        ),
-      )}
+        <Button key={variant} variant={variant}>
+          {variant}
+        </Button>
+      ))}
     </div>
   ),
 };
