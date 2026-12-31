@@ -37,8 +37,14 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary),var(--secondary-foreground)_5%)] focus-visible:border-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-[color-mix(in_oklab,var(--secondary),var(--secondary-foreground)_5%)]",
         ghost:
           "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:border-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-button-important-focus aria-expanded:bg-muted aria-expanded:text-foreground",
+        "ghost-destructive":
+          "text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:border-destructive focus-visible:bg-background focus-visible:text-destructive focus-visible:shadow-button-error-focus aria-expanded:bg-destructive/10 aria-expanded:text-destructive dark:hover:bg-destructive/20 dark:aria-expanded:bg-destructive/20",
+        "ghost-success":
+          "text-success-foreground hover:bg-success/10 hover:text-success-foreground focus-visible:border-success focus-visible:bg-background focus-visible:text-success-foreground focus-visible:shadow-button-success-focus aria-expanded:bg-success/10 aria-expanded:text-success-foreground dark:text-success dark:hover:bg-success/20 dark:hover:text-success dark:focus-visible:text-success dark:aria-expanded:bg-success/20 dark:aria-expanded:text-success",
         destructive:
           "bg-destructive text-white hover:bg-[color-mix(in_oklab,var(--destructive),black_15%)] focus-visible:shadow-button-error-focus",
+        success:
+          "bg-success text-white hover:bg-[color-mix(in_oklab,var(--success),black_15%)] focus-visible:shadow-button-success-focus",
         link: "h-auto rounded-sm bg-transparent p-0 text-primary hover:underline focus-visible:underline",
       },
       // Icon gaps follow shadcn base-nova (gap-1 at h-6/h-7, gap-1.5 at h-8/h-9);
