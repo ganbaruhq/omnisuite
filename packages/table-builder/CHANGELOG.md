@@ -1,5 +1,13 @@
 # @omnisuite/table-builder
 
+## 0.4.3
+
+### Patch Changes
+
+- Updated dependencies [ee93752]
+- Updated dependencies [8b8472e]
+  - @omnisuite/ui@0.13.0
+
 ## 0.4.2
 
 ### Patch Changes
