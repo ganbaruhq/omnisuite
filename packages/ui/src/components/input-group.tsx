@@ -97,6 +97,7 @@ function InputGroupInput({ className, ...props }: Omit<InputProps, "size">) {
 function InputGroupTextarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <Textarea
+      simple
       data-slot="input-group-control"
       className={cn(...inputGroupTextareaClasses, className)}
       {...props}

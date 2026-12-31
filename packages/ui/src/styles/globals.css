@@ -71,6 +71,8 @@
     0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--foreground) 16%, transparent);
   --shadow-button-error-focus:
     0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--destructive) 10%, transparent);
+  --shadow-button-success-focus:
+    0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--success) 10%, transparent);
   --font-heading: var(--font-family-heading, var(--font-sans));
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

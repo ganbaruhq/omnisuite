@@ -49,4 +49,24 @@ describe("Effect Button", () => {
         }),
       ),
     ));
+
+  it.for([
+    ["ghost-destructive", "text-destructive"],
+    ["ghost-success", "text-success-foreground"],
+    ["success", "bg-success"],
+  ] as const)("renders the %s variant", async ([variant, expectedClass]) => {
+    const Sample = Html.component({
+      name: `Button-${variant}`,
+      model: Schema.Struct({}),
+      message: Schema.Never,
+    }).make({
+      init: () => ({}),
+      update: ($) => $.model,
+      view: (h) => Button(h, { variant }).children(variant),
+    });
+    const { html } = await run(HtmlServer.renderToHtml(Sample, {}));
+    const button = /<button[^>]*>/.exec(html)?.[0] ?? "";
+    expect(button).toContain(`data-variant="${variant}"`);
+    expect(button).toContain(expectedClass);
+  });
 });
