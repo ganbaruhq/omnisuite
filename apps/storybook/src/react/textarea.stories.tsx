@@ -34,15 +34,3 @@ export const ReadOnly: Story = {
     />
   ),
 };
-export const Simple: Story = {
-  render: () => <Textarea simple aria-label="Description" placeholder="Describe your collection" />,
-};
-export const WithFooter: Story = {
-  render: () => (
-    <Textarea
-      aria-label="Description"
-      placeholder="Describe your collection"
-      footer={<span className="text-[11px] text-muted-foreground">0/200</span>}
-    />
-  ),
-};
